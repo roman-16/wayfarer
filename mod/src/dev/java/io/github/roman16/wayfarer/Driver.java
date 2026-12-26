@@ -11,6 +11,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 import io.github.roman16.wayfarer.client.Conversation;
+import io.github.roman16.wayfarer.client.DiscordStatus;
 import io.github.roman16.wayfarer.client.Frames;
 import io.github.roman16.wayfarer.client.Graphics;
 import io.github.roman16.wayfarer.client.Hud;
@@ -1542,6 +1543,7 @@ public final class Driver {
             json.addProperty("crosshair", aimed);
         }
         json.add("body", Senses.body(minecraft));
+        json.addProperty("discord", DiscordStatus.line(minecraft));
         return json;
     }
 

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Your Discord status shows how far the road has come and your team, under Minecraft: "Wayfarer · Act 1 of 3", "Team of 3". It never names a quest, so friends who play blind see nothing ahead of them.
+
 ## [1.1.0] - 2026-11-27
 
 ### Highlights

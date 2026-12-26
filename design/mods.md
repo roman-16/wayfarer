@@ -31,6 +31,7 @@ Verdicts: **Use** as it is, **Use changed** (configured or edited), **Take a fea
 | Atmospherics | Per-biome fog, sky, clouds, stars and comets in real time (All Rights Reserved) | 2.6.5.2 | Leave out | All of it is what the shader draws; it only shows with shaders off |
 | Maa's Morning Fog | Fog at dawn that lifts, as a data pack | Only 1.21.11, which made fog data | Leave out | 1.21.1 has no fog in data; a morning fog would come from the shader's settings, if Euphoria offers one (not checked) |
 | True Darkness | Pitch-black moonless nights and caves | No 1.21.1 build; Truly Dark (All Rights Reserved, CurseForge only) has one | Leave out | More Darkness, already in the pack, does this with moon phases and eyes that adapt to the dark, which Truly Dark does not; the Wayfarer mod has it read the screen's brightness a few frames late instead of waiting on the graphics card every frame (`MoreDarknessReadbackMixin`), and switches it off while a shader runs, whose own night settings give the same night (`production.md` R1) |
+| Simple Discord RPC | Discord status from text templates, client-side, needs CraterLib (MIT) | 4.1.4 | Leave out | Its placeholders read vanilla's day, weather and health, and the story's act is the mod's to tell, so the mod sends the status itself (`interface.md`, I10) |
 
 ## Roads, rivers, animals, animations and the interface
 

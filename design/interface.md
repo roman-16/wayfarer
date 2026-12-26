@@ -176,6 +176,28 @@ Everything the player reads off the screen outside the world: the HUD, the pack'
 
 **Why:** Fallout's and Dragon Age's ending slides answer "what happened to them" people by people, and that answer is where the road's choices pay: a shard left or taken weighs most when the player reads what it did. Two parts per page keep the writing to what the choices really decide, the hall and the door.
 
+### I10 The Discord status: the act, never the quest
+
+What a player's Discord friends see while they play:
+
+```text
+PLAYING A GAME
+Minecraft
+Wayfarer · Act 1 of 3
+Team of 3
+1:12:34 elapsed
+```
+
+- **The heading** is Discord's own Minecraft entry, since the pack has no Discord application of its own, so the pack's name leads the first line.
+- **The first line** is the main quest's act: "Wayfarer · Prologue", the waking page included, then "Wayfarer · Act 1 of 3" to "Act 3 of 3", and "Wayfarer · Finale" from the finale on. In a world with the story off it reads "Wayfarer" alone, and outside a world "Wayfarer" over "On the title screen".
+- **The second line** is the team: "Alone", or "Team of 3", counting everyone online.
+- **The picture** is the Last Camp at dusk, a face of the title's panorama, so it follows the panorama when it is shot again; hovering it reads "Wayfarer". The elapsed time counts from the game's start.
+- **Never shown:** a quest's title, the server's name or address, or the save's name.
+- **Only the shipped pack sends it.** Dev clients run hidden for hours for agents, so they send nothing, and the driver's `seen` shows what would be sent.
+- **Edge cases:** Discord closed at launch or quit during play: the game looks for it again every 60 seconds and the status shows once it runs. Activity sharing off in Discord's settings: Discord hides it. Quitting the game or a crash: Discord drops it with the connection.
+
+**Why:** A player's Discord friends are the friends who play the road blind, and the later quests' titles name what happens in them ("The Burial", "His Last Night"); the act says how far without telling what. The game never names an act on screen, but on Discord "Act 1 of 3" reads at a glance.
+
 ## Open
 
 Nothing is open.

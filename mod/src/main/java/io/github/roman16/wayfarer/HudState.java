@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.core.BlockPos;
 
 public final class HudState {
+    public static volatile String act = "";
     public static final Queue<Banners.Payload> banners = new ConcurrentLinkedQueue<>();
     public static volatile CompassPayload compass = CompassPayload.hidden(List.of());
     public static volatile GazePayload gaze = GazePayload.CLOSED;

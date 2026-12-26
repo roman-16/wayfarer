@@ -102,6 +102,7 @@ public final class WayfarerClient {
             event.registerReloadListener((ResourceManagerReloadListener) DeepRenderer::reload);
             event.registerReloadListener((ResourceManagerReloadListener) Eyes::reload);
         });
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> DiscordStatus.tick(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> Eyes.tick(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> HeldLight.tick());
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> Smoke.tick(Minecraft.getInstance()));
@@ -179,6 +180,7 @@ public final class WayfarerClient {
             }
         });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
+            HudState.act = "";
             HudState.compass = CompassPayload.hidden(List.of());
             HudState.gaze = GazePayload.CLOSED;
             HudState.lastSea = 0;

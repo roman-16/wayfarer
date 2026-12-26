@@ -11,6 +11,7 @@ import io.github.roman16.wayfarer.client.MusicPlayer;
 import io.github.roman16.wayfarer.client.PickUps;
 import io.github.roman16.wayfarer.client.Recap;
 import io.github.roman16.wayfarer.client.WakingScreen;
+import io.github.roman16.wayfarer.story.Acts;
 import io.github.roman16.wayfarer.story.After;
 import io.github.roman16.wayfarer.story.Afterwards;
 import io.github.roman16.wayfarer.story.Arrivals;
@@ -242,6 +243,7 @@ public final class Wayfarer {
             modBus.addListener(Heat::setup);
         }
         modBus.addListener(Shards::setup);
+        NeoForge.EVENT_BUS.register(Acts.class);
         NeoForge.EVENT_BUS.register(After.class);
         NeoForge.EVENT_BUS.register(Bell.class);
         NeoForge.EVENT_BUS.register(Burning.class);
@@ -363,6 +365,7 @@ public final class Wayfarer {
         registrar.playToServer(Sorting.Auto.TYPE, Sorting.Auto.STREAM_CODEC, (payload, context) -> Sorting.auto((ServerPlayer) context.player(), payload.on()));
         registrar.playToServer(Sorting.Looking.TYPE, Sorting.Looking.STREAM_CODEC, (payload, context) -> Sorting.look((ServerPlayer) context.player(), payload.open()));
         registrar.playToClient(Tasks.Panel.TYPE, Tasks.Panel.STREAM_CODEC, (payload, context) -> HudState.panel = payload);
+        registrar.playToClient(Acts.Current.TYPE, Acts.Current.STREAM_CODEC, (payload, context) -> HudState.act = payload.act());
         registrar.playToClient(Caravan.Smoke.TYPE, Caravan.Smoke.STREAM_CODEC, (payload, context) -> HudState.smoke = payload.fire());
         registrar.playToClient(TentPitch.Outlines.TYPE, TentPitch.Outlines.STREAM_CODEC, (payload, context) -> {
             HudState.tentOutlines = payload;

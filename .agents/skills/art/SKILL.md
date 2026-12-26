@@ -10,14 +10,25 @@ Everything a player sees has to look as if it was always in Minecraft: the same 
 ## Before making anything
 
 1. **Know whose it is.** Find the thing's owner and story in `design/lore.md` and `design/story.md`: a people, the Gazebound, the settled world, the Keepers, the first civilisation, a Wayfarer (D17 in `design/vision.md`). Its materials, colours and wear follow from who made it, how long ago, and what happened to it since. A fact the lore does not have goes to the user first; the lore skill and the design skill say how.
-2. **Find its vanilla relatives.** Every new thing has a vanilla cousin to measure against: a sword beside a new blade, a zombie beside a new creature, a village house beside a new camp. Vanilla's own textures and models are in `mod/build/moddev/artifacts/neoforge-*-client-extra-aka-minecraft-resources.jar` under `assets/minecraft/` (605 item, 1,061 block and 540 creature textures); read their pixels and palettes before drawing, and reuse a vanilla colour before inventing one.
+2. **Find its vanilla relatives.** Every new thing has a vanilla cousin to measure against: a sword beside a new blade, a zombie beside a new creature, a village house beside a new camp. Vanilla's own textures and models are in `mod/build/moddev/artifacts/neoforge-*-client-extra-aka-minecraft-resources.jar` under `assets/minecraft/` (605 item, 1,061 block and 540 creature textures); look at them and their palettes with `look.py show` (below) before drawing, and reuse a vanilla colour before inventing one.
 3. **Build in the workshop.** Every look is judged in the game, not as a file: put it in the workshop, put its vanilla relative beside it, and photograph it from every side (`tooling.md`, T1):
 
    ```console
    $ python3 scripts/client.py run workshop 'spawn wayfarer:worm' 'beside minecraft:zombie' 'views worm'
    ```
 
-4. **Show it to the user.** Before a look is final, put its pictures from the workshop or the driver to the user with the `questionnaire` tool, the recommended one first.
+## Looking and measuring
+
+`python3 .agents/skills/art/scripts/look.py <command>`, from the repository root, reads vanilla from the jar above and writes its pictures to `/tmp/wayfarer-art/`; open them with `read`. [textures.md](textures.md) and [models.md](models.md) hold vanilla's measured figures and name the Blockbench pictures that show each rule.
+
+| Command | Does |
+|---|---|
+| `show item/iron_sword wayfarer:item/ember` | Draws each texture enlarged over a slot's grey with its palette beneath, and prints the palette dark to light with hue, saturation and value |
+| `show block/oak_planks --tile` | The same, laid 3×3 as a wall |
+| `measure <texture>...` | Colours, ramp hue shift, black, transparency, and for an item its silhouette, outline and edge light, for a block its seams and contrast, each beside vanilla's figure |
+| `blockbench [picture...]` | Downloads the pictures of Blockbench's *Minecraft Style Guide* that the references name |
+
+A texture is named `item/stick` for vanilla, `wayfarer:item/ember` for the pack's generated ones, or by a path ending in `.png` for a draft. Vanilla's and Blockbench's pictures stay in `/tmp`: they are not the repository's to publish.
 
 ## The order of work
 
@@ -56,7 +67,7 @@ Variety is the key. Anything a player meets more than once, people, buildings, w
 - **Few colours, in ramps.** Build each material as a ramp from a midtone with one shadow and one highlight first, then a few more shades; shift hue and saturation a little between shades, not only brightness. Keep a texture to about ten colours, and reuse vanilla's own ramps for vanilla materials: iron is vanilla's iron, oak is vanilla's oak.
 - **Light from the top left.** Items are lit from the top left; a creature's top and front are brighter than its bottom and back, face by face and across faces.
 - **Draw, never brush.** Place every pixel on purpose with a pencil, a fill and an eraser; no soft brushes and no filter noise, since noise adds no information.
-- **Avoid the classic faults:** banding (shades in lines that show the grid), pillow shading (shades in rings from the edge inwards), pancake shading (light on one side, dark on the other regardless of shape), the darkest colour touching the lightest without a step between, lone pixels, staircase jaggies on lines that should have an even step, and large areas of one flat colour on rough materials.
+- **Avoid the classic faults:** banding (shades in lines that show the grid), pillow shading (shades in rings from the edge inwards), pancake shading (light on one side, dark on the other regardless of shape), the darkest colour touching the lightest without a step between, lone pixels, staircase jaggies on lines that should have an even step, and large areas of one flat colour on rough materials. [textures.md](textures.md) shows each beside its fix, with the ramps to reuse and how each material blends.
 - **Items** fit inside 16 by 16 with a clearly darker outline, shaded to the top-left light, and read at a glance in a hotbar slot: the silhouette carries the idea, the inside only the material. Tools and weapons lie on the diagonal, handle at the bottom left, as vanilla's do, and a tool's handle is vanilla's stick unless the lore says otherwise.
 - **Blocks** look right on their own and tiled: check every block texture on a three by three wall early, with only two or three shades, and keep checking while shading; any repeat the eye can find is a tiling fault.
 - **Creature textures** use box UV, unwrapped by the model, with north as the front.
@@ -65,7 +76,7 @@ Variety is the key. Anything a player meets more than once, people, buildings, w
 
 ## Models
 
-- **Few elements.** The model gives the shape, the texture the detail; keep the element count as low as the thing allows while it stays recognisable.
+- **Few elements.** The model gives the shape, the texture the detail; keep the element count as low as the thing allows while it stays recognisable: vanilla's block models have a median of 2, none more than 16. [models.md](models.md) shows each rule here in a picture and holds the block and item model format's limits.
 - **Plain shapes.** A round thing is one box (a barrel, a log, a pumpkin); a slant is one rotated element, not a staircase of small ones; neighbouring elements are never rotated to fake a curve. Small parts are a plane with transparent pixels rather than many tiny boxes.
 - **Proportions tell character.** A block is 16 pixels, a metre; the player is bulkier than a person, so what they use is sized for them. Small things stay visible before they stay to scale. A big head on a small body reads as harmless, a heavy torso and arms as strong, a long thin body as wrong.
 - **Simplify to the idea.** Mojang removed the phantom's mouth because it did nothing in play and looked like a sock puppet; every part of a creature must earn its place by showing what it does. Start from the creature's job in the story and its threat, then give it one clear idea: the warden is blind and hunts by sound, so its face has no eyes and its chest has the souls it hears with.
@@ -108,3 +119,4 @@ Before calling a look done, beside its vanilla relative:
 - Up close, from every side, does every part read as what the story says it is, and does it look good, not only present?
 - Seen many together, could any two be swapped unnoticed, and does where each stands make sense for what happened there?
 - Does it read at a glance: an item in its slot, a creature by its outline at night, a structure by its silhouette from far off?
+- Does `look.py measure` put a texture within vanilla's figures, or is there a reason it stands apart?
