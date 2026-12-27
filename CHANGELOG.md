@@ -2,13 +2,28 @@
 
 All notable changes to Wayfarer are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Wayfarer adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as the pack reads it: a patch fixes and tunes, a minor version adds content, and both load into a road under way; a major version changes the land's shape or the story's structure, and a road begun on an older major does not open in it.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Wayfarer adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as the pack reads it: a patch fixes and tunes, a minor version adds content, and both load into a world under way; a major version changes the land's shape or the rules a world is built on, and a world begun on an older major cannot be played on in it.
 
 ## [Unreleased]
 
+Worlds from 1.x cannot be played on in this version.
+
 ### Added
 
-- Your Discord status shows how far the road has come and your team, under Minecraft: "Wayfarer · Act 1 of 3", "Team of 3". It never names a quest, so friends who play blind see nothing ahead of them.
+- One big island with every climate, about 16,000 blocks across, with deep ocean all round it.
+- Vanilla's own rules again: the Nether, the End, enchanting, trading, farming and beds.
+- Seasons that turn by themselves.
+
+### Changed
+
+- Villages, ruins and other places come from fewer mods and stand about 1,200 blocks apart.
+- Tents and backpacks work as their own mods make them: a tent is put up with a mallet.
+
+### Removed
+
+- The story, its quests, people, halls, voices and music, the ember, the compass, the journal and the map.
+- The mods for weapons, combat, temperature, food, waystones, gliding, grappling, ships, horses, graves, tree chopping and the spyglass.
+- Wayfarer's own look for menus and the HUD.
 
 ## [1.1.0] - 2026-11-27
 

@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
 @Mixin(targets = "mobius.seedrenderer.dh.ThroughputLimits", remap = false)
-public abstract class SeedGenBudgetMixin {
+abstract class SeedGenBudgetMixin {
     private static final String RENDER_BUDGET = "seedrenderer.renderBudgetScale";
     private static final int DISTANT_HORIZONS_OWN = 1;
 

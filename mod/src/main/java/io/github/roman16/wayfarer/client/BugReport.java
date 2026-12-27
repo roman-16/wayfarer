@@ -1,9 +1,6 @@
 package io.github.roman16.wayfarer.client;
 
-import io.github.roman16.wayfarer.HudState;
 import io.github.roman16.wayfarer.Wayfarer;
-import io.github.roman16.wayfarer.client.stamp.Stamp;
-import io.github.roman16.wayfarer.story.Tasks;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -20,12 +17,14 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
-public final class BugReport extends Screen {
+final class BugReport extends Screen {
     private static final int BUTTON_GAP = 5;
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_WIDTH = 100;
@@ -38,26 +37,27 @@ public final class BugReport extends Screen {
     private final Screen parent;
 
     private BugReport(Screen parent) {
-        super(Component.translatable("wayfarer.bug"));
+        super(Component.translatable("bug.wayfarer.report"));
         this.parent = parent;
     }
 
-    static Button button(Screen parent, int x, int y, int width, int height) {
-        return Button.builder(Component.translatable("wayfarer.bug"), pressed -> Minecraft.getInstance().setScreen(new BugReport(parent)))
-                .bounds(x, y, width, height).build();
+    static void beside(ScreenEvent.Init.Post event, Button mods, int gap) {
+        int half = (mods.getWidth() - gap) / 2;
+        mods.setWidth(half);
+        event.addListener(Button.builder(Component.translatable("bug.wayfarer.report"), pressed -> Minecraft.getInstance().setScreen(new BugReport(event.getScreen())))
+                .bounds(mods.getX() + half + gap, mods.getY(), half, mods.getHeight()).build());
     }
 
     @Override
     protected void init() {
         LinearLayout layout = LinearLayout.vertical().spacing(SPACING);
         layout.defaultCellSetting().alignHorizontallyCenter();
-        layout.addChild(new StringWidget(title, font).setColor(Stamp.BONE));
-        layout.addChild(new MultiLineTextWidget(Component.translatable("wayfarer.bug.message"), font).setMaxWidth(width - MARGIN).setCentered(true)
-                .setColor(Stamp.BONE));
+        layout.addChild(new StringWidget(title, font));
+        layout.addChild(new MultiLineTextWidget(Component.translatable("bug.wayfarer.message"), font).setMaxWidth(width - MARGIN).setCentered(true));
         LinearLayout buttons = layout.addChild(LinearLayout.horizontal().spacing(BUTTON_GAP));
-        buttons.addChild(Button.builder(Component.translatable("wayfarer.bug.form"), pressed -> Util.getPlatform().openUri(form()))
+        buttons.addChild(Button.builder(Component.translatable("bug.wayfarer.form"), pressed -> Util.getPlatform().openUri(form()))
                 .size(BUTTON_WIDTH, BUTTON_HEIGHT).build());
-        buttons.addChild(Button.builder(Component.translatable("wayfarer.bug.logs"),
+        buttons.addChild(Button.builder(Component.translatable("bug.wayfarer.logs"),
                 pressed -> Util.getPlatform().openPath(minecraft.gameDirectory.toPath().resolve(LOGS))).size(BUTTON_WIDTH, BUTTON_HEIGHT).build());
         buttons.addChild(Button.builder(CommonComponents.GUI_BACK, pressed -> onClose()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build());
         layout.arrangeElements();
@@ -86,16 +86,10 @@ public final class BugReport extends Screen {
         if (player == null) {
             return facts;
         }
-        facts.put("game", minecraft.getSingleplayerServer() == null ? "Server"
-                : minecraft.getSingleplayerServer().isPublished() ? "Singleplayer open to LAN" : "Singleplayer");
+        IntegratedServer singleplayer = minecraft.getSingleplayerServer();
+        facts.put("game", singleplayer == null ? "Server" : singleplayer.isPublished() ? "Singleplayer open to LAN" : "Singleplayer");
         BlockPos at = player.blockPosition();
         facts.put("place", player.level().dimension().location() + " at " + at.getX() + ", " + at.getY() + ", " + at.getZ());
-        Tasks.Panel panel = HudState.panel;
-        String quest = panel.title().getString();
-        String objective = panel.objective().getString();
-        if (!quest.isEmpty()) {
-            facts.put("quest", objective.isEmpty() ? quest : quest + " - " + objective);
-        }
         return facts;
     }
 

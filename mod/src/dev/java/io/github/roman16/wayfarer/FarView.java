@@ -1,7 +1,5 @@
 package io.github.roman16.wayfarer;
 
-import com.seibel.distanthorizons.core.config.Config;
-import com.seibel.distanthorizons.core.config.types.ConfigEntry;
 import com.seibel.distanthorizons.core.logging.f3.F3Screen;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +13,7 @@ final class FarView {
     private static final Pattern REQUESTS = Pattern.compile("^Requests: " + NUMBER + " / " + NUMBER + " ");
     private static final Pattern STYLE = Pattern.compile("§.");
 
-    private FarView() {
-    }
+    private FarView() {}
 
     record Work(boolean generating, long left, long generated, long drawn) {
         @Override
@@ -56,31 +53,6 @@ final class FarView {
             }
         }
         return new Work(generating, left, generated, drawn);
-    }
-
-    @SuppressWarnings("unchecked")
-    static String set(String path, String value) {
-        String[] parts = path.split("\\.");
-        try {
-            Class<?> holder = Config.class;
-            for (int index = 0; index < parts.length - 1; index++) {
-                holder = Class.forName(holder.getName() + "$" + parts[index]);
-            }
-            ConfigEntry<Object> entry = (ConfigEntry<Object>) holder.getField(parts[parts.length - 1]).get(null);
-            Object current = entry.get();
-            Object parsed = switch (current) {
-                case Enum<?> named -> Enum.valueOf(named.getDeclaringClass().asSubclass(Enum.class), value);
-                case Boolean ignored -> Boolean.valueOf(value);
-                case Double ignored -> Double.valueOf(value);
-                case Float ignored -> Float.valueOf(value);
-                case Integer ignored -> Integer.valueOf(value);
-                default -> value;
-            };
-            entry.set(parsed);
-            return path + " = " + parsed;
-        } catch (ReflectiveOperationException | ClassCastException exception) {
-            return "error: dh has no setting " + path + " (" + exception + ")";
-        }
     }
 
     private static long count(String number) {

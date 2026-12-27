@@ -70,14 +70,19 @@ def instance(icon, versions, gigabytes):
     }
     components = {
         "components": [
-            {"important": True, "uid": "net.minecraft", "version": versions["minecraft"]},
+            {
+                "important": True,
+                "uid": "net.minecraft",
+                "version": versions["minecraft"],
+            },
             {"uid": "net.neoforged", "version": versions["neoforge"]},
         ],
         "formatVersion": 1,
     }
     with zipfile.ZipFile(DIST / "Wayfarer.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(
-            "instance.cfg", "[General]\n" + "".join(f"{key}={quoted(value)}\n" for key, value in settings.items())
+            "instance.cfg",
+            "[General]\n" + "".join(f"{key}={quoted(value)}\n" for key, value in settings.items()),
         )
         archive.writestr("mmc-pack.json", json.dumps(components, indent=2) + "\n")
         archive.write(icon, f"{ICON}.png")

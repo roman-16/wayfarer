@@ -1,4 +1,0 @@
-[Ship]
-	[Ship.General]
-		[Ship.General.Camera]
-			shipGeneralCameraAutoThirdPerson = false

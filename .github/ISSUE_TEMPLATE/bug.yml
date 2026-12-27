@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Report a Bug, on the game's title screen and in its pause menu, opens this form with Version, Game, Quest and Place filled in.
+      value: Report a Bug, on the game's title screen and in its pause menu, opens this form with Version, Game and Place filled in.
   - type: textarea
     id: what
     attributes:
@@ -32,7 +32,7 @@ body:
     attributes:
       label: Version
       description: Wayfarer's version stands in the game's Mods list and in the name of the pack's zip.
-      placeholder: Wayfarer 0.1.0, Minecraft 1.21.1, NeoForge 21.1.252
+      placeholder: Wayfarer 2.0.0, Minecraft 1.21.1, NeoForge 21.1.252
     validations:
       required: true
   - type: input
@@ -40,11 +40,6 @@ body:
     attributes:
       label: Game
       description: Singleplayer, Singleplayer open to LAN, or a server.
-  - type: input
-    id: quest
-    attributes:
-      label: Quest
-      description: The quest and its objective, as the panel in the top right shows them.
   - type: input
     id: place
     attributes:

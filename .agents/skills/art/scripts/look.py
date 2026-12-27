@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 ARTIFACTS = ROOT / "mod/build/moddev/artifacts"
-GENERATED = ROOT / "mod/src/generated/resources/assets/wayfarer/textures"
+OWN = ROOT / "mod/src/main/resources/assets/wayfarer/textures"
 OUT = Path("/tmp/wayfarer-art")
 BLOCKBENCH = (
     "https://raw.githubusercontent.com/JannisX11/blockbench.net/HEAD/static/images/wiki/guides/minecraft_style_guide/"
@@ -89,7 +89,7 @@ def source(name):
     if name.endswith(".png"):
         return from_file(name, Path(name))
     if name.startswith("wayfarer:"):
-        return from_file(name, GENERATED / f"{name.removeprefix('wayfarer:')}.png")
+        return from_file(name, OWN / f"{name.removeprefix('wayfarer:')}.png")
     entry = f"assets/minecraft/textures/{name.removeprefix('minecraft:')}.png"
     with vanilla_jar() as jar:
         try:
@@ -336,10 +336,10 @@ def main():
     )
     commands = parser.add_subparsers(dest="command", required=True)
     shown = commands.add_parser("show", help="draw textures enlarged with their palettes into /tmp/wayfarer-art/")
-    shown.add_argument("textures", nargs="+", help="item/stick (vanilla), wayfarer:item/ember, or a PNG path")
+    shown.add_argument("textures", nargs="+", help="item/stick (vanilla), wayfarer:item/<name>, or a PNG path")
     shown.add_argument("--tile", action="store_true", help="lay each texture 3x3, as a wall")
     measured = commands.add_parser("measure", help="print a texture's numbers beside vanilla's")
-    measured.add_argument("textures", nargs="+", help="item/stick (vanilla), wayfarer:item/ember, or a PNG path")
+    measured.add_argument("textures", nargs="+", help="item/stick (vanilla), wayfarer:item/<name>, or a PNG path")
     fetched = commands.add_parser("blockbench", help="download the Blockbench style guide's pictures")
     fetched.add_argument("pictures", nargs="*", help=f"any of: {', '.join(PICTURES)}; none for all")
     arguments = parser.parse_args()

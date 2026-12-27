@@ -18,7 +18,7 @@ public enum Graphics {
     private static final String OFF = "off";
     private static final String SHADERS = "iris";
 
-    static Graphics current() {
+    public static Graphics current() {
         Balance.Graphics steps = Balance.get().graphics();
         int render = Minecraft.getInstance().options.renderDistance().get();
         int simulation = Minecraft.getInstance().options.simulationDistance().get();
@@ -63,10 +63,13 @@ public enum Graphics {
     }
 
     static boolean shaders() {
-        return ShaderProfile.enabled();
+        return ModList.get().isLoaded(SHADERS) && ShaderProfile.enabled();
     }
 
     public static void shaders(boolean on) {
+        if (!ModList.get().isLoaded(SHADERS)) {
+            return;
+        }
         Graphics step = current();
         ShaderProfile.enable(on);
         if (on) {

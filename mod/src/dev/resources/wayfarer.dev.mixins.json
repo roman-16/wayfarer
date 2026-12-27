@@ -1,27 +1,12 @@
 {
   "client": [
-    "AbstractClientPlayerMixin",
-    "FogRendererMixin",
+    "CascadesCounterMixin",
     "GuiAccessor",
-    "GuiMixin",
-    "LevelRendererMixin",
-    "MinecraftMixin",
-    "MultiPlayerGameModeMixin",
-    "PanoramaRendererMixin",
-    "ParticleEngineAccessor",
-    "ParticularCounterMixin",
-    "ScreenMixin",
-    "TextureAtlasAccessor",
-    "TextureManagerAccessor"
+    "MouseHandlerAccessor"
   ],
   "compatibilityLevel": "JAVA_21",
-  "injectors": {
-    "defaultRequire": 1
-  },
   "minVersion": "0.8",
-  "mixins": [
-    "EventHooksMixin"
-  ],
+  "mixins": [],
   "package": "io.github.roman16.wayfarer.mixin.dev",
   "required": true
 }

@@ -26,7 +26,7 @@ The rules are in the skill's Models section. This file holds vanilla's figures b
 
 ## The block and item model format in 1.21.1
 
-These limits bind block and item JSON models; GeckoLib's creature models are free of them, but the shape rules still hold.
+These limits bind block and item JSON models; a creature's model is free of them, but the shape rules still hold.
 
 - **Bounds.** Element `from` and `to` lie between −16 and 32.
 - **Rotation.**

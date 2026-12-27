@@ -7,9 +7,12 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import instance
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "build/sources"
-MODS = ROOT / "build/client/mods"
+JARS = ROOT / "build/sources-jars"
+MODS = JARS / "mods"
 ARTIFACTS = ROOT / "mod/build/moddev/artifacts"
 
 
@@ -91,9 +94,9 @@ def decompile(vineflower, jar):
 
 
 def mods():
+    shutil.rmtree(MODS, ignore_errors=True)
+    instance.files(JARS, "client", {"mods"})
     jars = sorted(MODS.glob("*.jar"))
-    if not jars:
-        sys.exit(f"no mods in {MODS.relative_to(ROOT)}: run `python3 scripts/instance.py client build/client` first")
     vineflower = next((ROOT / "mod/build/vineflower").glob("vineflower-*.jar"), None)
     if vineflower is None:
         sys.exit("no Vineflower jar: run `just sources`, which fetches it")

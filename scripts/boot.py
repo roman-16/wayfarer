@@ -1,166 +1,121 @@
 import argparse
-import math
+import io
+import json
+import queue
 import re
+import subprocess
 import sys
+import threading
 import time
+import zipfile
 from pathlib import Path
 
-import tomllib
-
-from drive import Failure, Server
-
-TIMEOUT_SECONDS = 900
-LOCATE_SECONDS = 300
-STOP_SECONDS = 300
 ROOT = Path(__file__).resolve().parent.parent
-FOUND = re.compile(r"The nearest (\S+)(?: \([^)]*\))? is at \[(-?\d+), [^,]+, (-?\d+)\] \((\d+) blocks away\)")
-MISSING = re.compile(r"Could not find a structure of type \"?(\S+?)\"? nearby")
-BIOME_SHIFT_BLOCKS = 128
-ASYNC = re.compile(r"(?m)^\s*locateCommandEnabled = false$")
-CONCURRENT = re.compile(r"(?m)^maxConcurrentLocates = \d+$")
-CONCURRENT_SEARCHES = 8
-REJECTED = re.compile(r"Tried to load invalid item|Couldn't parse element .*\]:wayfarer:")
-STRONGHOLD = "betterstrongholds:stronghold"
-SEA_LEVEL = 63
-NOT_LOADED = "That position is not loaded"
+MIXINS = ROOT / "mod/src/main/resources/wayfarer.mixins.json"
+MIXIN_SOURCES = ROOT / "mod/src/main/java/io/github/roman16/wayfarer/mixin"
+TARGETS = re.compile(r'@Mixin\((?:[^)]*?targets\s*=\s*"([^"]+)"|(?:value\s*=\s*)?([\w.]+)\.class)')
+CLIENT = b"net/minecraft/client/"
+
+DUNGEONS_AND_TAVERNS_ADVANCEMENTS_WITHOUT_A_PARENT = re.compile(
+    r"Couldn't load advancements: \[minecraft:wander_add_map, minecraft:give_quest_trader_trade\]"
+)
+START_SECONDS = 900
+STOP_SECONDS = 300
+DONE = re.compile(r"\]: Done \([0-9.]+s\)!")
+FAILED = re.compile(r"Failed to start the minecraft server|Mod loading has failed|Encountered an unexpected exception")
+BROKEN = re.compile(
+    r"\[(?:main|Server thread|modloading-worker-\d+)/(?:ERROR|FATAL)\].*(?:Failed|failed|Exception|Couldn't)"
+)
 
 
-def question(structure, at):
-    prefix = f"execute positioned {at[0]} 0 {at[1]} run " if at else ""
+def classes_of(jar, into):
+    for name in jar.namelist():
+        if name.endswith(".class"):
+            into.setdefault(name[: -len(".class")].replace("/", "."), lambda jar=jar, name=name: jar.read(name))
+        elif name.endswith(".jar"):
+            classes_of(zipfile.ZipFile(io.BytesIO(jar.read(name))), into)
 
-    def answer(said):
-        found = FOUND.search(said)
-        if found and found.group(1) == structure:
-            return int(found.group(4)), int(found.group(2)), int(found.group(3))
-        missing = MISSING.search(said)
-        if missing and missing.group(1) == structure:
-            return ()
+
+def target_of(mixin):
+    source = (MIXIN_SOURCES / f"{mixin}.java").read_text()
+    found = TARGETS.search(source)
+    if not found:
         return None
-
-    return f"{prefix}locate structure {structure}", answer
-
-
-def locate(server, structures, at=None):
-    answers = server.asks([question(structure, at) for structure in structures], LOCATE_SECONDS)
-    return {structure: found or None for structure, found in zip(structures, answers, strict=True)}
+    if found.group(1):
+        return found.group(1).replace("$", ".")
+    simple = found.group(2)
+    imported = re.search(rf"^import ([\w.]+\.{re.escape(simple.split('.')[0])});", source, re.MULTILINE)
+    return imported.group(1) + simple[len(simple.split(".")[0]) :] if imported else None
 
 
-def answered(expected):
-    return lambda said: said if any(word in said for word in expected) else None
+def client_mixins(folder):
+    classes = {}
+    for jar in sorted((folder / "mods").glob("*.jar")):
+        classes_of(zipfile.ZipFile(jar), classes)
+    named = {name.replace("$", "."): read for name, read in classes.items()}
+    wrong = []
+    for mixin in json.loads(MIXINS.read_text())["mixins"]:
+        target = target_of(mixin)
+        if target and not target.startswith("net.minecraft.") and target in named and CLIENT in named[target]():
+            wrong.append(f"{mixin} targets {target}, which names client classes: move it to the client mixins")
+    if wrong:
+        sys.exit("a common mixin would crash the dedicated server:\n" + "\n".join(wrong))
 
 
-def ring(server, strongholds):
-    found = set()
-    for index in range(strongholds["count"] * 2):
-        angle = math.tau * index / (strongholds["count"] * 2)
-        at = (
-            round(strongholds["radius_blocks"] * math.cos(angle)),
-            round(strongholds["radius_blocks"] * math.sin(angle)),
-        )
-        hit = locate(server, [STRONGHOLD], at)[STRONGHOLD]
-        if hit:
-            found.add((hit[1], hit[2]))
-    return sorted(found)
+def lines_of(process, into):
+    for line in process.stdout:
+        into.put(line.rstrip("\n"))
+    into.put(None)
 
 
-def at_sea(server, x, z):
-    server.asks([(f"forceload add {x} {z}", answered(["force loaded", "already"]))], LOCATE_SECONDS)
-    deadline = time.monotonic() + LOCATE_SECONDS
-    try:
-        while True:
-            [said] = server.asks(
-                [(f"execute if biome {x} {SEA_LEVEL} {z} #minecraft:is_ocean", answered(["Test ", NOT_LOADED]))],
-                LOCATE_SECONDS,
-            )
-            if NOT_LOADED not in said:
-                return said.startswith("Test passed")
-            if time.monotonic() > deadline:
-                raise Failure(f"the chunk at {x}, {z} did not load within {LOCATE_SECONDS} s")
-            time.sleep(1)
-    finally:
-        server.asks([(f"forceload remove {x} {z}", answered(["no longer", "not marked", "Unmarked"]))], LOCATE_SECONDS)
-
-
-def check(server):
-    balance = tomllib.loads((ROOT / "balance.toml").read_text())
-    strongholds = balance["strongholds"]
-    eyes = sorted(
-        eye for eye, spec in tomllib.loads((ROOT / "generator/eyes.toml").read_text())["eyes"].items() if "lore" in spec
+def boot(folder):
+    client_mixins(folder)
+    (folder / "eula.txt").write_text("eula=true\n")
+    process = subprocess.Popen(
+        ["bash", "run.sh", "--nogui"],
+        cwd=folder,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
     )
-    kinds = balance["structures"]["every_blocks"]
-    cut = tomllib.loads((ROOT / "generator/owners.toml").read_text())["cut"]
-    halls = {eye: f"wayfarer:hall/{eye}" for eye in eyes}
-    owners = {kind: f"#wayfarer:owners/{kind}" for kind in kinds}
-    found = locate(server, [STRONGHOLD, *halls.values(), *owners.values(), *cut])
-    failures = []
-    nearest = found[STRONGHOLD][0] if found[STRONGHOLD] else None
-    low = strongholds["radius_blocks"] - strongholds["jitter_blocks"] - BIOME_SHIFT_BLOCKS * 4
-    high = strongholds["radius_blocks"] + strongholds["jitter_blocks"] + BIOME_SHIFT_BLOCKS * 4
-    print(f"nearest stronghold: {nearest} blocks")
-    if nearest is None or not low <= nearest <= high:
-        failures.append(f"the nearest stronghold is {nearest} blocks from spawn, not {low}-{high}")
-    placed = ring(server, strongholds)
-    print(f"strongholds on the ring: {len(placed)} of {strongholds['count']}")
-    if len(placed) != strongholds["count"]:
-        failures.append(f"the ring has {len(placed)} strongholds, not {strongholds['count']}")
-    failures += [f"the stronghold at {x}, {z} lies under the sea" for x, z in placed if at_sea(server, x, z)]
-    grown = [structure for structure in halls.values() if found[structure] is not None]
-    print(f"halls the world grows: {', '.join(grown) or 'none'}")
-    failures += [
-        f"{structure} grows in the world {found[structure][0]} blocks from spawn; every hall is put down by its quest"
-        for structure in grown
-    ]
-    for kind, structure in owners.items():
-        print(f"nearest {kind}: {found[structure][0] if found[structure] else None} blocks")
-        if found[structure] is None:
-            failures.append(f"no {kind} was found")
-    for structure in cut:
-        if found[structure] is not None:
-            failures.append(
-                f"{structure} is cut in generator/owners.toml but still generates {found[structure][0]} blocks from spawn"
-            )
-    failures += [f"the game rejects our data: {line.strip()[:300]}" for line in server.lines() if REJECTED.search(line)]
-    return failures
-
-
-def configure(directory, overrides):
-    properties = directory / "server.properties"
-    overrides = {"max-tick-time": -1} | overrides
-    lines = [line for line in properties.read_text().splitlines() if line.split("=", 1)[0] not in overrides]
-    properties.write_text("\n".join([*lines, *(f"{key}={value}" for key, value in overrides.items())]) + "\n")
-
-
-def boot(directory, action):
-    (directory / "eula.txt").write_text("eula=true\n")
-    configure(directory, {})
-    searches = directory / "config/asynclocator.toml"
-    text = ASYNC.sub("locateCommandEnabled = true", searches.read_text())
-    concurrent = f"maxConcurrentLocates = {CONCURRENT_SEARCHES}"
-    searches.write_text(CONCURRENT.sub(concurrent, text) if CONCURRENT.search(text) else f"{concurrent}\n{text}")
-    server = Server(directory, ["bash", "run.sh", "--nogui"])
+    said = queue.Queue()
+    threading.Thread(target=lines_of, args=(process, said), daemon=True).start()
+    problems = []
     started = time.monotonic()
-    server.start(TIMEOUT_SECONDS)
+    while True:
+        try:
+            line = said.get(timeout=max(1, START_SECONDS - (time.monotonic() - started)))
+        except queue.Empty:
+            process.kill()
+            sys.exit(f"the server did not start within {START_SECONDS} s")
+        if line is None:
+            sys.exit("the server exited before it started:\n" + "\n".join(problems[-32:]))
+        if BROKEN.search(line) and not DUNGEONS_AND_TAVERNS_ADVANCEMENTS_WITHOUT_A_PARENT.search(line):
+            problems.append(line)
+        if FAILED.search(line):
+            process.kill()
+            sys.exit("the server failed to start:\n" + "\n".join(problems[-32:] + [line]))
+        if DONE.search(line):
+            break
+    seconds = time.monotonic() - started
+    process.stdin.write("stop\n")
+    process.stdin.flush()
     try:
-        failures = action(server)
-    finally:
-        server.stop(STOP_SECONDS)
-    if failures:
-        raise Failure("\n".join(failures))
-    return time.monotonic() - started, server.log
+        process.wait(timeout=STOP_SECONDS)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        sys.exit(f"the server did not stop within {STOP_SECONDS} s")
+    if problems:
+        sys.exit(f"the server started in {seconds:.0f} s, but logged {len(problems)} problems:\n" + "\n".join(problems))
+    print(f"the server started in {seconds:.0f} s and stopped cleanly")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Boot the pack's dedicated server headless and check the world")
-    parser.add_argument("server", type=Path)
-    arguments = parser.parse_args()
-    server = arguments.server.resolve()
-    seed = tomllib.loads((ROOT / "story/states.toml").read_text())["seed"]
-    try:
-        configure(server, {"level-seed": seed})
-        seconds, log = boot(server, check)
-    except Failure as failure:
-        sys.exit(str(failure))
-    print(f"the whole pack booted in {seconds:.0f} s on seed {seed}; log in {log}")
+    parser = argparse.ArgumentParser(description="Boot a server pack headless and stop it once it is up")
+    parser.add_argument("folder", type=Path)
+    boot(parser.parse_args().folder.resolve())
 
 
-main()
+if __name__ == "__main__":
+    main()

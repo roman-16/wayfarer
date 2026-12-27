@@ -1,8 +1,7 @@
 package io.github.roman16.wayfarer.client;
 
-import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
-import io.github.roman16.wayfarer.client.stamp.Stamp;
+import io.github.roman16.wayfarer.Balance;
 import java.util.EnumSet;
 import java.util.Locale;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
@@ -16,13 +15,14 @@ import net.minecraft.network.chat.Component;
 public final class VideoSettings implements ConfigEntryPoint {
     private static final int BLOCKS_PER_CHUNK = 16;
     private static final int BLOCKS_PER_KILOMETRE = 1000;
+    private static final int MEADOW = 0x7FA650;
     private static final String KEY = "wayfarer.video.";
 
     @Override
     public void registerConfigLate(ConfigBuilder builder) {
         builder.registerOwnModOptions()
-                .setNonTintedIcon(Wayfarer.id("textures/item/ember_lit.png"))
-                .setColorTheme(builder.createColorTheme().setBaseThemeRGB(Stamp.rgb(Stamp.GOLD)))
+                .setNonTintedIcon(Wayfarer.id("icon.png"))
+                .setColorTheme(builder.createColorTheme().setBaseThemeRGB(MEADOW))
                 .registerFlagHook((flags, state) -> Minecraft.getInstance().tell(ConfigManager.CONFIG::resetAllOptionsFromBindings),
                         OptionFlag.REQUIRES_RENDERER_RELOAD.getId(), OptionFlag.REQUIRES_RENDERER_UPDATE.getId())
                 .addPage(builder.createOptionPage()

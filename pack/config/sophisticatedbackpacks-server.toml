@@ -1,4 +1,0 @@
-[server]
-	[server.entityBackpackAdditions]
-		buffWithPotionEffects = false
-		buffHealth = false
