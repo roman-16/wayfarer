@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=east,food=bread": {
+      "model": "wayfarer:block/table_setting_bread",
+      "y": 90
+    },
+    "facing=east,food=empty": {
+      "model": "wayfarer:block/table_setting_empty",
+      "y": 90
+    },
+    "facing=east,food=stew": {
+      "model": "wayfarer:block/table_setting_stew",
+      "y": 90
+    },
+    "facing=north,food=bread": {
+      "model": "wayfarer:block/table_setting_bread"
+    },
+    "facing=north,food=empty": {
+      "model": "wayfarer:block/table_setting_empty"
+    },
+    "facing=north,food=stew": {
+      "model": "wayfarer:block/table_setting_stew"
+    },
+    "facing=south,food=bread": {
+      "model": "wayfarer:block/table_setting_bread",
+      "y": 180
+    },
+    "facing=south,food=empty": {
+      "model": "wayfarer:block/table_setting_empty",
+      "y": 180
+    },
+    "facing=south,food=stew": {
+      "model": "wayfarer:block/table_setting_stew",
+      "y": 180
+    },
+    "facing=west,food=bread": {
+      "model": "wayfarer:block/table_setting_bread",
+      "y": 270
+    },
+    "facing=west,food=empty": {
+      "model": "wayfarer:block/table_setting_empty",
+      "y": 270
+    },
+    "facing=west,food=stew": {
+      "model": "wayfarer:block/table_setting_stew",
+      "y": 270
+    }
+  }
+}

@@ -1,5 +1,7 @@
 package io.github.roman16.wayfarer.trip;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -12,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
@@ -21,9 +24,11 @@ import net.minecraft.world.phys.Vec3;
 
 final class Works {
     static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final int CROWN = 3;
     private static final int FOOTING = 12;
     private static final int LONGEST_SLOPE = 16;
     private static final int MIX_SHIFT = 16;
+    private static final int MOST_LOGS = 512;
 
     private Works() {}
 
@@ -107,14 +112,55 @@ final class Works {
     }
 
     static void clear(ServerLevel level, BlockPos feet, int radius, int tall) {
+        Deque<BlockPos> felled = new ArrayDeque<>();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 for (int dy = 0; dx * dx + dz * dz <= radius * radius && dy < tall; dy++) {
                     BlockPos at = feet.offset(dx, dy, dz);
                     BlockState state = level.getBlockState(at);
-                    if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+                    if (state.is(BlockTags.LOGS)) {
+                        felled.add(at);
+                    }
+                    if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.BAMBOO) || state.is(Blocks.VINE)) {
                         set(level, at, Blocks.AIR);
                     }
+                }
+            }
+        }
+        fell(level, felled);
+    }
+
+    static void trample(ServerLevel level, BlockPos middle, int radius) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radius * radius) {
+                    continue;
+                }
+                BlockPos ground = Land.ground(level, middle.getX() + dx, middle.getZ() + dz);
+                for (int up = 2; up >= 1; up--) {
+                    BlockState plant = level.getBlockState(ground.above(up));
+                    if ((plant.canBeReplaced() || plant.getBlock() instanceof BushBlock) && plant.getFluidState().isEmpty()) {
+                        set(level, ground.above(up), Blocks.AIR);
+                    }
+                }
+                if (level.getBlockState(ground).is(BlockTags.DIRT) && mix(ground, radius * radius) > dx * dx + dz * dz + radius) {
+                    set(level, ground, Blocks.COARSE_DIRT);
+                }
+            }
+        }
+    }
+
+    private static void fell(ServerLevel level, Deque<BlockPos> felled) {
+        for (int each = 0; each < MOST_LOGS && !felled.isEmpty(); each++) {
+            BlockPos log = felled.poll();
+            for (BlockPos at : BlockPos.betweenClosed(log.offset(-CROWN, -1, -CROWN), log.offset(CROWN, CROWN, CROWN))) {
+                BlockState state = level.getBlockState(at);
+                boolean trunk = state.is(BlockTags.LOGS) && Math.max(Math.abs(at.getX() - log.getX()), Math.max(Math.abs(at.getY() - log.getY()), Math.abs(at.getZ() - log.getZ()))) <= 1;
+                if (trunk) {
+                    felled.add(at.immutable());
+                }
+                if (trunk || state.is(BlockTags.LEAVES)) {
+                    set(level, at, Blocks.AIR);
                 }
             }
         }

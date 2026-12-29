@@ -1,5 +1,7 @@
 package io.github.roman16.wayfarer.people;
 
+import io.github.roman16.wayfarer.trip.Evenings;
+import io.github.roman16.wayfarer.trip.OldWoman;
 import io.github.roman16.wayfarer.trip.Scenes;
 import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,7 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class Person extends PathfinderMob {
-    private static final EntityDataAccessor<Boolean> LOW = SynchedEntityData.defineId(Person.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> POSTURE = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> WHO = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
     private static final double LEAVE_PACE = 1.1;
     private static final double RUN_PACE = 1.5;
@@ -40,9 +43,18 @@ public final class Person extends PathfinderMob {
     private boolean frightened;
     private Vec3 away = new Vec3(1, 0, 0);
 
+    public enum Posture {
+        DEAD,
+        DYING,
+        SITTING,
+        STANDING
+    }
+
     public enum Who {
         DESERTER,
-        STRANGER;
+        OLD_WOMAN,
+        STRANGER,
+        WAYFARER;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -64,14 +76,24 @@ public final class Person extends PathfinderMob {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(LOW, false);
+        builder.define(POSTURE, Posture.STANDING.name());
         builder.define(WHO, Who.STRANGER.name());
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, LOOK_BLOCKS, 1));
+        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, LOOK_BLOCKS, 1) {
+            @Override
+            public boolean canUse() {
+                return posture() != Posture.DEAD && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return posture() != Posture.DEAD && super.canContinueToUse();
+            }
+        });
     }
 
     public Who who() {
@@ -82,12 +104,16 @@ public final class Person extends PathfinderMob {
         entityData.set(WHO, who.name());
     }
 
-    public boolean low() {
-        return entityData.get(LOW);
+    public Posture posture() {
+        return Posture.valueOf(entityData.get(POSTURE));
     }
 
-    public void low(boolean low) {
-        entityData.set(LOW, low);
+    public void posture(Posture posture) {
+        entityData.set(POSTURE, posture.name());
+    }
+
+    private boolean untouchable() {
+        return who() == Who.OLD_WOMAN || who() == Who.WAYFARER;
     }
 
     public boolean leaving() {
@@ -98,7 +124,7 @@ public final class Person extends PathfinderMob {
         leaving = true;
         frightened = running;
         away = new Vec3(towards.x, 0, towards.z).normalize();
-        low(false);
+        posture(Posture.STANDING);
         getNavigation().stop();
     }
 
@@ -122,9 +148,18 @@ public final class Person extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor && !leaving) {
-            Scenes.greet(this, visitor);
+            switch (who()) {
+                case DESERTER, STRANGER -> Scenes.greet(this, visitor);
+                case OLD_WOMAN -> OldWoman.greet(this, visitor);
+                case WAYFARER -> Evenings.offered(this, visitor);
+            }
         }
         return InteractionResult.sidedSuccess(level().isClientSide());
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !untouchable() && super.isPushable();
     }
 
     @Override
@@ -132,6 +167,12 @@ public final class Person extends PathfinderMob {
         if (who() == Who.STRANGER && source.getEntity() instanceof Player player) {
             if (!level().isClientSide() && !leaving) {
                 leave(position().subtract(player.position()), true);
+            }
+            return false;
+        }
+        if (untouchable() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (who() == Who.OLD_WOMAN && level() instanceof ServerLevel level && source.getEntity() instanceof Player) {
+                OldWoman.struck(level, this);
             }
             return false;
         }
@@ -167,7 +208,7 @@ public final class Person extends PathfinderMob {
         tag.putBoolean("leaving", leaving);
         tag.putDouble("away_x", away.x);
         tag.putDouble("away_z", away.z);
-        tag.putBoolean("low", low());
+        tag.putString("posture", posture().name());
         tag.putString("who", who().name());
     }
 
@@ -176,8 +217,8 @@ public final class Person extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         leaving = tag.getBoolean("leaving");
         away = new Vec3(tag.getDouble("away_x"), 0, tag.getDouble("away_z"));
-        low(tag.getBoolean("low"));
         if (tag.contains("who")) {
+            posture(Posture.valueOf(tag.getString("posture")));
             who(Who.valueOf(tag.getString("who")));
         }
     }

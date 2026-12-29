@@ -72,6 +72,7 @@ How a player finds their way across the island, and what a trip is made of.
   | Burned town | The call: struck like a bell, it lets friends come to the player's fire from any distance, and brings a player alone back to their last fire |
   | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
 
+- The forest's gift begins once the shard is out of the mine, so the way up stays dark.
 - **Edge cases:** no region needs another shard's gift, since any order must work; a gift belongs to the whole team, whoever took the shard; a shard left behind gives nothing; a friend who is called chooses whether to come.
 
 **Why:** The sixth trip is another experience than the first because the player moves differently, and two worlds played in different orders differ too.
@@ -83,13 +84,13 @@ How a player finds their way across the island, and what a trip is made of.
 
 **Why:** A lost fight costs about a day's walk and never the whole trip, and it makes lighting a fire in the evening matter.
 
-### T8 The test trip
+### T8 The first trip
 
-Built before anything else: one beam and the trip to it. It passes when a player stops somewhere because they want to, not because they have to.
+Built before anything else: one beam, the trip to it and the region it stands over. It passes when a player stops somewhere because they want to, not because they have to.
 
-- **The beginning.** Evening, on a hill, by a burning campfire, with a backpack, a tent and its mallet, a compass, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest 3,000 to 4,000 blocks away, and two lines on the screen say so and name the compass.
+- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest 3,000 to 4,000 blocks away, and two lines on the screen say so and name the compass. He speaks of eight lights, and only this one stands until the other regions are built.
   - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
-- **The stranger** sits by a second fire during the first night and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
+- **The stranger** sits by the player's fire during the first night, once he has buried the Wayfarer, and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
   - He is gone in the morning. Attacked, he runs.
 - **What stands on the way** goes up one after another, the first about 500 blocks from the start and the others spread evenly over the rest, out of sight ahead of a player who walks towards the beam: the tower, the bridge, the grave.
   - Nothing is built where players live, where something else stands, in water or on a steep slope; the game then looks again farther on.
@@ -103,7 +104,7 @@ Built before anything else: one beam and the trip to it. It passes when a player
 - **The grave** lies on a rise off the path, under a dead tree with a lantern: a Wayfarer's last page, and a dragon scale that keeps fire off whoever holds it in the other hand.
 - **The dragon** flies over once, by day, over open country. The animals run, then it is heard, then seen. Seen from above, a player gets a trail of fire to run out of; under a tree or a roof it flies past.
   - Staying in the fire kills. On its flights the fire takes no block, built or grown. Only a town that has grown too big burns down, and the bell melts when the player asks for it (`regions.md`, R7).
-- **The mine** lies in the forest under the beam: stairs down, a gallery, two side rooms with the dead who dug there, and the shard at the bottom. Taking it puts the beam out for everyone and turns the compass back.
+- **The forest** begins with old lamps in the trees, about 1,000 blocks around the beam. In it stand the old woman's hut and the mine's entrance, above the Diggers' town (`regions.md`, R1). Taking the shard puts the beam out for everyone and turns the compass back.
 - **With friends** everyone near hears the same talk, the first answer counts for all, and the horse, the longsword, the scale and the shard exist once.
 - **Leaving the game in the middle** of any of this and coming back finds it as it was: who is asked is asked again, and the riders still fight. The knight goes back to his place as from someone who fled, and a dragon that had not passed yet comes another time.
 

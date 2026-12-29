@@ -14,19 +14,56 @@ The land around each of the eight shards: who lived there, who the player meets,
   <The dragon> That was the town I couldn't reach.
   ```
 
-- **The last Digger** is an old woman in a hut at the mine's entrance. She was a child and up in the forest fetching wood that night. Every evening she lights a lamp, so that the others find their way back.
+- **The town** lies on six floors around a huge shaft, about 30 minutes down.
+
+  | Floor | What is there | Monsters |
+  |---|---|---|
+  | 1 | The gate, a guard room, the lamp store, a smithy, a stable for the pit ponies | Zombies and spiders in the dark |
+  | 2 | An inn, a bakery, a carpenter, a home | Zombies and spiders in the dark |
+  | 3 | A school, a doctor, a weaver, two homes | Zombies and spiders in the dark |
+  | 4 | A square with a well and market stalls, the town hall, a cobbler, homes, one of them behind a blue door | None |
+  | 5 | Narrow alleys, the oldest homes, a mushroom garden, a cistern | None |
+  | 6 | A store, the foreman's room, and the hall of lamps with the shard | None |
+
+  - In three places the path is missing, and the way leads through the houses.
+  - The houses hold what their people used, not treasure.
+- **The last Digger** is an old woman in a hut at the mine's entrance, with a fire in front of it. She was a child and up in the forest fetching wood that night. Every evening she lights a lamp, so that the others find their way back.
 
   ```text
   <Old woman> If you're going down, tell them supper's cold.
   ```
 
-- **The dark.** Down there every torch goes out. Only the Diggers' lamps burn, since their light comes from the shard, so the player looks for them and carries them along.
-  - The land teaches it: old lamps hang in the trees where the region begins, and at the entrance the player's torch goes out beside a lamp that burns.
-- **The way back up.** When the shard is taken, every lamp goes out. The only light left is the shard in the player's hand, and the void has noticed: below the player one floor of the town after another disappears, and they run. It stops at the mine's entrance.
-- **The decision.** Taken, the shard puts out the last lamps of the old woman's people, hers too, their town is lost for good, and the player has to face her. Left where it is, the lamps burn on and the town stands.
-- **Edge cases:** any other way to manage in the dark counts too, such as a potion of night vision; who digs down from above lands in the same dark; the lamps go out for the whole team at once, and whoever is not near the shard stands in the dark; who dies on the way up finds the shard at the edge of what is still there, still shining; a team that comes here only after the burned town hears the dragon's line down here.
+- **The little horse.** Behind the blue door is her old home. One more plate stands on the table, a small one, and beside it a wooden horse. Who brings it up gets her father's pickaxe, which digs two blocks at once, one above the other. It works before the shard and after it, and she speaks of it to who promises to tell her people.
 
-**Why:** A town the dragon never burned, and its people gone all the same, shows that the dragon may be right long before it says so. Lamps that hang on the shard make one object the way in, the danger on the way out and the price of taking it.
+  ```text
+  <Old woman> I'd forgotten that one ear was broken.
+  ```
+
+- **The dark.** Down there every flame goes out, in the hand too. Only the Diggers' lamps burn, since their light comes from the shard. The player takes them off their hooks, carries them and hangs them up again.
+  - A lamp shines brighter the closer it is to the shard, so in the alleys it tells whether the way is right, and what will happen when the shard is taken. Outside the region it goes out.
+  - The land teaches it: old lamps hang in the trees where the region begins, more of them the closer the entrance is, and at the entrance the player's torch goes out beside a lamp that burns.
+- **The way back up.** When the shard is taken, every lamp goes out, from the bottom to the top. The only light left is the shard in the player's hand, and the void has noticed: below the player one floor of the town after another disappears, and they run, for about two minutes. Who keeps running makes it, who walks is caught. It stops at the mine's entrance and leaves a black hole there for good.
+- **The decision.**
+  - *Taken:* the shard puts out the last lamps of the old woman's people, hers too, and their town is lost for good. The player has to face her, and decides what to tell her.
+
+    ```text
+    <Old woman> You were down there. Did you tell them supper's cold?
+    1  There was nobody left.
+    2  They'll be up soon.
+    ```
+
+    After the truth an ordinary torch burns at her hut from the next evening on: "This one's for you. Somebody ought to come home." After the lie she lays the table and waits, whenever the player comes past. The game judges neither.
+  - *Left:* once the player has seen the shard they can tell her "Keep your light." The lamps burn on and the town stands.
+- **Edge cases:**
+  - Any other way to manage in the dark counts too, such as a potion of night vision or glowstone, since only what burns goes out. A campfire goes out too, so nobody wakes down there.
+  - Who digs down from above lands in the same dark.
+  - The lamps go out for the whole team at once, and whoever is not near the shard stands in the dark.
+  - Who is caught wakes at their last campfire, and everything they carried, the shard too, lies at the edge of what is still there, still shining. So does what lay in a chest they had opened; an unopened one is gone.
+  - Everything stands still while nobody is down there, and while the shard of somebody who was caught or died waits to be picked up, also after a restart. Throwing the shard away does not stop it. Who left the game in a place that is gone when they come back is caught there.
+  - Blows do not hurt the old woman. She says one sentence and is silent until the next day ("Everyone I ever knew is gone. What else do you want to take from me?"). Who walks past her finds everything the same.
+  - A team that comes here only after the burned town hears the dragon's line down here.
+
+**Why:** A town the dragon never burned, and its people gone all the same, shows that the dragon may be right long before it says so. Lamps that hang on the shard make one object the way in, the danger on the way out and the price of taking it. It grows quieter towards the bottom, because an empty floor is worse than a zombie. A truth and a kind lie, neither of them punished, leave the player with something to think about on the road.
 
 ### R2 The desert
 
@@ -169,7 +206,6 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ## Open
 
-- **R9 More of the forest.** How big the town is, what the old woman says to each decision, and what happens when somebody attacks her.
 - **R10 More of the desert.** Whether the worm can be killed, what the Singers do and sing once it sleeps and there is water everywhere, and who among them the player gets to know.
 - **R11 More of the coast.** Who in the village the player gets to know, what has to be built and carried for the move, and what a player finds who comes back later.
 - **R12 More of the jungle.** Which locks and traps, what counts as dear enough and what happens when the player owns nothing that is, and where the captain is met again.

@@ -29,7 +29,7 @@ public final class ShardBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
-            Mine.take(server, pos, player);
+            Shards.take(server, pos, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

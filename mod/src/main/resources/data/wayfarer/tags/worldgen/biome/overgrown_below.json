@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:deep_dark",
+    "minecraft:lush_caves",
+    {
+      "id": "#c:is_lush",
+      "required": false
+    }
+  ]
+}

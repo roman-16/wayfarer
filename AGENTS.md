@@ -55,7 +55,7 @@ Each π session drives games of its own in `build/clients/<n>/` and `build/devse
 | `bench <seconds>` | Turns the camera once around and returns the average and lowest frames a second |
 | `pos`, `log`, `save`, `scale <n>`, `gui on\|off`, `particles all\|decreased\|minimal`, `wait <ticks>`, `quit` | Where the player stands, warnings and errors since the last `log`, saving, the interface scale, the HUD, the particles, a watch, quitting |
 
-Dev runs also have `/wayfarer pretend join|leave <name>`, a silent teammate for whatever needs a team, and `/wayfarer worldgen` (below). `/wayfarer trip tower|bridge|grave|mine|dragon` puts that part of the trip ahead and the player before it, `trip walk <blocks>` moves the player towards the beam, and `trip where` lists what stands where. The riders and the knight leave a creative player alone.
+Dev runs also have `/wayfarer pretend join|leave <name>`, a silent teammate for whatever needs a team, and `/wayfarer worldgen` (below). `/wayfarer trip tower|bridge|grave|dragon` puts that part of the trip ahead and the player before it, `trip walk <blocks>` moves the player towards the beam, and `trip where` lists what stands where. `trip hut` puts the player before the old woman's hut, `trip town <floor>` on a floor of the Diggers' town, and `trip at <x> <y> <z>` anywhere in it, counted from the middle of its first floor as `Streets` draws it; while the land there is still being made they say so and have to be asked again. The riders, the knight and the void leave a creative player alone.
 
 ## Mods
 
@@ -66,4 +66,6 @@ Dev runs also have `/wayfarer pretend join|leave <name>`, a silent teammate for 
 - A mixin into another mod's class that names client classes is a client mixin: as a common one it makes a dedicated server load those classes and crash. `just boot` fails on one.
 - On a server every player's game grows the far view itself from the seed (Distant Horizons SeedGen), out of its own copy of the world generation, which the `SeedGen*` mixins make match the server's. After a change to a terrain mod or its config, `/wayfarer worldgen` in a client started with `--mode shipped` must report 0 entries differing; the game tests run without the far view and cannot see it.
 - Two mods log harmless errors on every start: Nomadic Tents a parsing error for each of its recipe advancements, Dungeons and Taverns two advancements without a parent, which `scripts/boot.py` lets pass by name.
+- A structure of the pack's own carries the tag `streamsreflowing:always_generates`, since a stream in its footprint silently cancels it otherwise.
+- An exception while a structure is painted hangs world generation without a word on the screen, so `ForestTests` paints the whole town in every direction.
 - NeoForge's version moves only with a major release, since packwiz's installer cannot change the loader of a Prism instance.

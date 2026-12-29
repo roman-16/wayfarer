@@ -3,6 +3,8 @@ package io.github.roman16.wayfarer.trip;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
+import io.github.roman16.wayfarer.town.Forest;
+import io.github.roman16.wayfarer.town.Town;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -17,8 +19,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 public final class Jump {
+    private static final int ABOVE = 100;
     private static final int AHEAD = 128;
     private static final int BEFORE = 36;
+    private static final int[][] FLOOR_SPOTS = {{0, -15}, {12, 14}, {-14, -14}, {0, 9}, {0, 6}, {0, 8}};
+    private static final int HUT_BEFORE = 14;
     private static final int LOADED = 64;
     private static final int OWNER = 2;
 
@@ -29,7 +34,12 @@ public final class Jump {
         for (Trip.Kind kind : Trip.Kind.values()) {
             trip.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT)).executes(context -> station(context.getSource(), context.getSource().getPlayerOrException(), kind)));
         }
-        trip.then(Commands.literal("mine").executes(context -> mine(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("hut").executes(context -> hut(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("town").then(Commands.argument("floor", IntegerArgumentType.integer(1, Town.FLOORS))
+                .executes(context -> town(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "floor")))));
+        trip.then(Commands.literal("at").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
+                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> at(context.getSource(), context.getSource().getPlayerOrException(),
+                        new BlockPos(IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "y"), IntegerArgumentType.getInteger(context, "z"))))))));
         trip.then(Commands.literal("dragon").executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
             PassingDragon.fly(player.serverLevel(), player.position(), player.getLookAngle().multiply(-1, 0, -1).normalize(), () -> {});
@@ -41,7 +51,10 @@ public final class Jump {
         })));
         trip.then(Commands.literal("where").executes(context -> {
             Trip state = Trip.of(context.getSource().getServer());
-            StringBuilder line = new StringBuilder("begin " + state.begin().toShortString() + ", mine " + state.mine().toShortString() + ", hunt " + state.hunt());
+            Forest forest = Forest.of(context.getSource().getServer());
+            StringBuilder line = new StringBuilder("begin " + state.begin().toShortString() + ", evening " + state.evening() + ", hunt " + state.hunt() + ", town "
+                    + forest.site().map(site -> site.middle().toShortString() + " gate " + site.gate()).orElse("nowhere") + ", entrance " + forest.head().filter(at -> forest.headRaised()).map(BlockPos::toShortString).orElse("not yet")
+                    + ", shard " + forest.shard() + ", told " + forest.told());
             for (Trip.Kind kind : Trip.Kind.values()) {
                 state.station(kind).ifPresent(station -> line.append(", ").append(kind).append(' ').append(station.at().toShortString()).append(station.raised() ? "" : " not yet"));
             }
@@ -92,7 +105,7 @@ public final class Jump {
 
     private static int walk(CommandSourceStack source, ServerPlayer player, int blocks) {
         ServerLevel level = player.serverLevel();
-        Vec3 way = Vec3.atCenterOf(Trip.of(level.getServer()).mine()).subtract(player.position()).multiply(1, 0, 1);
+        Vec3 way = Vec3.atCenterOf(Beams.goal(level.getServer())).subtract(player.position()).multiply(1, 0, 1);
         Vec3 to = player.position().add(way.normalize().scale(Math.min(blocks, way.length())));
         level.getChunk(SectionPos.blockToSectionCoord(to.x), SectionPos.blockToSectionCoord(to.z));
         BlockPos feet = Land.ground(level, (int) Math.floor(to.x), (int) Math.floor(to.z)).above();
@@ -100,12 +113,48 @@ public final class Jump {
         return said(source, Math.round(Math.max(0, way.length() - blocks)) + " blocks to go");
     }
 
-    private static int mine(CommandSourceStack source, ServerPlayer player) {
+    private static Optional<Town.Site> enter(CommandSourceStack source, ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        Trip trip = Trip.of(level.getServer());
-        BlockPos entrance = trip.mine();
-        load(level, entrance);
-        before(level, player, entrance, Direction.NORTH);
-        return said(source, "the mine lies at " + entrance.toShortString());
+        Forest forest = Forest.of(level.getServer());
+        Town.Site site = forest.site().orElseThrow();
+        while (!forest.headRaised() && Way.ready(level, Way.head(level, site)) && Way.ready(level, site.middle())) {
+            Way.enter(level, site);
+        }
+        if (!forest.headRaised() || !Way.ready(level, site.middle())) {
+            player.getAbilities().flying = player.isCreative();
+            player.onUpdateAbilities();
+            player.teleportTo(level, site.middle().getX(), site.middle().getY() + ABOVE, site.middle().getZ(), 0, 90);
+            said(source, "the land around the town is still made, ask again");
+            return Optional.empty();
+        }
+        return Optional.of(site);
+    }
+
+    private static int hut(CommandSourceStack source, ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (enter(source, player).isEmpty()) {
+            return 0;
+        }
+        Forest.Home home = Forest.of(level.getServer()).home().orElseThrow();
+        BlockPos spot = home.at(2, 0, HUT_BEFORE);
+        BlockPos feet = Land.ground(level, spot.getX(), spot.getZ()).above();
+        player.teleportTo(level, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, home.facing().getOpposite().toYRot(), 0);
+        return said(source, "the hut stands at " + home.middle().toShortString() + ", the entrance at " + Forest.of(level.getServer()).head().orElseThrow().toShortString());
+    }
+
+    private static int at(CommandSourceStack source, ServerPlayer player, BlockPos local) {
+        ServerLevel level = player.serverLevel();
+        Optional<Town.Site> site = enter(source, player);
+        if (site.isEmpty()) {
+            return 0;
+        }
+        BlockPos to = site.get().at(local.getX(), local.getY(), local.getZ());
+        player.teleportTo(level, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, player.getYRot(), player.getXRot());
+        return said(source, "at " + to.toShortString());
+    }
+
+    private static int town(CommandSourceStack source, ServerPlayer player, int floor) {
+        int[] spot = FLOOR_SPOTS[floor - 1];
+        return at(source, player, new BlockPos(spot[0], 1 - Town.PITCH * (floor - 1), spot[1]));
     }
 }

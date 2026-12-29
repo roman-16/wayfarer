@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "wayfarer:block/small_stone",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "wayfarer:block/small_stone"
+    },
+    "facing=south": {
+      "model": "wayfarer:block/small_stone",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wayfarer:block/small_stone",
+      "y": 270
+    }
+  }
+}

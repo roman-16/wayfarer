@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "wayfarer:block/cold_wall_torch"
+    },
+    "facing=north": {
+      "model": "wayfarer:block/cold_wall_torch",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "wayfarer:block/cold_wall_torch",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "wayfarer:block/cold_wall_torch",
+      "y": 180
+    }
+  }
+}

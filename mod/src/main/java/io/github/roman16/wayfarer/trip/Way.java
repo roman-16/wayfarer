@@ -3,6 +3,8 @@ package io.github.roman16.wayfarer.trip;
 import com.mojang.logging.LogUtils;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.town.Forest;
+import io.github.roman16.wayfarer.town.Town;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,15 +46,13 @@ final class Way {
     private static final int CREEK_HALF = 16;
     private static final int EVERY_TICKS = 20;
     private static final int GENTLE = 3;
+    private static final int HEAD_EARLY = 256;
+    private static final int HEAD_LAST = 48;
     private static final int LATEST = 4;
     private static final int LOADED_BLOCKS = 64;
-    private static final int MINE_BLOCKS = 24;
-    private static final int MINE_EARLY = 256;
-    private static final int MINE_STEEP = 12;
     private static final int MOVED_BLOCKS = 24;
-    private static final int NEAR_MINE = 512;
+    private static final int NEAR_GOAL = 512;
     private static final int REMEMBER_TICKS = 200;
-    private static final int SIDES = 8;
     private static final int SPAN = 256;
     private static final int STEP = 8;
     private static final int WIDEST = 3;
@@ -60,7 +60,7 @@ final class Way {
     private static final Map<UUID, Vec3> heading = new HashMap<>();
     private static final Map<UUID, Vec3> searched = new HashMap<>();
     private static final Deque<Trip.Station> others = new ArrayDeque<>();
-    private static final List<BlockPos> spoiled = new ArrayList<>();
+    private static Deque<BlockPos> heads;
     private static Land land;
     private static int late;
     private static Search search;
@@ -90,7 +90,7 @@ final class Way {
         }
         raise(level, trip, players);
         if (!players.isEmpty()) {
-            dig(level, trip, players);
+            dig(level, players);
         }
         if (search == null) {
             players.forEach(player -> next(level, trip, player));
@@ -162,48 +162,47 @@ final class Way {
         return players.stream().anyMatch(player -> apart(player.blockPosition(), at) < seen(level));
     }
 
-    private static void dig(ServerLevel level, Trip trip, List<ServerPlayer> players) {
-        BlockPos at = trip.mine();
-        ServerPlayer first = players.stream().min(Comparator.comparingDouble(player -> apart(player.blockPosition(), at))).orElseThrow();
-        if (trip.mineRaised() || search != null || apart(first.blockPosition(), at) > ahead(level) + MINE_EARLY || !ready(level, at)) {
+    private static void dig(ServerLevel level, List<ServerPlayer> players) {
+        Forest forest = Forest.of(level.getServer());
+        if (forest.headRaised() || forest.site().isEmpty() || search != null) {
             return;
         }
-        Optional<String> refused = Site.refused(level, at, MINE_BLOCKS, MINE_STEEP);
-        Optional<BlockPos> other = refused.isEmpty() ? Optional.empty() : beside(land(level), at);
-        if (other.isPresent()) {
-            trip.moveMine(other.get());
-            LOGGER.info("the mine moves from {} to {}: {}", at.toShortString(), other.get().toShortString(), refused.get());
-        } else {
-            Vec3 way = Vec3.atCenterOf(at).subtract(first.position());
-            BlockPos shard = Mine.raise(level, at, Direction.getNearest(way.x, 0, way.z));
-            trip.raiseMine(shard);
-            LOGGER.info("the mine is dug, its shard at {}", shard.toShortString());
+        Town.Site site = forest.site().get();
+        if (players.stream().allMatch(player -> apart(player.blockPosition(), site.middle()) > ahead(level) + HEAD_EARLY)) {
+            return;
         }
-        Beams.show(level.getServer());
+        if (ready(level, head(level, site))) {
+            enter(level, site);
+        }
     }
 
-    private static Optional<BlockPos> beside(Land land, BlockPos mine) {
-        spoiled.add(mine);
-        for (int out = MINE_BLOCKS * 2; out <= MINE_BLOCKS * 8; out += MINE_BLOCKS * 2) {
-            for (int side = 0; side < SIDES; side++) {
-                Vec3 at = Vec3.atCenterOf(spoiled.getFirst()).add(new Vec3(out, 0, 0).yRot((float) (Math.PI * 2 * side / SIDES)));
-                BlockPos spot = BlockPos.containing(at.x, land.surface(at), at.z);
-                if (!spoiled.contains(spot) && land.spread(spot.getX(), spot.getZ(), CREEK_HALF) <= MINE_STEEP && land.dry(spot.getX(), spot.getZ(), CREEK_HALF)) {
-                    return Optional.of(spot);
-                }
-            }
+    static BlockPos head(ServerLevel level, Town.Site site) {
+        if (heads == null) {
+            heads = new ArrayDeque<>(Mine.spots(land(level), site).stream().map(Mine.Spot::at).toList());
         }
-        return Optional.empty();
+        return heads.isEmpty() ? site.middle().relative(site.gate(), HEAD_LAST) : heads.peek();
     }
 
-    private static boolean ready(ServerLevel level, BlockPos at) {
+    static void enter(ServerLevel level, Town.Site site) {
+        BlockPos at = head(level, site);
+        Optional<String> refused = Site.refused(level, at, Mine.HEAD_BLOCKS, Mine.HEAD_STEEP);
+        if (refused.isPresent() && !heads.isEmpty()) {
+            LOGGER.info("the mine's entrance looks for another place than {}: {}", at.toShortString(), refused.get());
+            heads.poll();
+            return;
+        }
+        Mine.raise(level, site, at);
+        LOGGER.info("the mine's entrance stands at {}", at.toShortString());
+    }
+
+    static boolean ready(ServerLevel level, BlockPos at) {
         ChunkPos chunk = new ChunkPos(at);
         level.getChunkSource().addRegionTicket(TICKET, chunk, LOADED_BLOCKS / CHUNK + 1, chunk);
         return Land.loaded(level, at, LOADED_BLOCKS);
     }
 
-    private static double gap(Trip trip) {
-        return (apart(trip.begin(), trip.mine()) - Balance.get().trip().firstBlocks()) / Trip.Kind.values().length - SPAN / 2.0;
+    private static double gap(Trip trip, BlockPos goal) {
+        return (apart(trip.begin(), goal) - Balance.get().trip().firstBlocks()) / Trip.Kind.values().length - SPAN / 2.0;
     }
 
     private static void next(ServerLevel level, Trip trip, ServerPlayer player) {
@@ -211,14 +210,15 @@ final class Way {
         Optional<Trip.Kind> kind = Arrays.stream(Trip.Kind.values()).filter(each -> trip.station(each).isEmpty()).findFirst();
         boolean waiting = Arrays.stream(Trip.Kind.values()).anyMatch(each -> trip.station(each).filter(station -> !station.raised()).isPresent());
         BlockPos at = player.blockPosition();
+        BlockPos goal = Beams.goal(level.getServer());
         int ahead = ahead(level);
-        if (search != null || kind.isEmpty() || waiting || trip.shardTaken() || apart(at, trip.mine()) < NEAR_MINE + ahead
+        if (search != null || kind.isEmpty() || waiting || Forest.of(level.getServer()).done() || apart(at, goal) < NEAR_GOAL + ahead
                 || Optional.ofNullable(searched.get(player.getUUID())).filter(last -> last.closerThan(player.position(), AGAIN_BLOCKS)).isPresent()) {
             return;
         }
         boolean far = apart(at, trip.begin()) >= balance.firstBlocks() - ahead
-                && Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).allMatch(station -> apart(at, station.at()) >= gap(trip) - ahead);
-        Vec3 beam = flat(Vec3.atCenterOf(trip.mine()).subtract(player.position()));
+                && Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).allMatch(station -> apart(at, station.at()) >= gap(trip, goal) - ahead);
+        Vec3 beam = flat(Vec3.atCenterOf(goal).subtract(player.position()));
         Vec3 way = heading.getOrDefault(player.getUUID(), Vec3.ZERO);
         if (!far || way.dot(beam) < TOWARDS_BEAM) {
             return;
@@ -233,8 +233,8 @@ final class Way {
         Balance.Trip balance = Balance.get().trip();
         others.clear();
         try {
-            List<BlockPos> built = Stream.concat(Stream.of(trip.begin(), trip.stranger()), Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).map(Trip.Station::at)).toList();
-            search.found().join().stream().filter(station -> apart(station.at(), trip.mine()) >= NEAR_MINE)
+            List<BlockPos> built = Stream.concat(Stream.of(trip.begin()), Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).map(Trip.Station::at)).toList();
+            search.found().join().stream().filter(station -> apart(station.at(), Beams.goal(level.getServer())) >= NEAR_GOAL)
                     .filter(station -> built.stream().allMatch(other -> apart(station.at(), other) >= balance.firstBlocks() / 2.0)).forEach(others::add);
         } catch (CompletionException exception) {
             LOGGER.error("the search for the {}'s place failed: {}", search.kind(), exception.getCause().toString());
@@ -328,11 +328,11 @@ final class Way {
     static void stopped(ServerStoppedEvent event) {
         before.clear();
         heading.clear();
+        heads = null;
         land = null;
         late = 0;
         others.clear();
         search = null;
         searched.clear();
-        spoiled.clear();
     }
 }

@@ -1,5 +1,14 @@
 package io.github.roman16.wayfarer.trip;
 
+import static io.github.roman16.wayfarer.trip.Stage.AFTERNOON;
+import static io.github.roman16.wayfarer.trip.Stage.APART;
+import static io.github.roman16.wayfarer.trip.Stage.NIGHT;
+import static io.github.roman16.wayfarer.trip.Stage.count;
+import static io.github.roman16.wayfarer.trip.Stage.heard;
+import static io.github.roman16.wayfarer.trip.Stage.offered;
+import static io.github.roman16.wayfarer.trip.Stage.stands;
+import static io.github.roman16.wayfarer.trip.Stage.free;
+
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Pretend;
 import io.github.roman16.wayfarer.Things;
@@ -12,9 +21,7 @@ import io.github.roman16.wayfarer.people.Rider;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
-import java.time.Duration;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -23,16 +30,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.locks.LockSupport;
-import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -40,21 +43,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -66,174 +64,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Wayfarer.MODID)
 @PrefixGameTestTemplate(false)
 public final class TripTests {
-    private static final int AFTERNOON = 6000;
-    private static final int APART = 512;
-    private static final int GROUND = -61;
-    private static final int LOADED = 9;
     private static final int LONG = 6000;
-    private static final int LOOK = 160;
-    private static final int NAMES = 1_000_000_000;
-    private static final int NIGHT = 18000;
-    private static final Duration PATIENCE = Duration.ofSeconds(30);
     private static final int SHORT = 1200;
     private static final double STRIDE = 0.2;
-    private static final int VIEW = 8;
-    private static int stages;
 
     private TripTests() {}
-
-    private static final class Later {
-        private final Runnable what;
-        private int ticks;
-
-        Later(int ticks, Runnable what) {
-            this.ticks = ticks;
-            this.what = what;
-        }
-    }
-
-    private static final class Stage {
-        private final List<Runnable> each = new ArrayList<>();
-        private final GameTestHelper helper;
-        private final List<Later> later = new ArrayList<>();
-        private final ServerLevel level;
-        private final BlockPos middle;
-        private final List<ServerPlayer> players = new ArrayList<>();
-        private final String run = Long.toString(System.nanoTime() % NAMES, Character.MAX_RADIX);
-        private final Trip trip = new Trip();
-
-        Stage(GameTestHelper helper, int time) {
-            this.level = helper.getLevel();
-            this.middle = new BlockPos(++stages * APART, GROUND, APART * 8);
-            List.copyOf(level.getServer().getPlayerList().getPlayers()).forEach(player -> player.connection.disconnect(Component.literal("the test before this one is over")));
-            Talks.silence();
-            Scenes.stopped(null);
-            List<Entity> left = new ArrayList<>();
-            level.getEntities().getAll().forEach(left::add);
-            left.forEach(entity -> {
-                if (entity instanceof Mob || entity instanceof ItemEntity || entity instanceof PassingDragon || entity instanceof Scorch) {
-                    entity.discard();
-                }
-            });
-            level.getServer().getPlayerList().setViewDistance(VIEW);
-            level.setDayTime(time);
-            level.setWeatherParameters(LONG, 0, false, false);
-            level.setRainLevel(0);
-            load(middle);
-            level.getServer().overworld().getDataStorage().set(Trip.NAME, trip);
-            trip.begin(middle.above(), middle.offset(APART * 4, 0, 0), middle.offset(0, 0, APART * 2));
-            this.helper = helper;
-            helper.startSequence().thenExecuteFor(Integer.MAX_VALUE / 2, this::tick);
-        }
-
-        private void tick() {
-            for (ServerPlayer player : List.copyOf(players)) {
-                level.getChunkSource().move(player);
-                player.doTick();
-            }
-            List.copyOf(each).forEach(Runnable::run);
-            for (Later task : List.copyOf(later)) {
-                if (--task.ticks <= 0) {
-                    later.remove(task);
-                    task.what.run();
-                }
-            }
-        }
-
-        void each(Runnable what) {
-            each.add(what);
-        }
-
-        void until(Runnable proof) {
-            each(() -> {
-                try {
-                    proof.run();
-                } catch (GameTestAssertException missing) {
-                    if (helper.getTick() >= helper.testInfo.getTimeoutTicks() - 1) {
-                        throw missing;
-                    }
-                    return;
-                }
-                helper.succeed();
-            });
-        }
-
-        void when(BooleanSupplier so, Runnable what) {
-            AtomicBoolean done = new AtomicBoolean();
-            each(() -> {
-                if (!done.get() && so.getAsBoolean()) {
-                    done.set(true);
-                    what.run();
-                }
-            });
-        }
-
-        String named(String name) {
-            return name + run;
-        }
-
-        void after(int ticks, Runnable what) {
-            later.add(new Later(ticks, what));
-        }
-
-        void load(BlockPos around) {
-            List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(around), LOADED).toList();
-            chunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
-            long until = System.nanoTime() + PATIENCE.toNanos();
-            while (!chunks.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()))) {
-                if (!level.getChunkSource().pollTask()) {
-                    LockSupport.parkNanos(Duration.ofMillis(1).toNanos());
-                }
-                if (System.nanoTime() > until) {
-                    throw new IllegalStateException("the land around " + around.toShortString() + " did not load");
-                }
-            }
-        }
-
-        Vec3 at(double x, double z) {
-            return Vec3.atBottomCenterOf(middle.above()).add(x, 0, z);
-        }
-
-        ServerPlayer player(String name, Vec3 at, float yaw) {
-            ServerPlayer player = Pretend.player(level.getServer(), named(name));
-            player.setGameMode(GameType.SURVIVAL);
-            player.teleportTo(level, at.x, at.y, at.z, yaw, 0);
-            players.add(player);
-            Pretend.told(player).clear();
-            return player;
-        }
-
-        Trip.Station station(Trip.Kind kind, Direction facing) {
-            Trip.Station station = new Trip.Station(middle, facing, true);
-            trip.station(kind, station);
-            return station;
-        }
-
-        <T extends Entity> List<T> near(Class<T> kind) {
-            return level.getEntitiesOfClass(kind, new AABB(middle).inflate(LOOK), Entity::isAlive);
-        }
-
-        Person person(Person.Who who) {
-            return near(Person.class).stream().filter(person -> person.who() == who).findFirst().orElse(null);
-        }
-    }
-
-    private static List<String> heard(ServerPlayer player) {
-        return Pretend.told(player).stream().filter(Talks.Heard.class::isInstance).map(Talks.Heard.class::cast).map(line -> key(line.text())).toList();
-    }
-
-    private static String key(Component text) {
-        return text.getContents() instanceof TranslatableContents words ? words.getKey() : text.getString();
-    }
-
-    private static List<String> offered(ServerPlayer player) {
-        return Pretend.told(player).stream().filter(Talks.Offered.class::isInstance).map(Talks.Offered.class::cast).reduce((first, last) -> last)
-                .map(offered -> offered.answers().stream().map(TripTests::key).toList()).orElse(List.of());
-    }
-
-    private static int count(Player player, net.minecraft.world.item.Item item) {
-        return player.getInventory().countItem(item);
-    }
 
     private static Stage tower(GameTestHelper helper) {
         Stage stage = new Stage(helper, AFTERNOON);
@@ -256,7 +91,7 @@ public final class TripTests {
         helper.assertTrue(Beams.strength(stage.level) == 0, "a beam stands in the rain");
         stage.level.setRainLevel(0);
         helper.assertTrue(Beams.open(stage.level.getServer()).size() == 1, "the forest's shard has no beam");
-        stage.trip.takeShard();
+        stage.forest.take();
         helper.assertTrue(Beams.open(stage.level.getServer()).isEmpty(), "the beam of a taken shard still stands");
         helper.succeed();
     }
@@ -291,7 +126,7 @@ public final class TripTests {
         stage.level.setDayTime(AFTERNOON);
         use(player);
         helper.assertTrue(bearing.equals(player.getMainHandItem().get(Things.BEARING.get())), "a click without a beam in sight changed the compass");
-        stage.trip.takeShard();
+        stage.forest.take();
         stage.until(() -> helper.assertTrue(!player.getMainHandItem().has(Things.BEARING.get()), "the compass still points at a beam that went out"));
     }
 
@@ -364,9 +199,11 @@ public final class TripTests {
         stage.trip.fire(player.getUUID(), stage.middle);
         stage.trip.hunt(Trip.Hunt.FIGHTING);
         stage.trip.dragonFlies();
-        stage.trip.raiseMine(stage.middle.below(3));
+        stage.trip.evening(Trip.Evening.DEAD);
+        stage.trip.say("stranger.who");
+        stage.trip.quiet(stage.middle, 7, 9);
         stage.trip.tellBeam();
-        stage.trip.takeShard();
+        stage.forest.take();
         stage.trip.station(Trip.Kind.BRIDGE, new Trip.Station(stage.middle, Direction.SOUTH, false));
         CompoundTag saved = stage.trip.save(new CompoundTag(), stage.level.registryAccess());
         CompoundTag again = Trip.load(saved, stage.level.registryAccess()).save(new CompoundTag(), stage.level.registryAccess());
@@ -377,9 +214,10 @@ public final class TripTests {
     private static Person stranger(Stage stage) {
         Person person = Works.spawn(stage.level, Things.PERSON.get(), stage.at(0, 0), 0, made -> {
             made.who(Person.Who.STRANGER);
-            made.low(true);
+            made.posture(Person.Posture.SITTING);
         });
-        stage.trip.begin(stage.middle.offset(32, 1, 0), stage.trip.mine(), stage.middle.above());
+        stage.trip.begin(stage.middle.offset(4, 1, 0));
+        Evenings.speak(person);
         return person;
     }
 
@@ -411,7 +249,7 @@ public final class TripTests {
         Stage stage = new Stage(helper, NIGHT);
         Person person = Works.spawn(stage.level, Things.PERSON.get(), stage.at(0, 0), 0, made -> made.who(Person.Who.DESERTER));
         ServerPlayer player = stage.player("Ansel", stage.at(100, 0), Direction.WEST.toYRot());
-        Talks.start(new Talk(person).say(Voice.STRANGER, "stranger.wayfarer.fire").say(Voice.STRANGER, "stranger.wayfarer.animals"));
+        Talks.start(Talk.with(person).say(Voice.STRANGER, "stranger.wayfarer.fire").say(Voice.STRANGER, "stranger.wayfarer.animals"));
         stage.after(400, () -> {
             helper.assertTrue(heard(player).isEmpty() && Talks.about(person), "a talk went on without anyone to hear it");
             player.teleportTo(stage.level, stage.at(3, 0).x, stage.at(3, 0).y, stage.at(3, 0).z, 0, 0);
@@ -786,7 +624,7 @@ public final class TripTests {
     @GameTest(template = "empty", batch = "dragon_comes", timeoutTicks = LONG)
     public static void theDragonComesOnceAndOnlyByDay(GameTestHelper helper) {
         Stage stage = new Stage(helper, NIGHT);
-        stage.trip.begin(stage.middle.offset(-APART * 8, 1, 0), stage.trip.mine(), stage.trip.stranger());
+        stage.trip.begin(stage.middle.offset(-APART * 8, 1, 0));
         stage.player("Ansel", stage.at(0, 0), 0);
         stage.after(300, () -> {
             helper.assertFalse(stage.trip.dragonFlown(), "the dragon came at night");
@@ -854,7 +692,7 @@ public final class TripTests {
     @GameTest(template = "empty", batch = "away", timeoutTicks = LONG)
     public static void nothingGoesUpForWhoWalksAwayFromTheBeam(GameTestHelper helper) {
         Stage stage = new Stage(helper, AFTERNOON);
-        stage.trip.begin(stage.middle.offset(APART, 1, 0), stage.trip.mine(), stage.trip.stranger());
+        stage.trip.begin(stage.middle.offset(APART, 1, 0));
         ServerPlayer player = stage.player("Ansel", stage.at(0, 0), Direction.WEST.toYRot());
         stage.trip.station(Trip.Kind.TOWER, new Trip.Station(stage.middle.offset(0, 0, APART * 3), Direction.EAST, true));
         stage.each(() -> step(player, new Vec3(-1, 0, 0)));
@@ -880,14 +718,6 @@ public final class TripTests {
         helper.succeed();
     }
 
-    private static boolean free(ServerLevel level, BlockPos at) {
-        return level.getBlockState(at).getCollisionShape(level, at).isEmpty();
-    }
-
-    private static boolean stands(ServerLevel level, BlockPos feet) {
-        return free(level, feet) && free(level, feet.above()) && !free(level, feet.below());
-    }
-
     private static boolean walks(ServerLevel level, BlockPos from, BlockPos to) {
         Deque<BlockPos> open = new ArrayDeque<>(List.of(from));
         Set<BlockPos> known = new HashSet<>(open);
@@ -910,37 +740,10 @@ public final class TripTests {
         return false;
     }
 
-    @GameTest(template = "empty", batch = "mine", timeoutTicks = LONG)
-    public static void theMineLeadsDownToTheShardAndGivesItOnce(GameTestHelper helper) {
-        Stage stage = new Stage(helper, AFTERNOON);
-        int half = 60;
-        int tall = 44;
-        for (BlockPos at : BlockPos.betweenClosed(stage.middle.offset(-half, 1, -half), stage.middle.offset(half, tall, half))) {
-            stage.level.setBlock(at, Blocks.STONE.defaultBlockState(), Works.FLAGS);
-        }
-        BlockPos top = stage.middle.above(tall);
-        BlockPos shard = Mine.raise(stage.level, top, Direction.EAST);
-        stage.trip.raiseMine(shard);
-        helper.assertTrue(stage.level.getBlockState(shard).is(Things.SHARD.get()), "no shard stands at " + shard);
-        helper.assertTrue(walks(stage.level, top.offset(-16, 1, 0), shard), "nobody can walk from the mine's door to the shard");
-        for (BlockPos at : BlockPos.betweenClosed(shard.offset(-40, -2, -40), shard.offset(40, tall, 40))) {
-            BlockState state = stage.level.getBlockState(at);
-            helper.assertTrue(!(state.getBlock() instanceof LanternBlock) || state.canSurvive(stage.level, at), "a lantern hangs from nothing at " + at.toShortString());
-        }
-        ServerPlayer player = stage.player("Ansel", Vec3.atBottomCenterOf(shard.offset(2, 0, 0)), 0);
-        ServerPlayer friend = stage.player("Berta", stage.at(0, 0).add(0, tall + 1, 0), 0);
-        Mine.take(stage.level, shard, player);
-        Mine.take(stage.level, shard, friend);
-        helper.assertTrue(count(player, Things.SHARD_IN_HAND.get()) == 1 && count(friend, Things.SHARD_IN_HAND.get()) == 0, "the shard was given to both or to nobody");
-        helper.assertTrue(stage.trip.shardTaken() && !stage.level.getBlockState(shard).is(Things.SHARD.get()), "the shard still stands");
-        helper.assertTrue(heard(friend).contains("trip.wayfarer.shard"), "the friend is not told that the light went out");
-        helper.succeed();
-    }
-
     @GameTest(template = "empty", batch = "way", timeoutTicks = LONG * 16)
     public static void theNextPlaceGoesUpOutOfSightWhereThePlayerWalks(GameTestHelper helper) {
         Stage stage = new Stage(helper, AFTERNOON);
-        stage.trip.begin(stage.middle.offset(-APART, 1, 0), stage.trip.mine(), stage.trip.stranger());
+        stage.trip.begin(stage.middle.offset(-APART, 1, 0));
         stage.trip.dragonFlies();
         ServerPlayer player = stage.player("Ansel", stage.at(0, 0), Direction.SOUTH.toYRot());
         int seen = stage.level.getServer().getPlayerList().getViewDistance() * 16;

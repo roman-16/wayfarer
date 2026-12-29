@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.town.Forest;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -15,11 +16,14 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Beams {
     private static final String FOREST = "forest";
+    private static final int CHECK_TICKS = 20;
+    private static List<Beam> shown = List.of();
 
     private Beams() {}
 
@@ -39,8 +43,12 @@ public final class Beams {
     }
 
     static List<Beam> open(MinecraftServer server) {
-        Trip trip = Trip.of(server);
-        return trip.begun() && !trip.shardTaken() ? List.of(new Beam(FOREST, trip.mine(), Balance.get().beam().colour())) : List.of();
+        Forest forest = Forest.of(server);
+        return Trip.of(server).begun() && forest.beamStands(server.overworld().getDayTime()) ? forest.beam().map(at -> new Beam(FOREST, at, Balance.get().beam().colour())).stream().toList() : List.of();
+    }
+
+    static BlockPos goal(MinecraftServer server) {
+        return Forest.of(server).beam().orElseGet(() -> Trip.of(server).begin());
     }
 
     public static float strength(Level level) {
@@ -52,7 +60,16 @@ public final class Beams {
     }
 
     static void show(MinecraftServer server) {
-        PacketDistributor.sendToAllPlayers(new Shown(open(server)));
+        shown = open(server);
+        PacketDistributor.sendToAllPlayers(new Shown(shown));
+    }
+
+    @SubscribeEvent
+    static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % CHECK_TICKS == 0 && !open(server).equals(shown)) {
+            show(server);
+        }
     }
 
     @SubscribeEvent

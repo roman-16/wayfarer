@@ -1,0 +1,11 @@
+{
+  "structures": [
+    {
+      "structure": "wayfarer:town",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "wayfarer:town"
+  }
+}

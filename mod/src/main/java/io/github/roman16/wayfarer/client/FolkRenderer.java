@@ -1,49 +1,91 @@
 package io.github.roman16.wayfarer.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import io.github.roman16.wayfarer.people.Person.Posture;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 
 final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T, PlayerModel<T>> {
+    private static final double LEAN = 0.25;
     private static final double SEAT = 0.6;
+    private static final float DYING_LEAN = 18;
     private static final float SHADOW = 0.5f;
 
+    private final Function<T, Posture> posture;
     private final Function<T, ResourceLocation> skin;
-    private final Predicate<T> low;
 
-    FolkRenderer(EntityRendererProvider.Context context, Function<T, ResourceLocation> skin, Predicate<T> low) {
-        super(context, new Sitting<>(context, low), SHADOW);
+    FolkRenderer(EntityRendererProvider.Context context, Function<T, ResourceLocation> skin, Function<T, Posture> posture) {
+        super(context, new Seated<>(context, posture), SHADOW);
+        this.posture = posture;
         this.skin = skin;
-        this.low = low;
     }
 
-    private static final class Sitting<T extends PathfinderMob> extends PlayerModel<T> {
-        private final Predicate<T> low;
+    private static boolean seated(Posture posture) {
+        return posture != Posture.STANDING;
+    }
 
-        Sitting(EntityRendererProvider.Context context, Predicate<T> low) {
+    private static final class Seated<T extends PathfinderMob> extends PlayerModel<T> {
+        private final Function<T, Posture> posture;
+
+        Seated(EntityRendererProvider.Context context, Function<T, Posture> posture) {
             super(context.bakeLayer(ModelLayers.PLAYER), false);
-            this.low = low;
+            this.posture = posture;
         }
 
         @Override
         public void setupAnim(T entity, float swing, float swung, float age, float yaw, float pitch) {
-            riding |= low.test(entity);
+            Posture now = posture.apply(entity);
+            riding |= seated(now);
             super.setupAnim(entity, swing, swung, age, yaw, pitch);
+            switch (now) {
+                case DEAD -> slumped();
+                case DYING -> failing(age);
+                case SITTING, STANDING -> {}
+            }
+            hat.copyFrom(head);
+            leftPants.copyFrom(leftLeg);
+            leftSleeve.copyFrom(leftArm);
+            rightPants.copyFrom(rightLeg);
+            rightSleeve.copyFrom(rightArm);
+        }
+
+        private void slumped() {
+            head.setRotation(0.85f, 0.25f, 0.3f);
+            leftArm.setRotation(0.1f, 0, -0.12f);
+            rightArm.setRotation(-0.15f, 0, 0.3f);
+            leftLeg.setRotation(-1.5f, -0.35f, 0);
+            rightLeg.setRotation(-1.45f, 0.2f, 0);
+        }
+
+        private void failing(float age) {
+            float breath = Mth.sin(age * 0.09f) * 0.04f;
+            head.xRot = head.xRot * 0.5f + 0.3f + breath;
+            head.zRot = 0.08f;
+            rightArm.setRotation(-0.95f + breath, -0.65f, 0);
+            leftArm.setRotation(-0.1f, 0, -0.15f);
+            leftLeg.setRotation(-1.5f, -0.3f, 0);
+            rightLeg.setRotation(-1.2f, 0.25f, 0);
         }
     }
 
     @Override
     protected void setupRotations(T entity, PoseStack pose, float bob, float yaw, float partial, float scale) {
-        if (low.test(entity)) {
+        Posture now = posture.apply(entity);
+        if (seated(now)) {
             pose.translate(0, -SEAT, 0);
         }
         super.setupRotations(entity, pose, bob, yaw, partial, scale);
+        if (now == Posture.DEAD || now == Posture.DYING) {
+            pose.translate(0, LEAN, LEAN);
+            pose.mulPose(Axis.XP.rotationDegrees(-DYING_LEAN));
+        }
     }
 
     @Override

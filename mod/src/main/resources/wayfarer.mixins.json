@@ -1,16 +1,21 @@
 {
   "client": [
     "CloudHeightMixin",
+    "IrisHeldLightMixin",
+    "LambHeldLightMixin",
     "MoreDarknessLightMixin",
     "MoreDarknessMoonMixin",
     "MoreDarknessPerceptionMixin",
     "MoreDarknessReadbackMixin",
+    "ReactiveMusicMixin",
     "SeedGenBiomesMixin",
     "SeedGenOverlaysMixin",
     "SeedGenSeedMixin",
     "SeedGenSharingMixin",
     "SeedGenWorldgenMixin",
-    "SodiumConfigOrderMixin"
+    "SodiumConfigOrderMixin",
+    "SoundEngineMixin",
+    "TravelersTitlesMixin"
   ],
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",

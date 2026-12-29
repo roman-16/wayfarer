@@ -60,7 +60,7 @@ final class Tower {
         }
         Works.spawn(level, Things.PERSON.get(), Vec3.atBottomCenterOf(placed.at(ROOM_X, ROOM_Y, ROOM_Z)), station.facing().getOpposite().toYRot(), person -> {
             person.who(Person.Who.DESERTER);
-            person.low(true);
+            person.posture(Person.Posture.SITTING);
         });
         Trip.of(level.getServer()).man(true);
         tether(level, base.relative(station.facing().getClockWise(), POST));

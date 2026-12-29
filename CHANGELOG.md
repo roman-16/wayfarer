@@ -15,7 +15,11 @@ Worlds from 1.x cannot be played on in this version.
 - Seasons that turn by themselves.
 - A new world begins at dusk beside a campfire on a hill, with a backpack, a tent, a compass, a sword, a shield and bread.
 - At night a green beam stands over a forest far away, where the first shard lies. Right-click with the compass while you look at it, and the needle keeps the direction.
-- On the way to it: a stranger at a fire, a man who hides from riders, a knight on a bridge, a grave, and once the dragon overhead.
+- A dying Wayfarer sits by that campfire and gives it to you, and a stranger who saw it comes to bury him.
+- On the way to the beam: a man who hides from riders, a knight on a bridge, a grave, and once the dragon overhead.
+- In the forest, an old woman by a mine and the town under it, six floors deep, whose people disappeared one night. Every flame goes out down there, and only the old lamps burn.
+- Take the shard and the town disappears below you, floor by floor, while you run; or leave it, and the lamps burn on.
+- With the first shard it stays a little bright around you in the dark, and a voice speaks to you, which you can answer at a campfire.
 - Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.
 
 ### Changed

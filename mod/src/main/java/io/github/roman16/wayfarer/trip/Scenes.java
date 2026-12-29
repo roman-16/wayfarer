@@ -9,12 +9,9 @@ import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -44,15 +41,12 @@ public final class Scenes {
     private static final int CALL_UP_BLOCKS = 16;
     private static final int CHASE_BLOCKS = 80;
     private static final int CHECK_TICKS = 10;
-    private static final int DAWN_TICKS = 23500;
     private static final int FIGHT_BLOCKS = 48;
     private static final int HELD_UP_TICKS = 600;
     private static final int LOOK_BLOCKS = 128;
     private static final int RIDERS_APART = 3;
     private static final int STOP_BLOCKS = 7;
-    private static final Set<String> asked = new HashSet<>();
     private static int coming;
-    private static boolean strangerSpoke;
 
     private Scenes() {}
 
@@ -65,7 +59,6 @@ public final class Scenes {
         }
         ServerLevel level = server.overworld();
         if (server.getTickCount() % CHECK_TICKS == 0) {
-            stranger(level, trip);
             trip.station(Trip.Kind.TOWER).filter(station -> level.isLoaded(station.at())).ifPresent(station -> bolt(level, station.at()));
         }
         trip.station(Trip.Kind.TOWER).filter(Trip.Station::raised).filter(station -> level.isLoaded(station.at())).ifPresent(station -> hunt(level, trip, station));
@@ -76,61 +69,15 @@ public final class Scenes {
             return;
         }
         switch (person.who()) {
-            case STRANGER -> speak(person);
+            case STRANGER -> Evenings.speak(person);
             case DESERTER -> {
                 Trip.Hunt hunt = Trip.of(level.getServer()).hunt();
                 if (hunt == Trip.Hunt.WAITING || hunt == Trip.Hunt.COMING || hunt == Trip.Hunt.ASKING || hunt == Trip.Hunt.LEAVING) {
-                    Talks.start(new Talk(person).say(Voice.DESERTER, "deserter.wayfarer.quiet"));
+                    Talks.start(Talk.with(person).say(Voice.DESERTER, "deserter.wayfarer.quiet"));
                 }
             }
+            default -> {}
         }
-    }
-
-    private static void stranger(ServerLevel level, Trip trip) {
-        if (!level.isLoaded(trip.stranger())) {
-            return;
-        }
-        List<Person> found = level.getEntitiesOfClass(Person.class, new AABB(trip.stranger()).inflate(LOOK_BLOCKS / 4.0), person -> person.who() == Person.Who.STRANGER);
-        if (found.isEmpty() || found.getFirst().leaving()) {
-            return;
-        }
-        Person stranger = found.getFirst();
-        if (level.getDayTime() >= DAWN_TICKS) {
-            stranger.leave(Vec3.atCenterOf(trip.stranger()).subtract(Vec3.atCenterOf(trip.mine())), false);
-            return;
-        }
-        double near = Balance.get().talk().startBlocks();
-        Player visitor = level.getNearestPlayer(stranger, near);
-        if (!strangerSpoke && visitor != null && !visitor.isSpectator() && stranger.hasLineOfSight(visitor)) {
-            speak(stranger);
-        }
-    }
-
-    private static void speak(Person stranger) {
-        Talk talk = new Talk(stranger);
-        if (!strangerSpoke) {
-            talk.say(Voice.STRANGER, "stranger.wayfarer.sit");
-        }
-        strangerSpoke = true;
-        Talks.start(ask(talk.say(Voice.STRANGER, "stranger.wayfarer.bridge")));
-    }
-
-    private static Talk ask(Talk talk) {
-        List<Answer> answers = new ArrayList<>();
-        if (!asked.contains("who")) {
-            answers.add(new Answer("stranger.wayfarer.ask.who", () -> {
-                asked.add("who");
-                ask(talk.say(Voice.STRANGER, "stranger.wayfarer.who").say(Voice.STRANGER, "stranger.wayfarer.waits"));
-            }));
-        }
-        if (!asked.contains("way")) {
-            answers.add(new Answer("stranger.wayfarer.ask.way", () -> {
-                asked.add("way");
-                ask(talk.say(Voice.STRANGER, "stranger.wayfarer.way").say(Voice.STRANGER, "stranger.wayfarer.blade"));
-            }));
-        }
-        answers.add(new Answer("stranger.wayfarer.ask.night", () -> talk.say(Voice.STRANGER, "stranger.wayfarer.fire").say(Voice.STRANGER, "stranger.wayfarer.animals")));
-        return talk.ask(answers.toArray(Answer[]::new));
     }
 
     private static List<Rider> riders(ServerLevel level, Trip trip) {
@@ -162,7 +109,7 @@ public final class Scenes {
                     trip.hunt(Trip.Hunt.OVER);
                 } else if (man.isPresent() && nearest(level, tower, CALL_BLOCKS).isPresent()) {
                     trip.hunt(Trip.Hunt.COMING);
-                    Talks.start(new Talk(man.get()).reach(FIGHT_BLOCKS).say(Voice.DESERTER, "deserter.wayfarer.gone").then(() -> come(level, trip, station))
+                    Talks.start(Talk.with(man.get()).reach(FIGHT_BLOCKS).say(Voice.DESERTER, "deserter.wayfarer.gone").then(() -> come(level, trip, station))
                             .say(Voice.DESERTER, "deserter.wayfarer.please"));
                 }
             }
@@ -209,15 +156,15 @@ public final class Scenes {
                 }
             }
             case OVER -> {
-                Vec3 away = away(trip, station);
+                Vec3 away = away(level, station);
                 riders.stream().filter(rider -> !rider.leaving() && (rider.getTarget() == null || !rider.getTarget().isAlive())).forEach(rider -> rider.leave(away));
                 man.filter(person -> !person.leaving() && !Talks.about(person)).ifPresent(person -> person.leave(away, false));
             }
         }
     }
 
-    private static Vec3 away(Trip trip, Trip.Station station) {
-        return Vec3.atCenterOf(station.at()).subtract(Vec3.atCenterOf(trip.mine())).multiply(1, 0, 1).normalize();
+    private static Vec3 away(ServerLevel level, Trip.Station station) {
+        return Vec3.atCenterOf(station.at()).subtract(Vec3.atCenterOf(Beams.goal(level.getServer()))).multiply(1, 0, 1).normalize();
     }
 
     private static void fight(ServerLevel level, Trip trip, List<Rider> riders, Vec3 tower, Trip.Hunt won) {
@@ -316,8 +263,8 @@ public final class Scenes {
     }
 
     private static void question(ServerLevel level, Trip trip, Trip.Station station, Rider captain) {
-        Vec3 away = away(trip, station);
-        Talk talk = new Talk(captain);
+        Vec3 away = away(level, station);
+        Talk talk = Talk.with(captain);
         talk.say(Voice.RIDER, "rider.wayfarer.you").say(Voice.RIDER, "rider.wayfarer.seen").ask(
                 new Answer("rider.wayfarer.ask.no", () -> talk.say(Voice.RIDER, "rider.wayfarer.worth", Balance.get().riders().emeralds())
                         .say(Voice.RIDER, "rider.wayfarer.open").then(() -> {
@@ -335,7 +282,7 @@ public final class Scenes {
 
     private static void betray(ServerLevel level, Trip.Station station, Rider captain) {
         Tower.deserter(level, station.at()).ifPresent(person -> {
-            person.low(false);
+            person.posture(Person.Posture.STANDING);
             Campfires.beside(level, captain.blockPosition()).ifPresent(at -> person.teleportTo(at.x, at.y, at.z));
         });
     }
@@ -370,12 +317,12 @@ public final class Scenes {
         if (Talks.about(person) || nearest(level, Vec3.atCenterOf(station.at()), CALL_BLOCKS).isEmpty()) {
             return;
         }
-        if (person.low()) {
-            person.low(false);
+        if (person.posture() == Person.Posture.SITTING) {
+            person.posture(Person.Posture.STANDING);
             foot(level, station).ifPresent(at -> person.teleportTo(at.x, at.y, at.z));
         }
-        Vec3 away = away(trip, station);
-        Talk talk = new Talk(person).say(Voice.DESERTER, "deserter.wayfarer.thanks").say(Voice.DESERTER, "deserter.wayfarer.rode").say(Voice.DESERTER, "deserter.wayfarer.eye");
+        Vec3 away = away(level, station);
+        Talk talk = Talk.with(person).say(Voice.DESERTER, "deserter.wayfarer.thanks").say(Voice.DESERTER, "deserter.wayfarer.rode").say(Voice.DESERTER, "deserter.wayfarer.eye");
         if (Tower.horse(level, station.at()).isPresent()) {
             talk.say(Voice.DESERTER, "deserter.wayfarer.horse");
         }
@@ -396,8 +343,6 @@ public final class Scenes {
 
     @SubscribeEvent
     static void stopped(ServerStoppedEvent event) {
-        asked.clear();
         coming = 0;
-        strangerSpoke = false;
     }
 }

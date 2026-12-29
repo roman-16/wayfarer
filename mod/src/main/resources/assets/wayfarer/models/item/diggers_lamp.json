@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wayfarer:item/diggers_lamp"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "wayfarer:out": 1
+      },
+      "model": "wayfarer:item/diggers_lamp_out"
+    }
+  ]
+}

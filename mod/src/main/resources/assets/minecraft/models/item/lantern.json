@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/lantern"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "wayfarer:cold": 1
+      },
+      "model": "wayfarer:item/cold_lantern"
+    }
+  ]
+}

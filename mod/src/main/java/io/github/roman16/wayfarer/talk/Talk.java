@@ -4,18 +4,28 @@ import io.github.roman16.wayfarer.Balance;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 public final class Talk {
     private static final int TICKS_A_SECOND = 20;
 
-    private final Entity about;
+    private final Object about;
+    private final BooleanSupplier gone;
+    private final Predicate<ServerPlayer> hears;
+    private final MinecraftServer server;
     private final Deque<Step> steps = new ArrayDeque<>();
     private List<Answer> standing = List.of();
     private double reach = Balance.get().talk().reachBlocks();
     private int waiting;
+    private boolean yields;
 
     private sealed interface Step permits Ask, Line, Run {}
 
@@ -31,8 +41,37 @@ public final class Talk {
         }
     }
 
-    public Talk(Entity about) {
+    private Talk(Object about, MinecraftServer server, Predicate<ServerPlayer> hears, BooleanSupplier gone) {
         this.about = about;
+        this.gone = gone;
+        this.hears = hears;
+        this.server = server;
+    }
+
+    private Talk(Entity about) {
+        this.about = about;
+        this.gone = about::isRemoved;
+        this.hears = player -> player.level() == about.level() && player.distanceToSqr(about) <= reach() * reach();
+        this.server = about.getServer();
+    }
+
+    public static Talk with(Entity about) {
+        return new Talk(about);
+    }
+
+    public static Talk everywhere(Voice about, MinecraftServer server) {
+        return new Talk(about, server, player -> true, () -> false);
+    }
+
+    public static Talk by(ServerLevel level, BlockPos fire) {
+        double reach = Balance.get().talk().fireBlocks();
+        Talk talk = new Talk(fire, level.getServer(), player -> player.level() == level && player.position().closerThan(Vec3.atCenterOf(fire), reach), () -> false);
+        talk.yields = true;
+        return talk;
+    }
+
+    boolean yields() {
+        return yields;
     }
 
     public Talk say(Voice by, String key, Object... with) {
@@ -57,12 +96,24 @@ public final class Talk {
         return this;
     }
 
-    double reach() {
+    private double reach() {
         return reach;
     }
 
-    Entity about() {
+    Object about() {
         return about;
+    }
+
+    List<ServerPlayer> audience() {
+        return server.getPlayerList().getPlayers().stream().filter(player -> player.isAlive() && !player.isSpectator() && hears.test(player)).toList();
+    }
+
+    boolean gone() {
+        return gone.getAsBoolean();
+    }
+
+    MinecraftServer server() {
+        return server;
     }
 
     List<Answer> standing() {

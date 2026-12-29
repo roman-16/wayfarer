@@ -1,0 +1,213 @@
+package io.github.roman16.wayfarer.trip;
+
+import io.github.roman16.wayfarer.Pretend;
+import io.github.roman16.wayfarer.dragon.PassingDragon;
+import io.github.roman16.wayfarer.dragon.Scorch;
+import io.github.roman16.wayfarer.people.Person;
+import io.github.roman16.wayfarer.talk.Talks;
+import io.github.roman16.wayfarer.town.Drafts;
+import io.github.roman16.wayfarer.town.Forest;
+import io.github.roman16.wayfarer.town.Town;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+final class Stage {
+    static final int AFTERNOON = 6000;
+    static final int APART = 512;
+    static final int NIGHT = 18000;
+    private static final int GROUND = -61;
+    private static final int LOADED = 9;
+    private static final int LONG = 6000;
+    private static final int LOOK = 160;
+    private static final int NAMES = 1_000_000_000;
+    private static final Duration PATIENCE = Duration.ofSeconds(30);
+    private static final int VIEW = 8;
+    private static int stages;
+
+    private final List<Runnable> each = new ArrayList<>();
+    final GameTestHelper helper;
+    private final List<Later> later = new ArrayList<>();
+    final ServerLevel level;
+    final BlockPos middle;
+    final List<ServerPlayer> players = new ArrayList<>();
+    private final String run = Long.toString(System.nanoTime() % NAMES, Character.MAX_RADIX);
+    final Forest forest = new Forest();
+    final Trip trip = new Trip();
+
+    Stage(GameTestHelper helper, int time) {
+        this.level = helper.getLevel();
+        this.middle = new BlockPos(++stages * APART, GROUND, APART * 8);
+        List.copyOf(level.getServer().getPlayerList().getPlayers()).forEach(player -> player.connection.disconnect(Component.literal("the test before this one is over")));
+        Talks.silence();
+        Drafts.forget();
+        Evenings.stopped(null);
+        Scenes.stopped(null);
+        List<Entity> left = new ArrayList<>();
+        level.getEntities().getAll().forEach(left::add);
+        left.forEach(entity -> {
+            if (entity instanceof Mob || entity instanceof ItemEntity || entity instanceof PassingDragon || entity instanceof Scorch) {
+                entity.discard();
+            }
+        });
+        level.getServer().getPlayerList().setViewDistance(VIEW);
+        level.setDayTime(time);
+        level.setWeatherParameters(LONG, 0, false, false);
+        level.setRainLevel(0);
+        load(middle);
+        level.getServer().overworld().getDataStorage().set(Trip.NAME, trip);
+        level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
+        trip.begin(middle.above());
+        trip.evening(Trip.Evening.BURIED);
+        forest.settle(new Town.Site(middle.offset(APART * 4, 0, 0), Direction.NORTH));
+        this.helper = helper;
+        helper.startSequence().thenExecuteFor(Integer.MAX_VALUE / 2, this::tick);
+    }
+
+    private void tick() {
+        for (ServerPlayer player : List.copyOf(players)) {
+            level.getChunkSource().move(player);
+            player.doTick();
+        }
+        List.copyOf(each).forEach(Runnable::run);
+        for (Later task : List.copyOf(later)) {
+            if (--task.ticks <= 0) {
+                later.remove(task);
+                task.what.run();
+            }
+        }
+    }
+
+    void each(Runnable what) {
+        each.add(what);
+    }
+
+    void until(Runnable proof) {
+        each(() -> {
+            try {
+                proof.run();
+            } catch (GameTestAssertException missing) {
+                if (helper.getTick() >= helper.testInfo.getTimeoutTicks() - 1) {
+                    throw missing;
+                }
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    void when(BooleanSupplier so, Runnable what) {
+        AtomicBoolean done = new AtomicBoolean();
+        each(() -> {
+            if (!done.get() && so.getAsBoolean()) {
+                done.set(true);
+                what.run();
+            }
+        });
+    }
+
+    String named(String name) {
+        return name + run;
+    }
+
+    void after(int ticks, Runnable what) {
+        later.add(new Later(ticks, what));
+    }
+
+    void load(BlockPos around) {
+        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(around), LOADED).toList();
+        chunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        long until = System.nanoTime() + PATIENCE.toNanos();
+        while (!chunks.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()))) {
+            if (!level.getChunkSource().pollTask()) {
+                LockSupport.parkNanos(Duration.ofMillis(1).toNanos());
+            }
+            if (System.nanoTime() > until) {
+                throw new IllegalStateException("the land around " + around.toShortString() + " did not load");
+            }
+        }
+    }
+
+    Vec3 at(double x, double z) {
+        return Vec3.atBottomCenterOf(middle.above()).add(x, 0, z);
+    }
+
+    ServerPlayer player(String name, Vec3 at, float yaw) {
+        ServerPlayer player = Pretend.player(level.getServer(), named(name));
+        player.setGameMode(GameType.SURVIVAL);
+        player.teleportTo(level, at.x, at.y, at.z, yaw, 0);
+        players.add(player);
+        Pretend.told(player).clear();
+        return player;
+    }
+
+    Trip.Station station(Trip.Kind kind, Direction facing) {
+        Trip.Station station = new Trip.Station(middle, facing, true);
+        trip.station(kind, station);
+        return station;
+    }
+
+    <T extends Entity> List<T> near(Class<T> kind) {
+        return level.getEntitiesOfClass(kind, new AABB(middle).inflate(LOOK), Entity::isAlive);
+    }
+
+    Person person(Person.Who who) {
+        return near(Person.class).stream().filter(person -> person.who() == who).findFirst().orElse(null);
+    }
+
+    private static final class Later {
+        private final Runnable what;
+        private int ticks;
+
+        Later(int ticks, Runnable what) {
+            this.ticks = ticks;
+            this.what = what;
+        }
+    }
+
+    static List<String> heard(ServerPlayer player) {
+        return Pretend.told(player).stream().filter(Talks.Heard.class::isInstance).map(Talks.Heard.class::cast).map(line -> key(line.text())).toList();
+    }
+
+    static String key(Component text) {
+        return text.getContents() instanceof TranslatableContents words ? words.getKey() : text.getString();
+    }
+
+    static List<String> offered(ServerPlayer player) {
+        return Pretend.told(player).stream().filter(Talks.Offered.class::isInstance).map(Talks.Offered.class::cast).reduce((first, last) -> last)
+                .map(offered -> offered.answers().stream().map(Stage::key).toList()).orElse(List.of());
+    }
+
+    static int count(Player player, Item item) {
+        return player.getInventory().countItem(item);
+    }
+
+    static boolean free(ServerLevel level, BlockPos at) {
+        return level.getBlockState(at).getCollisionShape(level, at).isEmpty() || level.getBlockState(at).getBlock() instanceof DoorBlock;
+    }
+
+    static boolean stands(ServerLevel level, BlockPos feet) {
+        return free(level, feet) && free(level, feet.above()) && !free(level, feet.below());
+    }
+}

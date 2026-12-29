@@ -65,6 +65,10 @@ file = "config/jade/plugins.json"
 hash = "28be28d88022dd91981ce243d63b7e743f83372fe0de162dd061ee47f414ff7e"
 
 [[files]]
+file = "config/lootr-common.toml"
+hash = "546014b10e1db11c83462a62eebf6cb879d6e7f100302e5dbb2309bc270862f6"
+
+[[files]]
 file = "config/more_darkness.json"
 hash = "e3e5cefba8de13f4401a9b1652b555312599d9443fd09f9cf7b69c21ca41e091"
 

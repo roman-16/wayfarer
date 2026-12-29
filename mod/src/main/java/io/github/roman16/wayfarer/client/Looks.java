@@ -3,13 +3,19 @@ package io.github.roman16.wayfarer.client;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person;
+import io.github.roman16.wayfarer.town.Flames;
 import io.github.roman16.wayfarer.trip.Compasses;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CompassItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.neoforged.api.distmarker.Dist;
@@ -40,7 +46,15 @@ final class Looks {
                 return lodestone != null ? lodestone.target().orElse(null) : CompassItem.getSpawnPosition(level);
             }));
             ItemProperties.register(Items.COMPASS, Wayfarer.id("bearing"), (stack, level, entity, seed) -> stack.has(Things.BEARING.get()) ? 1 : 0);
+            for (Item flame : List.of(Items.LANTERN, Items.SOUL_LANTERN, Items.SOUL_TORCH, Items.TORCH)) {
+                ItemProperties.register(flame, Wayfarer.id("cold"), (stack, level, entity, seed) -> holder(entity).filter(Flames::cold).isPresent() ? 1 : 0);
+            }
+            ItemProperties.register(Things.DIGGERS_LAMP_ITEM.get(), Wayfarer.id("out"), (stack, level, entity, seed) -> holder(entity).filter(holder -> HeldLight.lamp(holder) > 0).isPresent() ? 0 : 1);
         });
+    }
+
+    private static Optional<LivingEntity> holder(LivingEntity entity) {
+        return Optional.ofNullable(entity == null ? Minecraft.getInstance().player : entity);
     }
 
     @SubscribeEvent
@@ -56,8 +70,8 @@ final class Looks {
         event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);
         event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
         event.registerEntityRenderer(Things.PERSON.get(),
-                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + ".png"), Person::low));
-        event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> false));
+                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + ".png"), Person::posture));
+        event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> Person.Posture.STANDING));
         event.registerEntityRenderer(Things.SCORCH.get(), ScorchRenderer::new);
     }
 

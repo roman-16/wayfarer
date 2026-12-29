@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.town.Forest;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -67,7 +68,7 @@ public final class Campfires {
 
     private static void rest(ServerPlayer player, BlockPos fire) {
         Trip trip = Trip.of(player.server);
-        if (trip.fire(player.getUUID()).filter(fire::equals).isEmpty()) {
+        if (!Forest.of(player.server).seen().dark(fire) && trip.fire(player.getUUID()).filter(fire::equals).isEmpty()) {
             trip.fire(player.getUUID(), fire);
             player.displayClientMessage(Component.translatable("campfire.wayfarer.wake"), true);
         }
@@ -100,6 +101,7 @@ public final class Campfires {
             resting.remove(player.getUUID());
         } else if (seconds >= Balance.get().trip().campfireSeconds()) {
             rest(player, fire.get());
+            Company.sit(player, fire.get());
         }
     }
 

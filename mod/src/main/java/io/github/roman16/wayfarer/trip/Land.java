@@ -72,6 +72,10 @@ final class Land {
                 : generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(BIOME_HEIGHT), QuartPos.fromBlock(z), random.sampler());
     }
 
+    Holder<Biome> below(int x, int y, int z) {
+        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), random.sampler());
+    }
+
     boolean sea(int x, int z) {
         Holder<Biome> biome = biome(x, z);
         return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN);
@@ -90,6 +94,10 @@ final class Land {
     int spread(int x, int z, int half) {
         IntSummaryStatistics heights = cells(x, z, half).parallelStream().mapToInt(cell -> surface(cell.getX(), cell.getZ())).summaryStatistics();
         return heights.getMax() - heights.getMin();
+    }
+
+    int lowest(int x, int z, int half) {
+        return cells(x, z, half).parallelStream().mapToInt(cell -> surface(cell.getX(), cell.getZ())).min().orElse(seaLevel());
     }
 
     boolean dry(int x, int z, int half) {

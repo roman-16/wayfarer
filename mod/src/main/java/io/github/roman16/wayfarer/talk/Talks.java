@@ -3,10 +3,12 @@ package io.github.roman16.wayfarer.talk;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -16,9 +18,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -29,6 +29,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Talks {
     private static final int NARRATED_TICKS = 100;
+    private static final Map<UUID, Talk> asking = new HashMap<>();
     private static final Map<Talk, Set<UUID>> running = new HashMap<>();
 
     private Talks() {}
@@ -67,45 +68,63 @@ public final class Talks {
 
     public static void start(Talk talk) {
         stop(talk.about());
+        List.copyOf(running.keySet()).stream().filter(Talk::yields).filter(other -> other.audience().isEmpty() || !Collections.disjoint(other.audience(), talk.audience())).map(Talk::about).forEach(Talks::stop);
         running.put(talk, new HashSet<>());
     }
 
-    public static void stop(Entity about) {
+    public static void stop(Object about) {
         for (Talk talk : List.copyOf(running.keySet())) {
-            if (talk.about() == about) {
-                running.remove(talk).forEach(player -> close(about, player));
+            if (talk.about().equals(about)) {
+                running.remove(talk).forEach(player -> close(talk, player));
             }
         }
     }
 
-    public static boolean about(Entity entity) {
-        return running.keySet().stream().anyMatch(talk -> talk.about() == entity);
+    public static boolean about(Object about) {
+        return running.keySet().stream().anyMatch(talk -> talk.about().equals(about));
     }
 
-    public static void narrate(MinecraftServer server, String key, Object... with) {
-        PacketDistributor.sendToAllPlayers(new Heard(Voice.NARRATOR.named(), Voice.NARRATOR.colour(), Component.translatable(key, with), NARRATED_TICKS));
+    public static boolean byAFire() {
+        return running.keySet().stream().anyMatch(talk -> talk.yields() && !talk.audience().isEmpty());
     }
 
-    private static List<ServerPlayer> audience(Talk talk) {
-        Entity about = talk.about();
-        double reach = talk.reach();
-        return about.level() instanceof ServerLevel level
-                ? level.getPlayers(player -> player.isAlive() && !player.isSpectator() && player.distanceToSqr(about) <= reach * reach) : List.of();
+    public static boolean hears(ServerPlayer player) {
+        return running.keySet().stream().anyMatch(talk -> talk.audience().contains(player));
+    }
+
+    public static void narrate(MinecraftServer server, String key) {
+        narrate(server.getPlayerList().getPlayers(), key);
+    }
+
+    public static void narrate(List<ServerPlayer> players, String key) {
+        Heard line = new Heard(Voice.NARRATOR.named(), Voice.NARRATOR.colour(), Component.translatable(key), NARRATED_TICKS);
+        players.forEach(player -> PacketDistributor.sendToPlayer(player, line));
     }
 
     static void hear(Talk talk, Talk.Line line) {
-        audience(talk).forEach(player -> PacketDistributor.sendToPlayer(player, heard(line)));
+        talk.audience().forEach(player -> PacketDistributor.sendToPlayer(player, heard(line)));
     }
 
     static void offer(Talk talk) {
-        Offered offered = offered(talk);
-        audience(talk).forEach(player -> PacketDistributor.sendToPlayer(player, offered));
+        talk.audience().forEach(player -> ask(talk, player));
+    }
+
+    private static void ask(Talk talk, ServerPlayer player) {
+        asking.put(player.getUUID(), talk);
+        PacketDistributor.sendToPlayer(player, new Offered(talk.standing().stream().map(Talk.Answer::text).toList()));
+    }
+
+    private static void close(Talk talk, ServerPlayer player) {
+        if (asking.remove(player.getUUID(), talk)) {
+            running.keySet().stream().filter(other -> other != talk && !other.standing().isEmpty() && other.audience().contains(player)).findFirst()
+                    .ifPresentOrElse(other -> ask(other, player), () -> PacketDistributor.sendToPlayer(player, new Offered(List.of())));
+        }
     }
 
     static void chosen(Talk talk, ServerPlayer by, Component answer) {
-        List<ServerPlayer> audience = audience(talk);
+        List<ServerPlayer> audience = talk.audience();
         for (ServerPlayer player : audience) {
-            PacketDistributor.sendToPlayer(player, new Offered(List.of()));
+            close(talk, player);
             if (audience.size() > 1) {
                 PacketDistributor.sendToPlayer(player, new Heard(by.getDisplayName(), Voice.NARRATOR.colour(), answer, Balance.get().talk().leastTicks()));
             }
@@ -116,31 +135,28 @@ public final class Talks {
         return new Heard(line.by().named(), line.by().colour(), line.text(), line.ticks());
     }
 
-    private static Offered offered(Talk talk) {
-        return new Offered(talk.standing().stream().map(Talk.Answer::text).toList());
-    }
-
-    private static void close(Entity about, UUID player) {
-        if (about.getServer() != null && about.getServer().getPlayerList().getPlayer(player) != null) {
-            PacketDistributor.sendToPlayer(about.getServer().getPlayerList().getPlayer(player), new Offered(List.of()));
+    private static void close(Talk talk, UUID id) {
+        ServerPlayer player = talk.server().getPlayerList().getPlayer(id);
+        if (player != null) {
+            close(talk, player);
         }
     }
 
     private static boolean tick(Talk talk, Set<UUID> present) {
         Set<UUID> now = new HashSet<>();
-        for (ServerPlayer player : audience(talk)) {
+        for (ServerPlayer player : talk.audience()) {
             now.add(player.getUUID());
             if (!present.contains(player.getUUID()) && !talk.standing().isEmpty()) {
-                PacketDistributor.sendToPlayer(player, offered(talk));
+                ask(talk, player);
             }
         }
-        present.stream().filter(player -> !now.contains(player)).forEach(player -> close(talk.about(), player));
+        present.stream().filter(player -> !now.contains(player)).forEach(player -> close(talk, player));
         present.clear();
         present.addAll(now);
         if (!now.isEmpty()) {
             talk.tick();
         }
-        return talk.over() || talk.about().isRemoved();
+        return talk.over() || talk.gone();
     }
 
     public static void picked(Pick pick, IPayloadContext context) {
@@ -150,7 +166,7 @@ public final class Talks {
     }
 
     public static void answer(ServerPlayer player, int index) {
-        running.keySet().stream().filter(talk -> !talk.standing().isEmpty() && audience(talk).contains(player)).findFirst().ifPresent(talk -> talk.pick(player, index));
+        Optional.ofNullable(asking.get(player.getUUID())).filter(talk -> running.containsKey(talk) && talk.audience().contains(player)).ifPresent(talk -> talk.pick(player, index));
     }
 
     @SubscribeEvent
@@ -159,7 +175,7 @@ public final class Talks {
             Set<UUID> present = running.get(talk);
             if (present != null && tick(talk, present)) {
                 running.remove(talk);
-                present.forEach(player -> close(talk.about(), player));
+                present.forEach(player -> close(talk, player));
             }
         }
     }
@@ -170,6 +186,7 @@ public final class Talks {
     }
 
     public static void silence() {
+        asking.clear();
         running.clear();
     }
 }

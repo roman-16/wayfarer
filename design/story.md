@@ -7,12 +7,16 @@ Who the player is, what they want, and how it turns. Names are placeholders unle
 ### S1 The dragon's eye
 
 - A dragon burns every town that grows too big. Long ago one of its two eyes was cut out and broken into eight shards, and it wants them back. The lost eye saw the whole island. With the weak one it has left, it sees only what lies in the open right below it.
-- On the first evening a dying Wayfarer gives the player his fire, laid in a way the player will know again (`regions.md`, R6), and that night beams of light rise on the horizon, one over each shard (`travel.md`, T1).
+- On the first evening a dying Wayfarer sits at the player's fire and gives it to them, and that night beams of light rise on the horizon, one over each shard (`travel.md`, T1).
+- **His fire** has eight small stones in a ring around it and a ninth outside, which shows where he went from there. On the first evening it points to the forest's beam, and later his cold fireplaces show the way (`regions.md`, R6). Nobody explains the number.
 - He dies in the middle of a sentence. The player's goal is plain from then on: reach the lights first, before whatever he meant gets them.
 
   ```text
   <The Wayfarer> The lights out there... eight of them. Don't let it...
   ```
+
+- **A stranger has seen the fire** and comes out of the dark a little later. He digs the grave, sits with the player until morning and warns of the bridge (`travel.md`, T8). In the morning he is gone, and the grave stays.
+- **Edge cases:** bread or a potion does not save him ("Keep it. You'll need it."), and blows do not hurt him; who walks off or sleeps finds the grave in the morning; who joins later sees the grave.
 
 **Why:** The goal fits into one sentence and is known within the first evening, so nothing later has to be puzzled out to follow the story.
 
@@ -100,7 +104,15 @@ Each shard's land, people and way in are in `regions.md`.
   ```
 
 - The burned town is always the sixth or seventh shard, since its beam rises after five and the castle's only after seven. So the truth comes at about hour 8 to 10 of 12, in whatever order a team plays.
-- **Edge cases:** before the first shard is done the voice says nothing, whatever `regions.md` and `encounters.md` have it say; a first shard that is left where it is makes it speak too ("So you left it. I'd have taken it."); every player hears it, wherever they stand, so a team that has split up learns the truth together; at a shard the player leaves behind, it has argued for taking it, and the choice stays the player's.
+- **The first talk** comes at the next fire, once the first shard is done. The player can say that he is dead, ask what he wanted to tell them, or ask for quiet, and it asks what things look like where they are.
+
+  ```text
+  <The Wayfarer> That's a good fire. I can hear it.
+  1  You're dead. I was there.
+  <The Wayfarer> And yet here I am, talking.
+  ```
+
+- **Edge cases:** at the old woman's fire the voice waits until she has had her answer and a minute has passed, so that the moment stays hers; before the first shard is done the voice says nothing, whatever `regions.md` and `encounters.md` have it say; a first shard that is left where it is makes it speak too ("So you left it. I'd have taken it."); every player hears it, wherever they stand, so a team that has split up learns the truth together; at a shard the player leaves behind, it has argued for taking it, and the choice stays the player's.
 
 **Why:** A quiet first trip lets the player meet the country before they have company, and makes the first words a surprise. The first clue lies in plain sight at every shard and only makes sense afterwards, so the player feels they could have known. A truth tied to the one town the dragon burned is heard where it hurts, with time left to do something about it.
 

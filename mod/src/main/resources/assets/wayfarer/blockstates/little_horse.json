@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "wayfarer:block/little_horse",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "wayfarer:block/little_horse"
+    },
+    "facing=south": {
+      "model": "wayfarer:block/little_horse",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wayfarer:block/little_horse",
+      "y": 270
+    }
+  }
+}

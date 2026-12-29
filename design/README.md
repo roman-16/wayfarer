@@ -6,9 +6,9 @@ What Wayfarer is, decided before anything is built. Each document keeps its **Se
 
 **The country stands** and can be walked: the island, its places, animals, weather and seasons, with tents and backpacks. The story, the beams and the trips between them are decided in outline, and so is the voice that walks with the player: its road, what it wants, and how the player talks to it (`story.md`, S7, S13, S15, S16). What it guards the island from, the void, is met and never explained (S19). The last evening (S17) and its four endings (S8) are decided, and each of the eight regions has its people, its way to the shard and its price (`regions.md`).
 
-**The test trip** (`travel.md`, T8) is built: one beam, one trip to it and what happens on the way.
+**The first trip and the first region** are built: the evening with the dying Wayfarer, one beam, what happens on the way (`travel.md`, T8), the forest with the Diggers' town, the old woman and the escape (`regions.md`, R1), and the voice's first words (`story.md`, S7).
 
-Next: **the user plays it** and says whether they stopped somewhere because they wanted to. Nothing more is built before that answer. The main story is decided in outline from the first evening to the last. The eight regions and the twenty-four encounters on the way are decided too, and what each still needs stands under Open in its document. The next question is how the climates are laid out so that every seed has all eight regions (`world.md`, W5).
+Next: **the user plays them** and says where they stopped because they wanted to, and whether the escape is exciting. The main story is decided in outline from the first evening to the last. The eight regions and the twenty-four encounters on the way are decided too, and what each still needs stands under Open in its document. The next question is how the climates are laid out so that every seed has all eight regions (`world.md`, W5).
 
 ## Documents
 

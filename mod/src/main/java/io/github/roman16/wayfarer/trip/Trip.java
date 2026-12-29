@@ -8,11 +8,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -21,10 +22,11 @@ public final class Trip extends SavedData {
     static final String NAME = "wayfarer_trip";
     private static final Factory<Trip> FACTORY = new Factory<>(Trip::new, Trip::load);
 
-    public enum Kind {
-        TOWER,
-        BRIDGE,
-        GRAVE
+    enum Evening {
+        TALKING,
+        DYING,
+        DEAD,
+        BURIED
     }
 
     enum Hunt {
@@ -38,22 +40,28 @@ public final class Trip extends SavedData {
         OVER
     }
 
+    public enum Kind {
+        TOWER,
+        BRIDGE,
+        GRAVE
+    }
+
     record Station(BlockPos at, Direction facing, boolean raised) {}
 
     private final Map<UUID, BlockPos> fires = new HashMap<>();
     private final Set<UUID> met = new HashSet<>();
     private final Set<UUID> riders = new HashSet<>();
+    private final Set<String> said = new HashSet<>();
     private final Map<Kind, Station> stations = new EnumMap<>(Kind.class);
     private boolean beamTold;
     private BlockPos begin = BlockPos.ZERO;
     private boolean begun;
     private boolean dragonFlown;
+    private Evening evening = Evening.TALKING;
     private Hunt hunt = Hunt.WAITING;
-    private BlockPos mine = BlockPos.ZERO;
     private boolean man;
-    private boolean mineRaised;
-    private boolean shardTaken;
-    private BlockPos stranger = BlockPos.ZERO;
+    private BlockPos quietFire = BlockPos.ZERO;
+    private long quietUntil;
 
     Trip() {}
 
@@ -64,15 +72,14 @@ public final class Trip extends SavedData {
     static Trip load(CompoundTag tag, HolderLookup.Provider registries) {
         Trip trip = new Trip();
         trip.beamTold = tag.getBoolean("beam_told");
+        trip.begin = NbtUtils.readBlockPos(tag, "begin").orElse(BlockPos.ZERO);
         trip.begun = tag.getBoolean("begun");
         trip.dragonFlown = tag.getBoolean("dragon_flown");
-        trip.hunt = tag.contains("hunt") ? Hunt.valueOf(tag.getString("hunt")) : Hunt.WAITING;
+        trip.evening = Evening.valueOf(tag.getString("evening"));
+        trip.hunt = Hunt.valueOf(tag.getString("hunt"));
         trip.man = tag.getBoolean("man");
-        trip.mineRaised = tag.getBoolean("mine_raised");
-        trip.shardTaken = tag.getBoolean("shard_taken");
-        trip.begin = NbtUtils.readBlockPos(tag, "begin").orElse(BlockPos.ZERO);
-        trip.mine = NbtUtils.readBlockPos(tag, "mine").orElse(BlockPos.ZERO);
-        trip.stranger = NbtUtils.readBlockPos(tag, "stranger").orElse(BlockPos.ZERO);
+        trip.quietFire = NbtUtils.readBlockPos(tag, "quiet_fire").orElse(BlockPos.ZERO);
+        trip.quietUntil = tag.getLong("quiet_until");
         for (Tag entry : tag.getList("fires", Tag.TAG_COMPOUND)) {
             CompoundTag fire = (CompoundTag) entry;
             NbtUtils.readBlockPos(fire, "at").ifPresent(at -> trip.fires.put(fire.getUUID("player"), at));
@@ -82,6 +89,9 @@ public final class Trip extends SavedData {
         }
         for (Tag entry : tag.getList("riders", Tag.TAG_INT_ARRAY)) {
             trip.riders.add(NbtUtils.loadUUID(entry));
+        }
+        for (Tag entry : tag.getList("said", Tag.TAG_STRING)) {
+            trip.said.add(entry.getAsString());
         }
         CompoundTag stations = tag.getCompound("stations");
         for (String kind : stations.getAllKeys()) {
@@ -95,15 +105,14 @@ public final class Trip extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("beam_told", beamTold);
+        tag.put("begin", NbtUtils.writeBlockPos(begin));
         tag.putBoolean("begun", begun);
         tag.putBoolean("dragon_flown", dragonFlown);
+        tag.putString("evening", evening.name());
         tag.putString("hunt", hunt.name());
         tag.putBoolean("man", man);
-        tag.putBoolean("mine_raised", mineRaised);
-        tag.putBoolean("shard_taken", shardTaken);
-        tag.put("begin", NbtUtils.writeBlockPos(begin));
-        tag.put("mine", NbtUtils.writeBlockPos(mine));
-        tag.put("stranger", NbtUtils.writeBlockPos(stranger));
+        tag.put("quiet_fire", NbtUtils.writeBlockPos(quietFire));
+        tag.putLong("quiet_until", quietUntil);
         ListTag savedFires = new ListTag();
         fires.forEach((player, at) -> {
             CompoundTag fire = new CompoundTag();
@@ -114,6 +123,9 @@ public final class Trip extends SavedData {
         tag.put("fires", savedFires);
         tag.put("met", ids(met));
         tag.put("riders", ids(riders));
+        ListTag savedSaid = new ListTag();
+        said.stream().sorted().forEach(line -> savedSaid.add(StringTag.valueOf(line)));
+        tag.put("said", savedSaid);
         CompoundTag savedStations = new CompoundTag();
         stations.forEach((kind, station) -> {
             CompoundTag saved = new CompoundTag();
@@ -141,11 +153,9 @@ public final class Trip extends SavedData {
         setDirty();
     }
 
-    void begin(BlockPos at, BlockPos mine, BlockPos stranger) {
-        this.begin = at;
-        this.begun = true;
-        this.mine = mine;
-        this.stranger = stranger;
+    void begin(BlockPos at) {
+        begin = at;
+        begun = true;
         setDirty();
     }
 
@@ -166,6 +176,15 @@ public final class Trip extends SavedData {
             dragonFlown = true;
             setDirty();
         }
+    }
+
+    Evening evening() {
+        return evening;
+    }
+
+    void evening(Evening next) {
+        evening = next;
+        setDirty();
     }
 
     Optional<BlockPos> fire(UUID player) {
@@ -207,6 +226,16 @@ public final class Trip extends SavedData {
         setDirty();
     }
 
+    boolean quiet(BlockPos fire, long gameTime) {
+        return quietFire.equals(fire) && gameTime < quietUntil;
+    }
+
+    void quiet(BlockPos fire, long gameTime, long until) {
+        quietFire = fire.immutable();
+        quietUntil = gameTime + until;
+        setDirty();
+    }
+
     Set<UUID> riders() {
         return Set.copyOf(riders);
     }
@@ -222,32 +251,14 @@ public final class Trip extends SavedData {
         }
     }
 
-    BlockPos mine() {
-        return mine;
+    boolean said(String line) {
+        return said.contains(line);
     }
 
-    void moveMine(BlockPos to) {
-        mine = to;
-        setDirty();
-    }
-
-    boolean mineRaised() {
-        return mineRaised;
-    }
-
-    void raiseMine(BlockPos at) {
-        mine = at;
-        mineRaised = true;
-        setDirty();
-    }
-
-    public boolean shardTaken() {
-        return shardTaken;
-    }
-
-    void takeShard() {
-        shardTaken = true;
-        setDirty();
+    void say(String line) {
+        if (said.add(line)) {
+            setDirty();
+        }
     }
 
     Optional<Station> station(Kind kind) {
@@ -262,9 +273,5 @@ public final class Trip extends SavedData {
     void station(Kind kind, Station station) {
         stations.put(kind, station);
         setDirty();
-    }
-
-    BlockPos stranger() {
-        return stranger;
     }
 }

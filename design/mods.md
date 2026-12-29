@@ -18,7 +18,7 @@ A mod is in when a player meets it by walking through the country. One that deci
 | Comfort | JEI, Jade, AppleSkin, Mouse Tweaks, Inventory Sorter, InvMove, Controlling, Default Options, Enchantment Descriptions, Pick Up Notifier, Immersive Hotbar, Immersive UI, Chat Animation, Travelers Titles, Shoulder Surfing Reloaded, Simple Voice Chat, Ping Wheel, What Are They Up To, Sit |
 | Speed | C2ME, Lithium, ModernFix, FerriteCore, ImmediatelyFast, ScalableLux, Noisiumed, Dynamic FPS, Packet Fixer, spark |
 
-The rest are libraries these need. Structory cannot leave the pack while the trip uses its tower and its mine head (`travel.md`, T8), so the Wayfarer mod does not load without it.
+The rest are libraries these need. Structory cannot leave the pack while the trip uses its tower (`travel.md`, T8), so the Wayfarer mod does not load without it.
 
 ### M2 What does not work, whatever the design
 
