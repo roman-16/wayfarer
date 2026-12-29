@@ -1,0 +1,179 @@
+# Regions
+
+The land around each of the eight shards: who lived there, who the player meets, and what stands between them and the shard. What holds for every region is in `travel.md` (T3), and what the shards mean in `story.md` (S2). Names are placeholders.
+
+## Settled
+
+### R1 The forest
+
+- **The people.** The Diggers were afraid of the dragon and moved their town underground, where it could not find them. The town grew bigger than any above, and one night everyone in it was gone.
+- **What is left.** A whole town under the forest without a trace of fire: tables laid, doors open, not one body. Here and there a piece of a room is missing, cut clean (`story.md`, S19). The player reads it from the rooms, not from long texts.
+- **What it means comes later.** Once the player knows whose voice it is, the dragon says what they saw. It never says more about the void (`story.md`, S15, S19).
+
+  ```text
+  <The dragon> That was the town I couldn't reach.
+  ```
+
+- **The last Digger** is an old woman in a hut at the mine's entrance. She was a child and up in the forest fetching wood that night. Every evening she lights a lamp, so that the others find their way back.
+
+  ```text
+  <Old woman> If you're going down, tell them supper's cold.
+  ```
+
+- **The dark.** Down there every torch goes out. Only the Diggers' lamps burn, since their light comes from the shard, so the player looks for them and carries them along.
+  - The land teaches it: old lamps hang in the trees where the region begins, and at the entrance the player's torch goes out beside a lamp that burns.
+- **The way back up.** When the shard is taken, every lamp goes out. The only light left is the shard in the player's hand, and the void has noticed: below the player one floor of the town after another disappears, and they run. It stops at the mine's entrance.
+- **The decision.** Taken, the shard puts out the last lamps of the old woman's people, hers too, their town is lost for good, and the player has to face her. Left where it is, the lamps burn on and the town stands.
+- **Edge cases:** any other way to manage in the dark counts too, such as a potion of night vision; who digs down from above lands in the same dark; the lamps go out for the whole team at once, and whoever is not near the shard stands in the dark; who dies on the way up finds the shard at the edge of what is still there, still shining; a team that comes here only after the burned town hears the dragon's line down here.
+
+**Why:** A town the dragon never burned, and its people gone all the same, shows that the dragon may be right long before it says so. Lamps that hang on the shard make one object the way in, the danger on the way out and the price of taking it.
+
+### R2 The desert
+
+- **The people.** The Sand Singers are nomads who move with their tents after a giant worm, because water comes up wherever it breaks through the ground. They sing so that it knows them and leaves them alone. They never stay, so no town of theirs ever grows big, and neither the dragon nor the void looks for them.
+
+  ```text
+  <Singer> You run like someone who wants to be eaten.
+  ```
+
+- **The worm** swallowed the shard and wanders through the region with it, so the beam stands somewhere else every night. By day collapsed dunes, bones and trembling ground tell where it has been.
+- **It hears every step on the sand.** Running calls it, sneaking does not, and on rock the player is safe. The Singers and the land teach that before it gets dangerous.
+- **The way to the shard.** The player stamps on the sand until the ground shakes and lets the worm swallow them. Inside is a place of its own: ribs like pillars, half a caravan, a lamp that still burns. The shard is stuck deep in the flesh, in a wound that glows green. Pulled out, everything rears up, and the worm spits the player out.
+- **The decision.** The Singers believe that the shard makes the worm holy, and warn that it dies without the light, and the wells with it. Who listens closely notices that it is in pain: their oldest song says that it has not slept since it swallowed the light.
+  - *Taken:* the worm lies down and sleeps for the first time in ages, and water comes up everywhere.
+  - *Left:* it wanders on without sleep, and the Singers after it.
+- The voice says to take it, as at every shard (`story.md`, S7), and here it is right.
+- **Edge cases:** who stops running when it has already heard them is not safe, since it goes to where it last heard a step, and the ground shakes before it comes; riding counts as running; teammates who stand together are swallowed together, and who was left behind can call it again; who dies inside finds their things there, or beside the worm once it sleeps; who leaves the game inside comes back inside.
+
+**Why:** The Singers are what the Diggers were not, a people that is safe because it never stays, so two regions tell one rule without a word about it. A place inside a living thing that is in pain makes the player help it instead of beating it. One region that ends well keeps the others from being seen coming, and a voice that is right once is believed the next time.
+
+### R3 The coast
+
+- **The village** lies lower than the water. The sea stands around it like a wall of glass, and fish swim past above the rooftops. Only the shard holds it back.
+- **The shard** lies on a table in the middle of the village, and nobody guards it. The people invite the player to supper, a child shows them the fish behind the wall, and there is a bed for them. Here the people are the obstacle, the one exception to T3's rule that a shard never simply lies there.
+
+  ```text
+  <Fisherman> It isn't ours. It was here before us. Eat first.
+  ```
+
+- **The decision.**
+  - *Taken at once:* the sea comes in. The people get out, and their village is gone.
+  - *Left:* everything stays as it is.
+  - *Moved first:* there is space on the cliff above. The player builds and carries with the people until everyone lives up there, then takes the shard, and they watch together as the sea comes in. They lose their home and not each other.
+- The game never offers the third way as an answer. The hint is an old man who has been measuring the cliff for years. The voice calls it a waste of time.
+- **Edge cases:** a move that is only half done stays as it is, and the village waits; whoever takes the shard halfway loses what is still below, and the people get out all the same; everyone in the village when the wall falls is in the sea, the player too; in a team everybody's work counts, and the first to take the shard takes it for all.
+
+**Why:** The easiest shard to reach is the hardest to take, which no lock could do. Whoever sees the wall knows the price without being told. A third way that has to be thought of and worked for rewards the player who cares, in a game that is about building.
+
+### R4 The jungle
+
+- **The people.** The Jungle Folk live scattered in the trees and come together for one night a year. Then the temple is opened, drums play, and whoever gets through it wins what is inside. They sit on the steps, cheer and bet. Being big for one night only, they are found by neither the dragon nor the void.
+- **The temple** is full of locks and traps. Each trap shows once, harmlessly, what it does before it gets serious. Whoever falls into one lands back outside to loud laughter. Whoever digs through a wall is whistled at, and it counts.
+- **The captain.** A captain of the riders hangs in a net in the temple. His people have left him there two days ago. The player can leave him or go on with him, and some doors open more easily for two. He keeps his word and does not steal the shard, and tells why he serves a dragon: he believes that it protects everyone.
+
+  ```text
+  <Captain> I know the first half. You look like you'll manage the second.
+  ```
+
+- **The decision.** Without a prize there is no festival, so whoever takes the shard puts something they have come to love in its place, such as the knight's longsword, their horse or the dragon scale. Left where it is, it stays the prize.
+
+  ```text
+  <Jungle Folk> It has to hurt a little. Otherwise nobody will want to win it.
+  ```
+
+- **Edge cases:** the festival is on whenever the player comes, and its night stands only over the temple's ground, while outside the days pass as everywhere; who leaves the game inside comes back to the same room; a player alone can open every door without the captain; a team goes in together, whoever falls can try again, and all agree on the one thing they give.
+
+**Why:** Beside an empty town and a drowning village the game needs an evening that is fun. A crowd that laughs at a fall and whistles at a tunnel makes failing and cheating part of the party. A captain who keeps his word shows that the riders have a reason long before the player hears it from the dragon. A price the player names themselves hurts more than any the game could set.
+
+### R5 The mountains
+
+- **The librarian** lives alone in a library on the peak. She has collected everything ever written about the island and has gone blind. The player reads to her and tells her what they see.
+
+  ```text
+  <Librarian> Don't say "beautiful". Say what's there.
+  ```
+
+- At the end the half-blind dragon asks the same of a player who may become its eyes (`story.md`, S8). Up here they have learned how that ending works, without knowing it.
+- **Among the books** are reports of places that went missing, and of the last page only half is there (`story.md`, S19).
+- **The way up** is hard because of the wind. On the ridges gusts sweep the player off their feet. Old flags along the path flutter first, and then there are a few seconds to get behind a rock. Caves along the way are places to camp, and the island grows smaller below. The mountain's shard lets the player glide down (`travel.md`, T6).
+- **The decision.** The green shimmer of the shard is the only thing she can still see.
+  - *Taken:* it is dark around her for good.
+  - *Left:* she keeps her light.
+  - *Someone found for her:* the player brings someone who will read to her and has nowhere to go, such as the man in grey from the tower or the old woman from the forest, and then takes the shard. The game never offers it as an answer.
+- **Edge cases:** who digs up through the mountain gets there too; whoever is blown off dies or lives as after any fall; who has met nobody yet can leave, find someone and come back, and she waits; someone who is dead or was given to the riders cannot come, and the old woman comes only once the forest's shard is decided; whoever goes to her stays with her, and their old place is empty.
+
+**Why:** Being somebody's eyes for an hour makes the gentlest ending something the player already knows how to do. Wind that can be read turns a climb into play and keeps the view in it. Two lonely people who find each other through the player tie places together that no road connects.
+
+### R6 The snow
+
+- **The thief** was the Wayfarer who gave the player his fire on the first evening. Twenty years ago he stole the shard and sank it under the frozen lake, and his notes say why.
+
+  ```text
+  Nobody must ever bring all eight together. So this one goes where nobody looks.
+  ```
+
+- That contradicts the voice, which speaks as him and says to take every shard. The snow's beam rises after three shards, so the player may read the notes before the burned town or after it.
+  - *Before:* the voice has an excuse ready.
+
+    ```text
+    <The Wayfarer> I was young and afraid. I was wrong.
+    ```
+
+  - *After:* the player learns that the real man was a good one.
+- **The people.** The shard was stolen from the Frost Folk. It kept their valley green in the middle of the snow, and since the theft the valley is frozen. They have searched for twenty years and get fewer every winter.
+- **The way to the shard.** Under the ice the player can stand the cold for about half a minute, and every hole they cut freezes over behind them. Old, cold fireplaces stand on the lake, laid like the one on the first evening. Lit again, each keeps a hole open, so his own fires show the way down from one to the next. Light melts ice in vanilla too.
+- **The decision.**
+  - *Given back to the Frost Folk:* the valley thaws, and flowers grow in the snow. The beam goes out as at any shard that is left.
+  - *Taken:* they stay in the cold.
+- **Edge cases:** any other light that melts the ice counts too; who freezes or drowns wakes at their last campfire; the shard can be left under the ice as well, and nothing changes for anyone; in a team the first to give it back or to walk off with it decides for all.
+
+**Why:** Here leaving a shard makes something better instead of only keeping it, so the voice has to try hardest. The notes tie the first evening to the big story, and they work in either order: as a doubt before the truth, or as a farewell after it. Fires the player has known since the first evening teach the way without a word.
+
+### R7 The burned town
+
+- **The people.** Survivors are rebuilding the town. Twenty houses stand again, there are children, and every evening they ring the bell, the only thing that outlived the fire. The shard is melted into it, so the dragon feels every stroke.
+- **The way to the shard.** No smith's fire is hot enough for the bell, only the dragon's. The player climbs the burned tower and rings until the dragon is above them. Its fire melts the bell, and the shard falls out. They live through it under a stone arch or with the dragon scale (`travel.md`, T8).
+- **The truth** comes up there. The voice has told about the night of the fire, and with the dragon above the tower it gives itself away (`story.md`, S7).
+
+  ```text
+  <The Wayfarer> From above it looked so small.
+  ```
+
+- **After it** the dragon is honest at once, and the talk is about the people below.
+
+  ```text
+  <The dragon> They're building again. You know what that means.
+  ```
+
+- **The decision.** Taken, the bell is gone, and the dragon finds the town less easily. Left, they ring on every evening, and it feels every stroke.
+- **Edge cases:** before its beam rises the survivors are still clearing rubble and the bell lies buried under the tower, so the player can look around and nothing more; a player who leaves the bell alone learns the truth all the same, in the same words, before they leave the town; who dies on the tower wakes at their last campfire, and the shard lies where the bell hung; in a team one can ring while the others wait below, and all hear the voice.
+
+**Why:** The player calls the dragon themselves, with what they learned about it on their first trip, and in that moment finds out that they have talked to it all along. People who build again make the truth a question at once, instead of a memory of a fire long out.
+
+### R8 The castle
+
+- **The rival** is the lord of the riders, and he has a deal with the dragon: his riders look for the shards for it, and it spares his town and guards it from the void every night, the only one it can guard with its weak eye (`story.md`, S15). So it has become the biggest on the island, while every other burns. One shard he has kept for himself and wears it in his crown, since the dragon needs him as long as he has it.
+
+  ```text
+  <Lord> As long as I wear this, ten thousand people sleep soundly. And you?
+  ```
+
+- **The way to the crown** is the player's own: win him over, steal the crown at night, or challenge him to a duel. Whoever the player has helped helps now: the captain from the jungle opens a side gate, and the man in grey has told how the guards change. Without them it is harder and still possible.
+- **The decision.**
+  - *Left:* the deal stands, and the town sleeps soundly. The dragon says what it thinks of that, warmly to a player who has treated it well and in few words to any other.
+  - *Taken:* the lord has nothing left to bargain with, and the dragon decides about the town. The player can ask it. If they have treated it well (`story.md`, S16), it listens and goes on guarding them. If not, the people have to leave, and the player sees them on the roads with their carts.
+- So the player learns shortly before the end how the dragon feels about them, and whether they can become its eyes (`story.md`, S8).
+- **Edge cases:** before its beam rises the gates are open for traders and the lord is out with his riders, so the player can look around and nothing more; whoever is caught stealing can still talk or fight; who loses the duel wakes at their last campfire and can try another way; a friend from an earlier region who is dead or was let down does not come; in a team each player can try a way of their own, and the first who has the crown has it for all.
+
+**Why:** The deal explains in one sentence who the riders are, why one town may grow and why its beam comes last. The man who made it is not simply wrong, and all the others pay for it, which shows what giving the eye back would mean. The last region asks for everything the player has done, so the journey comes together before it ends. A dragon that can be asked makes the fourth ending visible before anyone has to choose it.
+
+## Open
+
+- **R9 More of the forest.** How big the town is, what the old woman says to each decision, and what happens when somebody attacks her.
+- **R10 More of the desert.** Whether the worm can be killed, what the Singers do and sing once it sleeps and there is water everywhere, and who among them the player gets to know.
+- **R11 More of the coast.** Who in the village the player gets to know, what has to be built and carried for the move, and what a player finds who comes back later.
+- **R12 More of the jungle.** Which locks and traps, what counts as dear enough and what happens when the player owns nothing that is, and where the captain is met again.
+- **R13 More of the mountains.** What the player reads to her, what the books say about the eye and the dragon, and who else may come to live with her.
+- **R14 More of the snow.** What the player lights the old fires with, who of the Frost Folk they get to know, and whether they tell them who the thief was.
+- **R15 More of the burned town.** Whether the dragon spares the houses while it is above the tower, what the player can win for the people by talking to it, and who among them they get to know.
+- **R16 More of the castle.** What each of the three ways asks of the player, what becomes of the lord and his riders without the crown, and whether the dragon burns the empty town.

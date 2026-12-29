@@ -1,0 +1,184 @@
+package io.github.roman16.wayfarer.people;
+
+import io.github.roman16.wayfarer.trip.Scenes;
+import java.util.Locale;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+public final class Person extends PathfinderMob {
+    private static final EntityDataAccessor<Boolean> LOW = SynchedEntityData.defineId(Person.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> WHO = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
+    private static final double LEAVE_PACE = 1.1;
+    private static final double RUN_PACE = 1.5;
+    private static final int LEAVE_BLOCKS = 16;
+    private static final int LEAVE_TICKS = 40;
+    private static final int UNSEEN_BLOCKS = 40;
+    private static final float LOOK_BLOCKS = 8;
+
+    private boolean leaving;
+    private boolean frightened;
+    private Vec3 away = new Vec3(1, 0, 0);
+
+    public enum Who {
+        DESERTER,
+        STRANGER;
+
+        public String id() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public Person(EntityType<? extends Person> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+        if (getNavigation() instanceof GroundPathNavigation ground) {
+            ground.setCanOpenDoors(true);
+        }
+    }
+
+    public static AttributeSupplier.Builder attributes() {
+        return createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.3);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(LOW, false);
+        builder.define(WHO, Who.STRANGER.name());
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, LOOK_BLOCKS, 1));
+    }
+
+    public Who who() {
+        return Who.valueOf(entityData.get(WHO));
+    }
+
+    public void who(Who who) {
+        entityData.set(WHO, who.name());
+    }
+
+    public boolean low() {
+        return entityData.get(LOW);
+    }
+
+    public void low(boolean low) {
+        entityData.set(LOW, low);
+    }
+
+    public boolean leaving() {
+        return leaving;
+    }
+
+    public void leave(Vec3 towards, boolean running) {
+        leaving = true;
+        frightened = running;
+        away = new Vec3(towards.x, 0, towards.z).normalize();
+        low(false);
+        getNavigation().stop();
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide() || !leaving) {
+            return;
+        }
+        if (level().getNearestPlayer(this, UNSEEN_BLOCKS) == null) {
+            if (getVehicle() instanceof Mob horse) {
+                horse.discard();
+            }
+            discard();
+        } else if (tickCount % LEAVE_TICKS == 0 || getNavigation().isDone()) {
+            Vec3 to = position().add(away.scale(LEAVE_BLOCKS));
+            getNavigation().moveTo(to.x, to.y, to.z, frightened ? RUN_PACE : LEAVE_PACE);
+        }
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor && !leaving) {
+            Scenes.greet(this, visitor);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide());
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (who() == Who.STRANGER && source.getEntity() instanceof Player player) {
+            if (!level().isClientSide() && !leaving) {
+                leave(position().subtract(player.position()), true);
+            }
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && who() == Who.DESERTER && level() instanceof ServerLevel level) {
+            Scenes.manGone(level);
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return Component.translatable("voice.wayfarer." + who().id());
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.PLAYER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.PLAYER_DEATH;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("leaving", leaving);
+        tag.putDouble("away_x", away.x);
+        tag.putDouble("away_z", away.z);
+        tag.putBoolean("low", low());
+        tag.putString("who", who().name());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        leaving = tag.getBoolean("leaving");
+        away = new Vec3(tag.getDouble("away_x"), 0, tag.getDouble("away_z"));
+        low(tag.getBoolean("low"));
+        if (tag.contains("who")) {
+            who(Who.valueOf(tag.getString("who")));
+        }
+    }
+}

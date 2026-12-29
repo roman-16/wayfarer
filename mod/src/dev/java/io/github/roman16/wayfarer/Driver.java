@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.roman16.wayfarer.client.Graphics;
+import io.github.roman16.wayfarer.client.Subtitles;
 import io.github.roman16.wayfarer.mixin.dev.GuiAccessor;
 import io.github.roman16.wayfarer.mixin.dev.MouseHandlerAccessor;
 import java.io.IOException;
@@ -248,10 +249,11 @@ public final class Driver {
             case "graphics" -> graphics(argument.split(" "));
             case "far" -> far();
             case "save" -> save(minecraft);
-            case "use" -> {
-                KeyMapping.click(minecraft.options.keyUse.getKey());
+            case "attack", "use" -> {
+                KeyMapping.click((step.equals("attack") ? minecraft.options.keyAttack : minecraft.options.keyUse).getKey());
                 until = () -> ticks >= 1;
             }
+            case "answer" -> KeyMapping.click(minecraft.options.keyHotbarSlots[Integer.parseInt(argument) - 1].getKey());
             case "slot" -> minecraft.player.getInventory().selected = Integer.parseInt(argument) - 1;
             case "face" -> {
                 String[] angles = argument.split(" ");
@@ -303,6 +305,12 @@ public final class Driver {
         GuiAccessor gui = (GuiAccessor) minecraft.gui;
         if (gui.wayfarer$actionBarTime() > 0 && gui.wayfarer$actionBar() != null) {
             seen.addProperty("action_bar", gui.wayfarer$actionBar().getString());
+        }
+        if (!Subtitles.shown().isEmpty()) {
+            seen.addProperty("subtitle", String.join(": ", Subtitles.shown()));
+        }
+        if (!Subtitles.choices().isEmpty()) {
+            seen.addProperty("answers", String.join(" | ", Subtitles.choices()));
         }
         JsonArray hotbar = new JsonArray();
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
@@ -551,10 +559,11 @@ public final class Driver {
                 ticks = 0;
             }
             last[0] = work;
-            if (work.left() > 0 || !still) {
+            boolean stuck = work.left() > 0 && ticks >= STEP_TICKS / 2;
+            if (!still || work.left() > 0 && !stuck) {
                 return false;
             }
-            result.addProperty("far", "Distant Horizons has drawn the far view, after %.0f s".formatted((System.nanoTime() - started) / 1e9));
+            result.addProperty("far", "Distant Horizons has drawn the far view, after %.0f s%s".formatted((System.nanoTime() - started) / 1e9, stuck ? ", and " + work : ""));
             return true;
         };
     }

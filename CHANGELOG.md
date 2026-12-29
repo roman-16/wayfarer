@@ -13,6 +13,10 @@ Worlds from 1.x cannot be played on in this version.
 - One big island with every climate, about 16,000 blocks across, with deep ocean all round it.
 - Vanilla's own rules again: the Nether, the End, enchanting, trading, farming and beds.
 - Seasons that turn by themselves.
+- A new world begins at dusk beside a campfire on a hill, with a backpack, a tent, a compass, a sword, a shield and bread.
+- At night a green beam stands over a forest far away, where the first shard lies. Right-click with the compass while you look at it, and the needle keeps the direction.
+- On the way to it: a stranger at a fire, a man who hides from riders, a knight on a bridge, a grave, and once the dragon overhead.
+- Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.
 
 ### Changed
 

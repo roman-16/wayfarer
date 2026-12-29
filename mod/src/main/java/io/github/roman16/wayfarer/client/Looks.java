@@ -1,0 +1,68 @@
+package io.github.roman16.wayfarer.client;
+
+import io.github.roman16.wayfarer.Things;
+import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.people.Person;
+import io.github.roman16.wayfarer.trip.Compasses;
+import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CompassItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.LodestoneTracker;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+@EventBusSubscriber(modid = Wayfarer.MODID, value = Dist.CLIENT)
+final class Looks {
+    private static final int NEEDLE = 1;
+    private static final int PLAIN = -1;
+
+    private Looks() {}
+
+    @SubscribeEvent
+    static void setup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            ItemProperties.register(Items.COMPASS, ResourceLocation.withDefaultNamespace("angle"), new CompassItemPropertyFunction((level, stack, entity) -> {
+                Compasses.Bearing bearing = stack.get(Things.BEARING.get());
+                if (bearing != null) {
+                    return GlobalPos.of(level.dimension(), bearing.ahead(entity.position()));
+                }
+                LodestoneTracker lodestone = stack.get(DataComponents.LODESTONE_TRACKER);
+                return lodestone != null ? lodestone.target().orElse(null) : CompassItem.getSpawnPosition(level);
+            }));
+            ItemProperties.register(Items.COMPASS, Wayfarer.id("bearing"), (stack, level, entity, seed) -> stack.has(Things.BEARING.get()) ? 1 : 0);
+        });
+    }
+
+    @SubscribeEvent
+    static void colours(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> {
+            Compasses.Bearing bearing = stack.get(Things.BEARING.get());
+            return layer == NEEDLE && bearing != null ? 0xFF000000 | bearing.colour() : PLAIN;
+        }, Items.COMPASS);
+    }
+
+    @SubscribeEvent
+    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);
+        event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
+        event.registerEntityRenderer(Things.PERSON.get(),
+                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + ".png"), Person::low));
+        event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> false));
+        event.registerEntityRenderer(Things.SCORCH.get(), ScorchRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void layers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.SUBTITLE_OVERLAY, Wayfarer.id("subtitles"), Subtitles::render);
+    }
+}

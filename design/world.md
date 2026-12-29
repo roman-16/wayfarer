@@ -30,6 +30,12 @@
 - Villages, taverns, ruins, camps, towers, temples, mines and strongholds stand six times as far apart as their mods and vanilla set them (`pack/config/sparsestructures.json5`), so a walk goes a long way through open land before something stands there. Strongholds and ancient cities keep vanilla's distances, so the End stays within reach.
 - **Edge cases:** the numbers above count every spot a place may take; one whose ground does not suit it stays empty. Mines, dungeons and other places underground are not counted.
 
+### W4 Eight regions of their own
+
+- The island keeps its size. Each of the eight shards has a region with a climate of its own, large enough for `travel.md`'s T3: forest, desert, coast, jungle, mountains, snow, the burned town's and the castle's.
+
+**Why:** A player tells from far off which land they are walking into, and no two regions look alike.
+
 ## Open
 
-None.
+- **W5 Where the regions lie.** How the climates are laid out so that every seed has all eight, how far they lie from the middle and from each other, and how that is measured.

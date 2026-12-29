@@ -13,7 +13,8 @@ The `finish` skill comes first, so this list keeps only what play alone shows. P
 
 | Area | Check |
 |---|---|
-| First minute | Create New World is vanilla's; you stand on dry land with empty hands; no mod greets you in chat, gives you anything or pops up a toast |
+| First minute | Create New World is vanilla's; you stand on a hill at dusk beside a burning fire, with the kit in the hotbar; no mod greets you in chat, gives you anything of its own or pops up a toast |
+| The trip | `design/travel.md` T8 from the fire to the shard at a player's own pace: the beam at dusk, the compass, each place on the way, the mine; whether you stop somewhere because you want to |
 | The walk | Half an hour in one direction: the land keeps changing, something worth a detour shows on the horizon, and open country lies between two places |
 | The coast | Bays, sounds and islets, never a round edge; past it open sea to the horizon with nothing hanging over it |
 | Far view | The land goes on to the horizon with no seam between the near and the far land, on a server as alone |

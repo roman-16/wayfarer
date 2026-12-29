@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wayfarer:item/compass/dial_23",
+    "layer1": "wayfarer:item/compass/needle_23"
+  }
+}

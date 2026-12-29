@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import io.github.roman16.wayfarer.trip.Jump;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,6 +31,7 @@ public final class DevCommands {
                 .then(Commands.literal("registries").requires(source -> source.hasPermission(OWNER))
                         .then(Commands.argument("folder", StringArgumentType.greedyString())
                                 .executes(context -> Reports.write(context.getSource(), StringArgumentType.getString(context, "folder")))))
+                .then(Jump.command())
                 .then(Commands.literal("worldgen").requires(source -> source.hasPermission(OWNER)).executes(WorldgenCheck::run)));
     }
 }

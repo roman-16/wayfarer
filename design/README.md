@@ -4,14 +4,20 @@ What Wayfarer is, decided before anything is built. Each document keeps its **Se
 
 ## Now
 
-**The country stands** and can be walked: the island, its places, animals, weather and seasons, with tents and backpacks. Everything a player does in it beyond vanilla is open.
+**The country stands** and can be walked: the island, its places, animals, weather and seasons, with tents and backpacks. The story, the beams and the trips between them are decided in outline, and so is the voice that walks with the player: its road, what it wants, and how the player talks to it (`story.md`, S7, S13, S15, S16). What it guards the island from, the void, is met and never explained (S19). The last evening (S17) and its four endings (S8) are decided, and each of the eight regions has its people, its way to the shard and its price (`regions.md`).
 
-Next: **what the game is** (`vision.md`, V2), then the story and the mechanics that follow from it.
+**The test trip** (`travel.md`, T8) is built: one beam, one trip to it and what happens on the way.
+
+Next: **the user plays it** and says whether they stopped somewhere because they wanted to. Nothing more is built before that answer. The main story is decided in outline from the first evening to the last. The eight regions and the twenty-four encounters on the way are decided too, and what each still needs stands under Open in its document. The next question is how the climates are laid out so that every seed has all eight regions (`world.md`, W5).
 
 ## Documents
 
 | Document | Holds |
 |---|---|
 | `vision.md` | What the pack is and what the player does |
+| `story.md` | Who the player is, the eight shards, the turn and the ending |
+| `encounters.md` | What is met between the beams: side quests, strong enemies and finds |
+| `regions.md` | The land around each shard: its people, who the player meets, and the way to the shard |
+| `travel.md` | The beams, finding the way, and what a trip is made of |
 | `world.md` | The island, its climate, what stands on it, and how it is made |
 | `mods.md` | Every mod in the pack and why, and those left out for good |

@@ -31,6 +31,7 @@ CLIENT_OPTIONS = {
     "soundCategory_master": "0.5",
 }
 HIDDEN_OPTIONS = {"fullscreen": "true", "soundCategory_master": "0.0"}
+REQUIRED = {"mods/structory.pw.toml"}
 FAR_VIEW = {"mods/distant-horizons-seedgen.pw.toml", "mods/distanthorizons.pw.toml"}
 SIDES = {"client": {"both", "client"}, "server": {"both", "server"}}
 DEV_SERVER_PORT = 25566
@@ -77,11 +78,13 @@ def link(source, target):
         shutil.copyfile(source, target)
 
 
-def downloaded(side, folders, left_out=frozenset()):
+def downloaded(side, folders, left_out=frozenset(), lean=False):
     index = tomllib.loads((PACK / "index.toml").read_text())
     for entry in index["files"]:
         folder = entry["file"].split("/")[0]
         if not entry.get("metafile") or folder not in folders or entry["file"] in left_out:
+            continue
+        if lean and folder == "mods" and entry["file"] not in REQUIRED:
             continue
         meta = tomllib.loads((PACK / entry["file"]).read_text())
         if meta["side"] in SIDES[side]:
@@ -89,8 +92,8 @@ def downloaded(side, folders, left_out=frozenset()):
             yield folder, meta, download(source(meta), spec["hash-format"], spec["hash"], meta["name"])
 
 
-def files(target, side, folders, left_out=frozenset()):
-    for folder, meta, cached in downloaded(side, folders, left_out):
+def files(target, side, folders, left_out=frozenset(), lean=False):
+    for folder, meta, cached in downloaded(side, folders, left_out, lean):
         (target / folder).mkdir(parents=True, exist_ok=True)
         link(cached, target / folder / meta["filename"])
 
@@ -154,8 +157,9 @@ def client(target, mode, hidden):
     files(
         target,
         "client",
-        {"resourcepacks", "shaderpacks"} if mode == "lean" else {"mods", "resourcepacks", "shaderpacks"},
+        {"mods", "resourcepacks", "shaderpacks"},
         frozenset() if mode == "shipped" else FAR_VIEW,
+        mode == "lean",
     )
     settings(target)
     for options_file in (PACK / "shaderpacks").glob(SHADER_OPTIONS):
@@ -187,8 +191,7 @@ def server(target, jar):
 def dev_server(target, mode, port=DEV_SERVER_PORT, rcon_port=RCON_PORT):
     shutil.rmtree(target / "mods", ignore_errors=True)
     (target / "mods").mkdir(parents=True)
-    if mode != "lean":
-        files(target, "server", {"mods"}, FAR_VIEW)
+    files(target, "server", {"mods"}, FAR_VIEW, mode == "lean")
     settings(target)
     world = {"level-name": "world-lean"} if mode == "lean" else {}
     if os.environ.get("WAYFARER_SEED"):
@@ -228,7 +231,7 @@ def main():
         "--mode",
         choices=["full", "lean", "shipped"],
         default="full",
-        help="lean loads only the Wayfarer mod; shipped keeps the far view and the shader as the pack ships them",
+        help="lean loads only the Wayfarer mod and what it needs; shipped keeps the far view and the shader as the pack ships them",
     )
     client_parser.add_argument(
         "--hidden", action="store_true", help="mute the game and fill its screen, for a client drawn on a hidden screen"

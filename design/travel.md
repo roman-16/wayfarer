@@ -1,0 +1,114 @@
+# Travel
+
+How a player finds their way across the island, and what a trip is made of.
+
+## Settled
+
+### T1 Beams at night
+
+- Over every open shard stands a beam of light that reaches the sky (`story.md`, S2). It shows only while it is night, from any distance and with every graphics setting. Each has a colour of its own.
+- Rain hides the beams. The first night of a world is always clear.
+- By day there is no beam. The player has seen where it stood, against a hill or a river, and walks by what they remember.
+- **A trip:** in the evening the team pitches its tent on a hill, sees the beams and picks one; in the morning it walks. From one beam to the next is about 10 to 20 minutes on foot, so most trips include a night, and with it another look.
+- **How it is drawn:** Distant Horizons draws the beam as a glowing box through its interface for other mods. Past about 1,500 blocks the haze swallows it, so a farther one is drawn closer in the same direction and as large as it would look; without the shader on Low that is about 800 blocks. Seen in the game at 1,000 to 14,000 blocks, with the shader on High and without it on Low.
+- **Edge cases:** a night slept through shows no beams; near hills hide them, so a valley shows fewer than a hilltop, but a mountain farther off than the drawn beam stands behind it; when a shard is done its beam goes out for every player at once; the desert's beam moves on while nobody watches.
+
+**Why:** A light that is always there would be walked at in a straight line. One that has to be remembered makes the player look at the country, drift, and find things.
+
+### T2 The compass keeps a direction
+
+- At night the player looks at a beam and right-clicks with a compass in hand. Its needle takes the beam's colour and from then on points in that direction, by day too.
+- It keeps a direction, not a place: after a detour the player comes out to one side, and sets it anew the next night.
+- Each player sets their own.
+- People in villages know what lies around them and say so when asked.
+- **Edge cases:** a click with no beam in sight, by day, in the rain or between walls, changes nothing and says so; a new click replaces the old direction; when the beam goes out the needle turns red again and points to where the game began, as an unset compass does; the worm walks away from the direction set, and the next night shows where to.
+
+**Why:** Being lost for a whole day is no fun, and a marker on the goal is no wandering. A remembered direction helps and leaves the finding to the player.
+
+### T3 A beam marks a region
+
+- Around every shard lies a region about 2,048 blocks wide, large enough that a rough direction reaches it.
+- The land says where it begins: around the worm, collapsed dunes, bones and trembling ground.
+- The shard cannot simply be picked up. What the player needs is found in the region, from its people, its ruins and by trying. There is a way the region teaches, and any other that works counts as well. The one exception is the coast, where the shard lies open and the people stand in the way (`regions.md`, R3).
+- **Edge cases:** a player who strays into a region without having seen its beam can do everything in it, except in the burned town and at the castle (`regions.md`, R7 and R8); one who leaves in the middle finds it as they left it.
+
+**Why:** Arriving is the start of something and not the end of a walk.
+
+### T4 What is met on the way
+
+- On a trip the team meets about three things, one of each kind (`encounters.md`):
+
+  | Kind | In the game | What it is |
+  |---|---|---|
+  | Side quest | 8 | People and a decision |
+  | Strong enemy | 8 | A fight of its own, and a special weapon |
+  | Find | 8 | A few lines and an item, and a secret about the dragon |
+
+- Every one gives something that lasts.
+- One of the finds is a place where the void has been (`story.md`, S19).
+- They have no fixed place. The game gives the next one the team has not met to a place the player is walking towards: a village, a tower, a ruin. The beam that counts is the one their compass keeps, and without one the nearest. While a player walks away from it, nothing is given. None repeats, and none is missed for having gone the other way.
+- **Edge cases:** once given to a place it stays there, whether the team stops, walks past or comes back days later; two players far apart are given two different ones; when all are given, the places keep what they hold by themselves.
+
+**Why:** Twenty-four good things that are all met beat a hundred that are the same, and a story that comes to where the player goes never has to send them anywhere.
+
+### T5 What happens by itself
+
+- Some things happen anywhere and again and again, and turn out differently each time: the dragon flies over, and the team had better hide, until they know whose voice they hear (`story.md`, S13); riders take a prisoner along; a stranger sits by a fire and passes on a rumour.
+
+**Why:** They are built once and keep the empty stretches from being the same twice.
+
+### T6 A shard changes how the land is crossed
+
+- Every shard that is taken gives something for the road:
+
+  | Shard | What it gives |
+  |---|---|
+  | Forest | Seeing in the dark, as if carrying a Digger's lamp |
+  | Desert | Running without getting tired |
+  | Coast | Breathing under water |
+  | Jungle | Swinging across gorges |
+  | Mountains | Gliding |
+  | Snow | Crossing ice and deep snow quickly |
+  | Burned town | The call: struck like a bell, it lets friends come to the player's fire from any distance, and brings a player alone back to their last fire |
+  | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
+
+- **Edge cases:** no region needs another shard's gift, since any order must work; a gift belongs to the whole team, whoever took the shard; a shard left behind gives nothing; a friend who is called chooses whether to come.
+
+**Why:** The sixth trip is another experience than the first because the player moves differently, and two worlds played in different orders differ too.
+
+### T7 The last campfire
+
+- Who dies wakes at the last campfire they lit or sat down at. What they carried lies where they fell.
+- **Edge cases:** a fire that is out or gone still counts, and the player wakes beside where it burned; with no fire yet, the fire the game began at; each player has their own; what a dead player carried never vanishes.
+
+**Why:** A lost fight costs about a day's walk and never the whole trip, and it makes lighting a fire in the evening matter.
+
+### T8 The test trip
+
+Built before anything else: one beam and the trip to it. It passes when a player stops somewhere because they want to, not because they have to.
+
+- **The beginning.** Evening, on a hill, by a burning campfire, with a backpack, a tent and its mallet, a compass, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest 3,000 to 4,000 blocks away, and two lines on the screen say so and name the compass.
+  - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
+- **The stranger** sits by a second fire during the first night and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
+  - He is gone in the morning. Attacked, he runs.
+- **What stands on the way** goes up one after another, the first about 500 blocks from the start and the others spread evenly over the rest, out of sight ahead of a player who walks towards the beam: the tower, the bridge, the grave.
+  - Nothing is built where players live, where something else stands, in water or on a steep slope; the game then looks again farther on.
+- **The deserter** hides in a tower, and three riders come over the hill looking for him. The question they ask stands until somebody answers.
+  - *No.* They leave. He gives his horse and tells what the riders want with the shards.
+  - *He's up in the tower.* They pay 8 emeralds and take him and his horse.
+  - *(Draw your sword.)* They fight. Won, he thanks the player as after a no. Hitting a rider at any time is the same answer.
+  - Who walks past finds him waiting. If he dies, he stays dead. Who has betrayed him and then kills the riders gets no thanks. His horse cannot be ridden before he gives it. Riders who lose their enemy go back to the tower.
+- **The knight** stands on a bridge whose signal fire shows from afar, and waits until somebody near him draws a sword or an axe. A wide swing is answered by stepping back, a blow from above by stepping aside, a thrust by raising the shield, which staggers him. He leaves his longsword, whose full swing hits every enemy in front.
+  - Without a river the stream is dug with the bridge. He has more health the more players come. Who flees sends him back to his place, where he heals. Who swims is let past, and cannot hurt him from the water. An arrow only hurts him after one of his own blows.
+- **The grave** lies on a rise off the path, under a dead tree with a lantern: a Wayfarer's last page, and a dragon scale that keeps fire off whoever holds it in the other hand.
+- **The dragon** flies over once, by day, over open country. The animals run, then it is heard, then seen. Seen from above, a player gets a trail of fire to run out of; under a tree or a roof it flies past.
+  - Staying in the fire kills. On its flights the fire takes no block, built or grown. Only a town that has grown too big burns down, and the bell melts when the player asks for it (`regions.md`, R7).
+- **The mine** lies in the forest under the beam: stairs down, a gallery, two side rooms with the dead who dug there, and the shard at the bottom. Taking it puts the beam out for everyone and turns the compass back.
+- **With friends** everyone near hears the same talk, the first answer counts for all, and the horse, the longsword, the scale and the shard exist once.
+- **Leaving the game in the middle** of any of this and coming back finds it as it was: who is asked is asked again, and the riders still fight. The knight goes back to his place as from someone who fled, and a dragon that had not passed yet comes another time.
+
+**Why:** Everything here rests on the walk being fun, and only a played walk can say so.
+
+## Open
+
+- **T10 What asking the way looks like.** Who knows what, and how a player asks.

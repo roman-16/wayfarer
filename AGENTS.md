@@ -17,7 +17,7 @@ A modpack of wide open country on one big island, for Minecraft 1.21.1 on NeoFor
 
 The gates are `just lint`, then `just test` (the game tests beside the headless boot). The `finish` skill runs them over everything uncommitted before a commit.
 
-`CHANGELOG.md` names the version, and a push to `main` whose newest dated section has no published release publishes it: every friend's instance takes it on its next launch. Cut a section only on the user's word. After a push, watch the runs it starts (`gh run watch <id> --exit-status`) and report how they ended.
+`CHANGELOG.md` names the version, and a push to `main` whose newest dated section has no published release publishes it: every friend's instance takes it on its next launch. Cut a section only on the user's word.
 
 Opening a world from 1.x in this pack damages it, since most of its mods are gone, so the next release is 2.0.0.
 
@@ -39,14 +39,15 @@ Each π session drives games of its own in `build/clients/<n>/` and `build/devse
 | Step | Does |
 |---|---|
 | `/<command>` | Runs a command as the player and returns once the server has run it, with its replies under `chat` |
-| `seen` | Health, food, biome, time, weather, the action bar, the hotbar, the game mode and the open screen |
+| `answer <n>` | Gives the nth answer of the talk on the screen |
+| `seen` | Health, food, biome, time, weather, the action bar, the talk and its answers, the hotbar, the game mode and the open screen |
 | `screen` | The open screen's class, title and widgets with their centres |
 | `shot <name>` | A screenshot of the next drawn frame, into the game folder's `screenshots/` |
 | `press <text>` | Clicks the active button whose label holds the text |
 | `click <x> <y> [right]`, `drag <x1> <y1> <x2> <y2>`, `scroll <x> <y> <notches>`, `point <x> <y>` | The mouse on the open screen, at GUI coordinates |
 | `key <name>` | `inventory`, `perspective` or `escape` in the world; `left`, `right`, `enter`, `escape`, `space`, `tab` or a letter on a screen |
 | `hold <key> <ticks>\|on\|off` | Holds `forward`, `back`, `left`, `right`, `jump`, `sneak`, `sprint`, `use` or `attack` |
-| `use`, `slot <n>`, `face <yaw> <pitch>`, `close` | A right-click, a hotbar slot, a facing, back to the world |
+| `attack`, `use`, `slot <n>`, `face <yaw> <pitch>`, `close` | A left-click, a right-click, a hotbar slot, a facing, back to the world |
 | `walk <x> <z>` | Walks straight to the column, jumping when blocked |
 | `join <address>` | Leaves the world and joins a server |
 | `graphics <step> shaders on\|off` | Picks a step of the Preset (`low`, `medium`, `high`, `ultra`) and the shader |
@@ -54,7 +55,7 @@ Each π session drives games of its own in `build/clients/<n>/` and `build/devse
 | `bench <seconds>` | Turns the camera once around and returns the average and lowest frames a second |
 | `pos`, `log`, `save`, `scale <n>`, `gui on\|off`, `particles all\|decreased\|minimal`, `wait <ticks>`, `quit` | Where the player stands, warnings and errors since the last `log`, saving, the interface scale, the HUD, the particles, a watch, quitting |
 
-Dev runs also have `/wayfarer pretend join|leave <name>`, a silent teammate for whatever needs a team, and `/wayfarer worldgen` (below).
+Dev runs also have `/wayfarer pretend join|leave <name>`, a silent teammate for whatever needs a team, and `/wayfarer worldgen` (below). `/wayfarer trip tower|bridge|grave|mine|dragon` puts that part of the trip ahead and the player before it, `trip walk <blocks>` moves the player towards the beam, and `trip where` lists what stands where. The riders and the knight leave a creative player alone.
 
 ## Mods
 

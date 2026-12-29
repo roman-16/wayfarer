@@ -92,7 +92,7 @@ def start(arguments):
             "WAYFARER_SWAP_PORT": str(hotswap.port("server_swap_port") + SEAT.offset()),
         }
         with LAUNCH_LOG.open("w") as log:
-            subprocess.Popen(
+            launch = subprocess.Popen(
                 ["./gradlew", "--console=plain", "runServer"],
                 cwd=ROOT / "mod",
                 env=environment,
@@ -110,6 +110,7 @@ def start(arguments):
             failure = next((line for line in text.splitlines() if any(sign in line for sign in FAILED)), None)
             if failure:
                 raise Failure(f"start failed: {failure}")
+            drive.alive(launch, LAUNCH_LOG)
             if time.monotonic() > deadline:
                 raise Failure(f"start failed: the dev server did not start within {START_SECONDS} s; see {LAUNCH_LOG}")
             time.sleep(drive.CHECK_SECONDS)

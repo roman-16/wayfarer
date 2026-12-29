@@ -41,7 +41,7 @@ def screen(visible):
         raise Failure(
             "the hidden screen needs gamescope from the system (programs.gamescope.enable); run with --visible"
         )
-    SCREEN_DISPLAY.unlink(missing_ok=True)
+    release_screen()
     width, height = (str(side) for side in SCREEN_SIZE)
     announce = (
         f'printf %s "$DISPLAY" > {SCREEN_DISPLAY}.tmp && mv {SCREEN_DISPLAY}.tmp {SCREEN_DISPLAY}; exec sleep infinity'
@@ -115,38 +115,45 @@ def start(arguments):
             cwd=ROOT,
             check=True,
         )
-        environment = screen(arguments.visible) | {
-            "WAYFARER_GAME_DIRECTORY": str(CLIENT),
-            "WAYFARER_SEED": wish["seed"],
-            "WAYFARER_SWAP_PORT": str(hotswap.port("client_swap_port") + SEAT.offset()),
-            "WAYFARER_WORLD": wish["world"],
-            "LD_LIBRARY_PATH": f"{os.environ.get('DEVBOX_PACKAGES_DIR', '')}/lib:/run/opengl-driver/lib",
-        }
-        with LAUNCH_LOG.open("w") as log:
-            subprocess.Popen(
-                ["./gradlew", "--console=plain", "runPlay"],
-                cwd=ROOT / "mod",
-                env=environment,
-                stdin=subprocess.DEVNULL,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                start_new_session=True,
-            )
-        hotswap.remember(SNAPSHOT)
-        LAUNCHED.write_text(json.dumps(wish))
-        deadline = time.monotonic() + START_SECONDS
-        while not (DRIVER / "ready").exists():
-            if (DRIVER / "failed.txt").exists():
-                raise Failure((DRIVER / "failed.txt").read_text())
-            if crashes(CRASHES) - before:
-                raise Failure(f"start failed: the game crashed; see {sorted(crashes(CRASHES) - before)[-1]}")
-            if time.monotonic() > deadline:
-                standing = DRIVER / "screen.txt"
-                shown = f", standing at {standing.read_text()}" if standing.exists() else ""
-                raise Failure(f"start failed: the game did not open within {START_SECONDS} s{shown}; see {LAUNCH_LOG}")
-            if GAME.exists() and not running(GAME):
-                raise Failure(f"start failed: the game exited; see {LAUNCH_LOG}")
-            time.sleep(drive.CHECK_SECONDS)
+        try:
+            environment = screen(arguments.visible) | {
+                "WAYFARER_GAME_DIRECTORY": str(CLIENT),
+                "WAYFARER_SEED": wish["seed"],
+                "WAYFARER_SWAP_PORT": str(hotswap.port("client_swap_port") + SEAT.offset()),
+                "WAYFARER_WORLD": wish["world"],
+                "LD_LIBRARY_PATH": f"{os.environ.get('DEVBOX_PACKAGES_DIR', '')}/lib:/run/opengl-driver/lib",
+            }
+            with LAUNCH_LOG.open("w") as log:
+                launch = subprocess.Popen(
+                    ["./gradlew", "--console=plain", "runPlay"],
+                    cwd=ROOT / "mod",
+                    env=environment,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=True,
+                )
+            hotswap.remember(SNAPSHOT)
+            LAUNCHED.write_text(json.dumps(wish))
+            deadline = time.monotonic() + START_SECONDS
+            while not (DRIVER / "ready").exists():
+                if (DRIVER / "failed.txt").exists():
+                    raise Failure((DRIVER / "failed.txt").read_text())
+                if crashes(CRASHES) - before:
+                    raise Failure(f"start failed: the game crashed; see {sorted(crashes(CRASHES) - before)[-1]}")
+                if time.monotonic() > deadline:
+                    standing = DRIVER / "screen.txt"
+                    shown = f", standing at {standing.read_text()}" if standing.exists() else ""
+                    raise Failure(
+                        f"start failed: the game did not open within {START_SECONDS} s{shown}; see {LAUNCH_LOG}"
+                    )
+                if GAME.exists() and not running(GAME):
+                    raise Failure(f"start failed: the game exited; see {LAUNCH_LOG}")
+                drive.alive(launch, LAUNCH_LOG)
+                time.sleep(drive.CHECK_SECONDS)
+        except Failure:
+            release_screen()
+            raise
     where = wish["world"] or "the title screen"
     hidden = "the user's screen" if arguments.visible else "a hidden screen"
     print(f"the client is running in {where} on {hidden} (opened in {time.monotonic() - started:.0f} s)")

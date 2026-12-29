@@ -19,6 +19,8 @@ public final class Wayfarer {
 
     public Wayfarer(IEventBus bus) {
         DENSITY_FUNCTIONS.register(bus);
+        Things.register(bus);
+        bus.addListener(Wires::register);
     }
 
     public static ResourceLocation id(String path) {

@@ -25,7 +25,7 @@ clean:
 compile:
     cd mod && ./gradlew --console=plain --quiet compileJava compileDevJava processResources processDevResources
 
-[doc("Run the dev server in the foreground with the whole pack but Distant Horizons, in build/devserver; `just devserver lean` loads only the Wayfarer mod")]
+[doc("Run the dev server in the foreground with the whole pack but Distant Horizons, in build/devserver; `just devserver lean` loads only the Wayfarer mod and what it needs")]
 devserver mode="full":
     env --unset=PI_SESSION_ID python3 scripts/server.py stop > /dev/null
     python3 scripts/instance.py devserver build/devserver --mode {{ mode }}
@@ -58,7 +58,7 @@ pack: build
     python3 scripts/instance.py server build/server {{ jar }}
     python3 -c 'import shutil, sys; shutil.make_archive(sys.argv[1], "zip", sys.argv[2])' "dist/Wayfarer-{{ version }}-server" build/server
 
-[doc("Open the pack in a dev client on a fresh world: no shader, no far view, 8 chunks; `just play lean` loads only the Wayfarer mod; `just play shipped` keeps the shader and the far view")]
+[doc("Open the pack in a dev client on a fresh world: no shader, no far view, 8 chunks; `just play lean` loads only the Wayfarer mod and what it needs; `just play shipped` keeps the shader and the far view")]
 play mode="full":
     env --unset=PI_SESSION_ID python3 scripts/client.py stop > /dev/null
     python3 scripts/instance.py client build/client --mode {{ mode }}

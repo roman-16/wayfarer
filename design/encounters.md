@@ -1,0 +1,75 @@
+# Encounters
+
+What the player meets between the beams: eight side quests, eight strong enemies and eight finds. How they come to where the player walks is in `travel.md` (T4). Names are placeholders.
+
+## Settled
+
+### E1 The eight side quests
+
+- Each can be met anywhere, in any order, before the truth or after it. Each has a decision and leaves something that lasts.
+
+  | Side quest | What it is | The decision | What stays |
+  |---|---|---|---|
+  | The deserter | A man in grey hides in a tower from the riders (`travel.md`, T8) | Send them away, betray him or fight | His horse, and what he knows about the guards at the castle (`regions.md`, R8) |
+  | The village that wants to grow | A proud mayor builds a wall, a market and a tower and asks for help | Help him, or talk him out of it. Who passes by later finds a happy village or a burned one | A small house of the player's own |
+  | The fever | An ill child has to be carried to a healer who lives a day's walk away from the beam the player is walking to. Running and fighting make it worse | Whether to turn round for it | The recipe of a strong remedy |
+  | The old friend | An old Wayfarer who knew the dying man of the first evening wants to see the beams once more, and the player walks through a night with him | How much to ask | The dead man's name and his old cloak |
+  | The house in the dark forest | Children from the burned town are locked in the cellar of a riders' house, and the player gets them out at night | Only the children, or also the book upstairs that names who works for the riders | A rider's coat that lets the player walk past riders |
+  | The travelling players | They perform *The Knight and the Dragon* tonight, and their dragon is ill. The player plays it, and each friend gets a part | How to play it. The audience boos or claps | The dragon mask |
+  | The horse that never sleeps | At night a horse stands on a hill and looks at the player, and cannot be caught. It belonged to the dying Wayfarer and looks for him. Led to where he died, it lies down there for a night | Let it go, or ask it to come along | The fastest horse on the island |
+  | The man who counts | He counts the houses of his village every morning, one is missing, and nobody else remembers it. The place where it stood is empty (`story.md`, S19) | Whether to believe him | His list of houses |
+
+- **Two of them are clues about the voice** (`story.md`, S7). Before the truth they make a player who listens suspicious, and after it they are a last look at the real man, or a joke shared with the dragon.
+
+  ```text
+  <Old friend> He never made a joke. Not once in thirty years.
+  <The Wayfarer> I'd never say that. I mean, no dragon would.
+  ```
+
+- **Edge cases:** the voice has nothing to say in a quest met before the first shard; a quest left in the middle waits as it was left; in a team the first answer decides, one carries the child while the others keep the way clear, and what stays exists once, except the name and the recipe, which everyone knows; the old friend is met only while a beam stands, and that can be the player's own (`story.md`, S3); a fire laid like the dying Wayfarer's is enough for the horse, for a player far from the first hill.
+
+**Why:** Heavy and funny ones take turns, so no evening is all grief. Most of them touch the big story from the side: what becomes of towns that grow, who the dead man was, what the void takes. A player who meets none of them early still understands everything.
+
+### E2 The eight strong enemies
+
+- Each fights in a way of its own that the player can learn, and leaves a weapon that does what no other does.
+
+  | Enemy | How it fights | How it is beaten | Its weapon |
+  |---|---|---|---|
+  | The knight on the bridge | Three moves, each with its answer (`travel.md`, T8) | Step back, step aside, raise the shield | A longsword that hits every enemy in front |
+  | The old wolf | Follows the player for a day, always a little closer, and comes to the camp at night. It attacks only from behind | Keep turning towards it, and it hesitates | Its fang, a dagger that hits very fast |
+  | The king of the boars | Big as a cart, charges in a straight line | Stand before a tree or a rock and jump aside, and its tusks get stuck | A lance that hits hardest from horseback |
+  | The two sisters | Fight as one: one blocks, the other strikes. When one falls, the other becomes faster | Separate them, with a door, a river or friends | Two short blades, one for each hand |
+  | The archer in the treetops | Shoots before she is seen | Run from cover to cover; every shot tells where she is, and up close she is quickly beaten | Her bow, which shoots farther the longer it is drawn, through several enemies |
+  | The stone giant | Looks like part of a ruin until something is taken from it. Slow, with blows that break walls | Climb the ruin and hit it from above | Its hammer, which throws enemies back |
+  | The drowned king | Stands in a river at night and pulls the player in with a chain. Stronger in the water, hardly able to walk on land | Win the tug of war and get him ashore | His harpoon, which pulls enemies close |
+  | The reflection | Climbs out of a very still lake with the player's face and weapon, and does what they do | Do something they have not done in this fight before | A shield that throws arrows and blows back |
+
+- Nobody tells why the reflection exists. Under the ninth beam (`story.md`, S3) the player may think of it again.
+- **Edge cases:** the player can get away from every one of them, and it goes back to its place and heals; the more players, the more health; who dies wakes at their last campfire; whoever is beaten stays beaten; each weapon exists once in a world; at the lake every player of a team meets their own reflection, and the shield still exists once.
+
+**Why:** A fight with an answer that can be found is won by watching and not by better gear, so any of them can come first. Eight weapons that each do one thing give friends something different to carry.
+
+### E3 The eight finds
+
+- Quiet places with a few lines, a secret and something to keep. Together, and in any order, they show that the dragon was not always like this.
+
+  | Find | What is there | The secret | What stays |
+  |---|---|---|---|
+  | The grave | A Wayfarer's last page (`travel.md`, T8) | Why the dragon is half blind, and what draws it | A dragon scale that keeps fire off |
+  | The meadow | A round piece of ground is missing (`story.md`, S19) | Something takes pieces of the world | Half a stone, cut smooth, that makes no sound: whoever carries it walks without one |
+  | The old agreement | A weathered stone with a claw mark as its signature: "No more than a hundred chimneys. Then it leaves us in peace." | There was an agreement, and people broke it | A seal: villages trust the player and give better prices |
+  | The child's drawing | A dragon above a burned house, and everybody in front of it: "It roared three times. Then we were all outside." | It warns people before it burns | A music box: animals and monsters are calm while it plays |
+  | The tip of the knife | A smith's diary: "It let us come very close. I think it trusted us." | How it lost its eye | The broken tip, which hurts the dragon more than any weapon |
+  | The empty nest | Old eggshells as big as barrels, high up on a rock | It is the last one | A bowl of eggshell whose soup never runs out |
+  | The stone circle | Eight tall stones, and an empty ninth place in the middle | Something is missing, and the player understands what under their own beam (`story.md`, S3) | A piece of glass that shows the beams in the rain too |
+  | The raven | It sits in an abandoned hut and repeats what it once heard: "It isn't hungry. It's looking for something." | The dragon has never eaten anyone | The raven comes along and caws when enemies are near |
+
+- **Edge cases:** each thing exists once in a world, and anyone may carry it; who misses a secret misses nothing they need; the stone's silence counts in the desert, in the riders' house and at the castle (`regions.md`, R2 and R8).
+
+**Why:** Eight small pieces that contradict what everyone says about the dragon make the player doubt on their own, so the truth and the last choice have been prepared by what they found and not by what they were told.
+
+## Open
+
+- **E4 More of the side quests.** What happens to a child nobody carries, whom the riders' book names, where the coat stops working, and whether the dragon spares a village it is asked to spare.
+- **E5 More of the strong enemies.** What counts as something new against the reflection, and how strong each weapon is beside vanilla's (`vision.md`, V6).

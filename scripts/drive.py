@@ -12,6 +12,7 @@ CLAIM = "session"
 GAME_OVERHEAD_GIGABYTES = 4
 SEAT_PORTS = 10
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
+COMPILER = re.compile(r"\.java:\d+: (error|warning):")
 REPLY = re.compile(r"\[minecraft/MinecraftServer\]: (.*)$")
 
 
@@ -122,6 +123,16 @@ def running(pid_file):
     except ProcessLookupError:
         return False
     return True
+
+
+def alive(launch, log):
+    if launch.poll() is None:
+        return
+    said = [line.strip() for line in log.read_text(errors="replace").splitlines()]
+    broken = [line for line in said if COMPILER.search(line)]
+    if broken:
+        raise Failure("start failed: the code does not compile\n" + "\n".join(dict.fromkeys(broken)))
+    raise Failure(f"start failed: the launch ended before the game opened; see {log}")
 
 
 def crashes(folder):

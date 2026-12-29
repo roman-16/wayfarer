@@ -1,0 +1,79 @@
+package io.github.roman16.wayfarer.trip;
+
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+final class Site {
+    private static final int BRIDGE_BLOCKS = 32;
+    private static final int GRAVE_BLOCKS = 10;
+    private static final int GRAVE_STEEP = 6;
+    private static final int GROUND_HALF = 6;
+    private static final int LIVED_TICKS = 2400;
+    private static final int TOWER_BLOCKS = 16;
+    private static final int TOWER_STEEP = 6;
+
+    private Site() {}
+
+    static Optional<String> refused(ServerLevel level, Trip.Kind kind, Trip.Station station) {
+        return switch (kind) {
+            case BRIDGE -> taken(level, station.at(), BRIDGE_BLOCKS).or(() -> Bridge.fits(level, station) ? Optional.empty() : Optional.of("no stream fits there"));
+            case GRAVE -> refused(level, station.at(), GRAVE_BLOCKS, GRAVE_STEEP);
+            case TOWER -> refused(level, station.at(), TOWER_BLOCKS, TOWER_STEEP);
+        };
+    }
+
+    static Optional<String> refused(ServerLevel level, BlockPos at, int blocks, int steep) {
+        return taken(level, at, blocks).or(() -> rough(level, at, steep));
+    }
+
+    private static Optional<String> taken(ServerLevel level, BlockPos at, int blocks) {
+        for (LevelChunk chunk : chunks(level, at, blocks).toList()) {
+            if (chunk.getInhabitedTime() > LIVED_TICKS) {
+                return Optional.of("players live there");
+            }
+            if (built(level, chunk, new BoundingBox(at).inflatedBy(blocks))) {
+                return Optional.of("something else stands there");
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static Stream<LevelChunk> chunks(ServerLevel level, BlockPos at, int blocks) {
+        int reach = SectionPos.blockToSectionCoord(blocks) + 1;
+        return ChunkPos.rangeClosed(new ChunkPos(at), reach).map(chunk -> level.getChunk(chunk.x, chunk.z));
+    }
+
+    private static boolean built(ServerLevel level, LevelChunk chunk, BoundingBox around) {
+        AtomicBoolean built = new AtomicBoolean();
+        chunk.getAllReferences().forEach((structure, references) -> {
+            if (structure.step() == GenerationStep.Decoration.SURFACE_STRUCTURES) {
+                level.structureManager().fillStartsForStructure(structure, references, start -> built.compareAndSet(false, start.getBoundingBox().intersects(around)));
+            }
+        });
+        return built.get();
+    }
+
+    private static Optional<String> rough(ServerLevel level, BlockPos at, int steep) {
+        int least = Integer.MAX_VALUE;
+        int most = Integer.MIN_VALUE;
+        for (int dx = -GROUND_HALF; dx <= GROUND_HALF; dx++) {
+            for (int dz = -GROUND_HALF; dz <= GROUND_HALF; dz++) {
+                BlockPos ground = Land.ground(level, at.getX() + dx, at.getZ() + dz);
+                if (!level.getFluidState(ground).isEmpty()) {
+                    return Optional.of("water runs there");
+                }
+                least = Math.min(least, ground.getY());
+                most = Math.max(most, ground.getY());
+            }
+        }
+        return most - least > steep ? Optional.of("the ground is too steep") : Optional.empty();
+    }
+}
