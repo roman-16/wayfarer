@@ -15,7 +15,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | The fever | An ill child has to be carried to a healer who lives a day's walk away from the beam the player is walking to. Running and fighting make it worse | Whether to turn round for it | The recipe of a strong remedy |
   | The old friend | An old Wayfarer who knew the dying man of the first evening wants to see the beams once more, and the player walks through a night with him | How much to ask | The dead man's name and his old cloak |
   | The house in the dark forest | Children from the burned town are locked in the cellar of a riders' house, and the player gets them out at night | Only the children, or also the book upstairs that names who works for the riders | A rider's coat that lets the player walk past riders |
-  | The travelling players | They perform *The Knight and the Dragon* tonight, and their dragon is ill. The player plays it, and each friend gets a part | How to play it. The audience boos or claps | The dragon mask |
+  | The travelling players | They perform *The Knight and the Dragon* tonight, and their dragon is ill. The player plays it, and each friend gets a part | How to play it. The audience boos or claps | The dragon mask, which roars (`travel.md`, T11) |
   | The horse that never sleeps | At night a horse stands on a hill and looks at the player, and cannot be caught. It belonged to the dying Wayfarer and looks for him. Led to where he died, it lies down there for a night | Let it go, or ask it to come along | The fastest horse on the island |
   | The man who counts | He counts the houses of his village every morning, one is missing, and nobody else remembers it. The place where it stood is empty (`story.md`, S19) | Whether to believe him | His list of houses |
 
@@ -37,7 +37,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | Enemy | How it fights | How it is beaten | Its weapon |
   |---|---|---|---|
   | The knight on the bridge | Three moves, each with its answer (`travel.md`, T8) | Step back, step aside, raise the shield | A longsword that hits every enemy in front |
-  | The old wolf | Follows the player for a day, always a little closer, and comes to the camp at night. It attacks only from behind | Keep turning towards it, and it hesitates | Its fang, a dagger that hits very fast |
+  | The old wolf | Follows the player for a day, always a little closer, and comes to the camp at night. It attacks only from behind (`travel.md`, T11) | Keep turning towards it, and it hesitates | Its fang, a dagger that hits as fast as the player can click |
   | The king of the boars | Big as a cart, charges in a straight line | Stand before a tree or a rock and jump aside, and its tusks get stuck | A lance that hits hardest from horseback |
   | The two sisters | Fight as one: one blocks, the other strikes. When one falls, the other becomes faster | Separate them, with a door, a river or friends | Two short blades, one for each hand |
   | The archer in the treetops | Shoots before she is seen | Run from cover to cover; every shot tells where she is, and up close she is quickly beaten | Her bow, which shoots farther the longer it is drawn, through several enemies |
@@ -63,7 +63,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | The tip of the knife | A smith's diary: "It let us come very close. I think it trusted us." | How it lost its eye | The broken tip, which hurts the dragon more than any weapon |
   | The empty nest | Old eggshells as big as barrels, high up on a rock | It is the last one | A bowl of eggshell whose soup never runs out |
   | The stone circle | Eight tall stones, and an empty ninth place in the middle | Something is missing, and the player understands what under their own beam (`story.md`, S3) | A piece of glass that shows the beams in the rain too |
-  | The raven | It sits in an abandoned hut and repeats what it once heard: "It isn't hungry. It's looking for something." | The dragon has never eaten anyone | The raven comes along and caws when enemies are near |
+  | The raven | It sits in an abandoned hut and repeats what it once heard: "It isn't hungry. It's looking for something." | The dragon has never eaten anyone | The raven comes along and caws when enemies are near (`travel.md`, T11) |
 
 - **Edge cases:** each thing exists once in a world, and anyone may carry it; who misses a secret misses nothing they need; the stone's silence counts in the desert, in the riders' house and at the castle (`regions.md`, R2 and R8).
 

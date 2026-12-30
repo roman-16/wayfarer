@@ -32,6 +32,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -157,7 +158,7 @@ public final class Driver {
         if ((minecraft.screen instanceof ConfirmScreen || minecraft.screen instanceof BackupConfirmScreen) && !announced) {
             Files.writeString(folder.resolve("failed.txt"), "start failed: a dialog stands: " + minecraft.screen.getTitle().getString());
         }
-        if (!announced && minecraft.level != null && minecraft.player != null && minecraft.screen == null) {
+        if (!announced && minecraft.level != null && minecraft.player != null && (minecraft.screen == null || minecraft.screen instanceof DeathScreen)) {
             MinecraftServer server = minecraft.getSingleplayerServer();
             if (grown && server != null && server.getWorldData() instanceof PrimaryLevelData data) {
                 server.execute(() -> data.withConfirmedWarning(true));

@@ -36,6 +36,17 @@
 
 **Why:** A player tells from far off which land they are walking into, and no two regions look alike.
 
+### W6 Where the forest and the desert lie
+
+- **The forest's shard** lies in a wood the land already has, 3,000 to 4,000 blocks from where the game begins.
+- **The desert** is grown in every world, since some seeds have none. The mod searches a ring 3,072 to 4,608 blocks from the middle for dry and gentle land, and makes the climate there hot and dry, so that dunes grow. It changes only the climate and never the height of the land. The numbers live in `balance.toml` `[desert]`.
+- The two lie at least 3,000 blocks apart, and the game begins on the hill with the clearest view towards both.
+- Its place follows from the world's seed alone, since every player's game grows the far view itself and has to find the same desert.
+- Seeds 1 to 7: 84 to 88% of the region is dry sand, and its middle lies 3,071 to 4,353 blocks out.
+- **Edge cases:** where the land is steep or wet no rock is raised, and the Singers choose another; lakes and rivers inside the region stay.
+
+**Why:** A region that a seed may lack cannot carry a story, and one that is laid over the land instead of beside it keeps the island in one piece.
+
 ## Open
 
-- **W5 Where the regions lie.** How the climates are laid out so that every seed has all eight, how far they lie from the middle and from each other, and how that is measured.
+- **W5 Where the other six regions lie.** How the climates are laid out so that every seed has all eight, how far they lie from the middle and from each other, and how that is measured.

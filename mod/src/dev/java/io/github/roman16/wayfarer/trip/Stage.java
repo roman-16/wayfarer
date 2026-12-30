@@ -1,6 +1,8 @@
 package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Pretend;
+import io.github.roman16.wayfarer.desert.Desert;
+import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
 import io.github.roman16.wayfarer.people.Person;
@@ -33,10 +35,10 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-final class Stage {
-    static final int AFTERNOON = 6000;
-    static final int APART = 512;
-    static final int NIGHT = 18000;
+public final class Stage {
+    public static final int AFTERNOON = 6000;
+    public static final int APART = 512;
+    public static final int NIGHT = 18000;
     private static final int GROUND = -61;
     private static final int LOADED = 9;
     private static final int LONG = 6000;
@@ -47,23 +49,27 @@ final class Stage {
     private static int stages;
 
     private final List<Runnable> each = new ArrayList<>();
-    final GameTestHelper helper;
+    public final GameTestHelper helper;
     private final List<Later> later = new ArrayList<>();
-    final ServerLevel level;
-    final BlockPos middle;
-    final List<ServerPlayer> players = new ArrayList<>();
+    public final ServerLevel level;
+    public final BlockPos middle;
+    public final List<ServerPlayer> players = new ArrayList<>();
     private final String run = Long.toString(System.nanoTime() % NAMES, Character.MAX_RADIX);
-    final Forest forest = new Forest();
-    final Trip trip = new Trip();
+    public final Desert desert = new Desert();
+    public final Forest forest = new Forest();
+    public final Trip trip = new Trip();
 
-    Stage(GameTestHelper helper, int time) {
+    public Stage(GameTestHelper helper, int time) {
         this.level = helper.getLevel();
-        this.middle = new BlockPos(++stages * APART, GROUND, APART * 8);
+        this.middle = new BlockPos(APART * 8, GROUND, ++stages * APART * 4);
         List.copyOf(level.getServer().getPlayerList().getPlayers()).forEach(player -> player.connection.disconnect(Component.literal("the test before this one is over")));
         Talks.silence();
         Drafts.forget();
         Evenings.stopped(null);
         Scenes.stopped(null);
+        Sands.forget();
+        Players.stopped(null);
+        Walks.stopped(null);
         List<Entity> left = new ArrayList<>();
         level.getEntities().getAll().forEach(left::add);
         left.forEach(entity -> {
@@ -77,6 +83,7 @@ final class Stage {
         level.setRainLevel(0);
         load(middle);
         level.getServer().overworld().getDataStorage().set(Trip.NAME, trip);
+        level.getServer().overworld().getDataStorage().set(Desert.NAME, desert);
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
         trip.begin(middle.above());
         trip.evening(Trip.Evening.BURIED);
@@ -99,11 +106,11 @@ final class Stage {
         }
     }
 
-    void each(Runnable what) {
+    public void each(Runnable what) {
         each.add(what);
     }
 
-    void until(Runnable proof) {
+    public void until(Runnable proof) {
         each(() -> {
             try {
                 proof.run();
@@ -117,7 +124,7 @@ final class Stage {
         });
     }
 
-    void when(BooleanSupplier so, Runnable what) {
+    public void when(BooleanSupplier so, Runnable what) {
         AtomicBoolean done = new AtomicBoolean();
         each(() -> {
             if (!done.get() && so.getAsBoolean()) {
@@ -127,15 +134,15 @@ final class Stage {
         });
     }
 
-    String named(String name) {
+    public String named(String name) {
         return name + run;
     }
 
-    void after(int ticks, Runnable what) {
+    public void after(int ticks, Runnable what) {
         later.add(new Later(ticks, what));
     }
 
-    void load(BlockPos around) {
+    public void load(BlockPos around) {
         List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(around), LOADED).toList();
         chunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
         long until = System.nanoTime() + PATIENCE.toNanos();
@@ -149,12 +156,14 @@ final class Stage {
         }
     }
 
-    Vec3 at(double x, double z) {
+    public Vec3 at(double x, double z) {
         return Vec3.atBottomCenterOf(middle.above()).add(x, 0, z);
     }
 
-    ServerPlayer player(String name, Vec3 at, float yaw) {
+    public ServerPlayer player(String name, Vec3 at, float yaw) {
+        long time = level.getDayTime();
         ServerPlayer player = Pretend.player(level.getServer(), named(name));
+        level.setDayTime(time);
         player.setGameMode(GameType.SURVIVAL);
         player.teleportTo(level, at.x, at.y, at.z, yaw, 0);
         players.add(player);
@@ -168,11 +177,15 @@ final class Stage {
         return station;
     }
 
-    <T extends Entity> List<T> near(Class<T> kind) {
+    public <T extends Entity> List<T> near(Class<T> kind) {
         return level.getEntitiesOfClass(kind, new AABB(middle).inflate(LOOK), Entity::isAlive);
     }
 
-    Person person(Person.Who who) {
+    public <T extends Entity> List<T> near(ServerLevel where, Class<T> kind, Vec3 at) {
+        return where.getEntitiesOfClass(kind, AABB.ofSize(at, LOOK, LOOK, LOOK), Entity::isAlive);
+    }
+
+    public Person person(Person.Who who) {
         return near(Person.class).stream().filter(person -> person.who() == who).findFirst().orElse(null);
     }
 
@@ -186,28 +199,28 @@ final class Stage {
         }
     }
 
-    static List<String> heard(ServerPlayer player) {
+    public static List<String> heard(ServerPlayer player) {
         return Pretend.told(player).stream().filter(Talks.Heard.class::isInstance).map(Talks.Heard.class::cast).map(line -> key(line.text())).toList();
     }
 
-    static String key(Component text) {
+    public static String key(Component text) {
         return text.getContents() instanceof TranslatableContents words ? words.getKey() : text.getString();
     }
 
-    static List<String> offered(ServerPlayer player) {
+    public static List<String> offered(ServerPlayer player) {
         return Pretend.told(player).stream().filter(Talks.Offered.class::isInstance).map(Talks.Offered.class::cast).reduce((first, last) -> last)
                 .map(offered -> offered.answers().stream().map(Stage::key).toList()).orElse(List.of());
     }
 
-    static int count(Player player, Item item) {
+    public static int count(Player player, Item item) {
         return player.getInventory().countItem(item);
     }
 
-    static boolean free(ServerLevel level, BlockPos at) {
+    public static boolean free(ServerLevel level, BlockPos at) {
         return level.getBlockState(at).getCollisionShape(level, at).isEmpty() || level.getBlockState(at).getBlock() instanceof DoorBlock;
     }
 
-    static boolean stands(ServerLevel level, BlockPos feet) {
+    public static boolean stands(ServerLevel level, BlockPos feet) {
         return free(level, feet) && free(level, feet.above()) && !free(level, feet.below());
     }
 }

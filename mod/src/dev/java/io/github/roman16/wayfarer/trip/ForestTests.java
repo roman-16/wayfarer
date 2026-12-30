@@ -9,9 +9,11 @@ import static io.github.roman16.wayfarer.trip.Stage.offered;
 import static io.github.roman16.wayfarer.trip.Stage.stands;
 
 import io.github.roman16.wayfarer.Balance;
+import io.github.roman16.wayfarer.Pretend;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person;
+import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
@@ -21,7 +23,6 @@ import io.github.roman16.wayfarer.town.Escape;
 import io.github.roman16.wayfarer.town.Flames;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Lamps;
-import io.github.roman16.wayfarer.town.ShardItem;
 import io.github.roman16.wayfarer.town.Town;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -187,7 +188,7 @@ public final class ForestTests {
         stage.level.setDayTime(NIGHT);
         stage.after(200, () -> {
             helper.assertTrue(stage.trip.evening() == Trip.Evening.TALKING, "he died before anybody came: " + stage.trip.evening());
-            stage.player("Ansel", stage.at(-4, 0), 0);
+            Pretend.player(stage.level.getServer(), stage.named("Ansel"));
             helper.assertTrue(stage.level.getDayTime() < NIGHT, "the evening does not begin with the first player");
             helper.succeed();
         });
@@ -219,7 +220,7 @@ public final class ForestTests {
             Town.Site site = town(stage, gate);
             BlockPos hall = site.shard().offset(3, -2, 0);
             BlockPos door = stage.forest.home().orElseThrow().at(0, 1, 7);
-            helper.assertTrue(stage.level.getBlockState(site.shard()).is(Things.SHARD.get()), "no shard stands at " + site.shard());
+            helper.assertTrue(stage.level.getBlockState(site.shard()).is(Things.FOREST_SHARD.get()), "no shard stands at " + site.shard());
             Map<BlockPos, Integer> up = reach(stage.level, hall, door);
             helper.assertFalse(up.isEmpty(), "nobody can walk from the shard to the hut, gate " + gate);
             helper.assertFalse(reach(stage.level, door, hall).isEmpty(), "nobody can walk from the hut to the shard, gate " + gate);
@@ -305,9 +306,9 @@ public final class ForestTests {
         helper.assertTrue(light(stage, upstairs) > 0, "no lamp burns on the first floor");
         ServerPlayer player = takes(stage, site, "Ansel");
         ServerPlayer friend = stage.player("Berta", stage.at(0, 0), 0);
-        helper.assertTrue(player.getMainHandItem().is(Things.SHARD_IN_HAND.get()), "the shard is not in the hand");
+        helper.assertTrue(player.getMainHandItem().is(Things.FOREST_SHARD_IN_HAND.get()), "the shard is not in the hand");
         Shards.take(stage.level, site.shard(), friend);
-        helper.assertTrue(count(friend, Things.SHARD_IN_HAND.get()) == 0, "the shard was given twice");
+        helper.assertTrue(count(friend, Things.FOREST_SHARD_IN_HAND.get()) == 0, "the shard was given twice");
         stage.after(100, () -> {
             helper.assertTrue(light(stage, upstairs) == 0 && light(stage, forest) == 0, "a lamp still burns: " + light(stage, upstairs) + " in the town, " + light(stage, forest) + " in the forest");
             helper.assertFalse(nothing(stage, site.at(0, -60, 0)), "the lowest floor is gone at once");
@@ -361,7 +362,7 @@ public final class ForestTests {
         Town.Site site = town(stage, Direction.NORTH);
         ServerPlayer player = takes(stage, site, "Ansel");
         player.getInventory().clearContent();
-        player.getInventory().add(new ItemStack(Things.SHARD_IN_HAND.get()));
+        player.getInventory().add(new ItemStack(Things.FOREST_SHARD_IN_HAND.get()));
         player.getInventory().add(new ItemStack(Items.DIAMOND, 5));
         BlockPos opened = site.at(6, -62, 4);
         BlockPos unopened = site.at(6, -62, -4);
@@ -380,7 +381,7 @@ public final class ForestTests {
         stage.until(() -> {
             helper.assertFalse(player.isAlive(), "the black did not catch who stood still");
             helper.assertTrue(thief.isRemoved(), "a zombie stands in the black");
-            for (Item item : List.of(Things.SHARD_IN_HAND.get(), Items.CHEST, Items.DIAMOND, Items.EMERALD, Items.TOTEM_OF_UNDYING, BuiltInRegistries.ITEM.get(ResourceLocation.parse("sophisticatedbackpacks:backpack")))) {
+            for (Item item : List.of(Things.FOREST_SHARD_IN_HAND.get(), Items.CHEST, Items.DIAMOND, Items.EMERALD, Items.TOTEM_OF_UNDYING, BuiltInRegistries.ITEM.get(ResourceLocation.parse("sophisticatedbackpacks:backpack")))) {
                 List<ItemEntity> lie = lying(stage, item);
                 helper.assertTrue(lie.size() == 1, lie.size() + " heaps of " + item + " lie at the edge");
                 helper.assertTrue(lie.getFirst().getY() > site.at(0, -49, 0).getY() && !nothing(stage, lie.getFirst().blockPosition()), item + " lies in the black at " + lie.getFirst().position());
@@ -482,7 +483,7 @@ public final class ForestTests {
         }));
         stage.when(() -> offered(player).contains("old_woman.wayfarer.ask.keep"), () -> Talks.answer(player, offered(player).indexOf("old_woman.wayfarer.ask.keep")));
         stage.until(() -> {
-            helper.assertTrue(stage.forest.shard() == Forest.Shard.LEFT, "the shard is " + stage.forest.shard());
+            helper.assertTrue(stage.forest.shard() == Region.Shard.LEFT, "the shard is " + stage.forest.shard());
             helper.assertTrue(heard(player).contains("voice.wayfarer.left"), "the voice does not mind");
             helper.assertTrue(Beams.open(stage.level.getServer()).isEmpty(), "the beam of a shard that was left stands the next night");
             helper.assertTrue(Lamps.evening(stage.level) || !stage.forest.gift(), "a shard that was left gives something");
@@ -492,14 +493,14 @@ public final class ForestTests {
     @GameTest(template = "empty", batch = "left_at_night", timeoutTicks = SHORT)
     public static void theBeamStaysForTheNightInWhichTheShardWasLeft(GameTestHelper helper) {
         Stage stage = hut(helper, NIGHT);
-        Shards.leave(stage.level);
+        Shards.leave(stage.level.getServer(), stage.forest);
         helper.assertTrue(Beams.open(stage.level.getServer()).size() == 1, "the beam goes out in the same night");
         stage.level.setDayTime(NIGHT + 24000);
         helper.assertTrue(Beams.open(stage.level.getServer()).isEmpty(), "the beam stands the next night");
         BlockPos shard = stage.middle.offset(8, 1, 0);
         ServerPlayer player = visitor(stage);
         Shards.take(stage.level, shard, player);
-        helper.assertTrue(stage.forest.shard() == Forest.Shard.TAKEN && count(player, Things.SHARD_IN_HAND.get()) == 1, "a shard that was left cannot be taken later");
+        helper.assertTrue(stage.forest.shard() == Region.Shard.TAKEN && count(player, Things.FOREST_SHARD_IN_HAND.get()) == 1, "a shard that was left cannot be taken later");
         helper.succeed();
     }
 
@@ -508,7 +509,7 @@ public final class ForestTests {
         stage.level.setDayTime(AFTERNOON);
         stage.trip.say("old_woman");
         stage.trip.say(Company.FIRST);
-        stage.trip.say(Company.GIFT);
+        stage.trip.say(Company.gift(stage.forest));
         stage.forest.take();
         stage.forest.give();
         return player;
@@ -594,16 +595,16 @@ public final class ForestTests {
         Stage stage = hut(helper, AFTERNOON);
         ServerPlayer player = visitor(stage);
         stage.trip.say("old_woman");
-        Shards.leave(stage.level);
+        Shards.leave(stage.level.getServer(), stage.forest);
         stage.when(() -> stage.trip.said(Company.FIRST), () -> {
             player.getInventory().clearContent();
             ItemStack backpack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("sophisticatedbackpacks:backpack")));
-            player.getInventory().add(new ItemStack(Things.SHARD_IN_HAND.get()));
-            helper.assertFalse(ShardItem.in(backpack), "an empty backpack counts as the shard");
+            player.getInventory().add(new ItemStack(Things.FOREST_SHARD_IN_HAND.get()));
+            helper.assertFalse(Things.FOREST_SHARD_IN_HAND.get().in(backpack), "an empty backpack counts as the shard");
             stage.forest.take();
         });
         stage.until(() -> {
-            helper.assertTrue(stage.forest.gift() && heard(player).contains("town.wayfarer.gift"), "nobody is told of the gift");
+            helper.assertTrue(stage.forest.gift() && heard(player).contains("gift.wayfarer.forest"), "nobody is told of the gift");
             helper.assertFalse(heard(player).contains("voice.wayfarer.gasp"), "the voice greets twice");
             helper.assertTrue(offered(player).contains("old_woman.wayfarer.ask.truth"), "she does not ask");
         });

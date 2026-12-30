@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.phys.Vec3;
 
-final class Land {
+public final class Land {
     private static final int CELL = 8;
     private static final int BIOME_HEIGHT = 64;
 
@@ -33,39 +33,39 @@ final class Land {
     private final Map<Long, Integer> surfaces = new ConcurrentHashMap<>();
     private final Map<Long, Boolean> wet = new ConcurrentHashMap<>();
 
-    Land(ServerLevel level) {
+    public Land(ServerLevel level) {
         this.generator = level.getChunkSource().getGenerator();
         this.height = LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight());
         this.random = level.getChunkSource().randomState();
     }
 
-    int seaLevel() {
+    public int seaLevel() {
         return generator.getSeaLevel();
     }
 
-    int surface(int x, int z) {
+    public int surface(int x, int z) {
         int cellX = Math.floorDiv(x, CELL) * CELL;
         int cellZ = Math.floorDiv(z, CELL) * CELL;
         return surfaces.computeIfAbsent(BlockPos.asLong(cellX, 0, cellZ),
                 key -> generator.getBaseHeight(cellX, cellZ, Heightmap.Types.WORLD_SURFACE_WG, height, random) - 1);
     }
 
-    int surface(Vec3 at) {
+    public int surface(Vec3 at) {
         return surface((int) Math.round(at.x), (int) Math.round(at.z));
     }
 
-    boolean wet(int x, int z) {
+    public boolean wet(int x, int z) {
         int cellX = Math.floorDiv(x, CELL) * CELL;
         int cellZ = Math.floorDiv(z, CELL) * CELL;
         return wet.computeIfAbsent(BlockPos.asLong(cellX, 0, cellZ),
                 key -> generator.getBaseHeight(cellX, cellZ, Heightmap.Types.OCEAN_FLOOR_WG, height, random) - 1 < surface(cellX, cellZ));
     }
 
-    boolean wet(Vec3 at) {
+    public boolean wet(Vec3 at) {
         return wet((int) Math.round(at.x), (int) Math.round(at.z));
     }
 
-    Holder<Biome> biome(int x, int z) {
+    public Holder<Biome> biome(int x, int z) {
         Climate.TargetPoint climate = random.sampler().sample(QuartPos.fromBlock(x), QuartPos.fromBlock(BIOME_HEIGHT), QuartPos.fromBlock(z));
         return generator.getBiomeSource() instanceof MultiNoiseBiomeSource lands
                 ? lands.getNoiseBiome(new Climate.TargetPoint(climate.temperature(), climate.humidity(), climate.continentalness(), climate.erosion(), 0, climate.weirdness()))
@@ -76,7 +76,7 @@ final class Land {
         return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), random.sampler());
     }
 
-    boolean sea(int x, int z) {
+    public boolean sea(int x, int z) {
         Holder<Biome> biome = biome(x, z);
         return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN);
     }
@@ -91,20 +91,20 @@ final class Land {
         return cells;
     }
 
-    int spread(int x, int z, int half) {
+    public int spread(int x, int z, int half) {
         IntSummaryStatistics heights = cells(x, z, half).parallelStream().mapToInt(cell -> surface(cell.getX(), cell.getZ())).summaryStatistics();
         return heights.getMax() - heights.getMin();
     }
 
-    int lowest(int x, int z, int half) {
+    public int lowest(int x, int z, int half) {
         return cells(x, z, half).parallelStream().mapToInt(cell -> surface(cell.getX(), cell.getZ())).min().orElse(seaLevel());
     }
 
-    boolean dry(int x, int z, int half) {
+    public boolean dry(int x, int z, int half) {
         return cells(x, z, half).parallelStream().noneMatch(cell -> wet(cell.getX(), cell.getZ()));
     }
 
-    static BlockPos ground(ServerLevel level, int x, int z) {
+    public static BlockPos ground(ServerLevel level, int x, int z) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         while (at.getY() > level.getMinBuildHeight() && passes(level.getBlockState(at))) {
             at.move(0, -1, 0);
@@ -112,7 +112,7 @@ final class Land {
         return at.immutable();
     }
 
-    static boolean loaded(ServerLevel level, BlockPos at, int blocks) {
+    public static boolean loaded(ServerLevel level, BlockPos at, int blocks) {
         for (int x = SectionPos.blockToSectionCoord(at.getX() - blocks); x <= SectionPos.blockToSectionCoord(at.getX() + blocks); x++) {
             for (int z = SectionPos.blockToSectionCoord(at.getZ() - blocks); z <= SectionPos.blockToSectionCoord(at.getZ() + blocks); z++) {
                 if (level.getChunkSource().getChunkNow(x, z) == null) {

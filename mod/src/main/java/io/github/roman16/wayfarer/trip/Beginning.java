@@ -4,7 +4,10 @@ import com.mojang.logging.LogUtils;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.people.Person;
+import io.github.roman16.wayfarer.region.DesertClimate;
+import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
@@ -92,14 +95,16 @@ public final class Beginning {
     static void begin(ServerLevel level) {
         long started = System.nanoTime();
         Land land = new Land(level);
-        Town.Site site = wood(level, land, level.getSharedSpawnPos());
+        BlockPos sands = DesertClimate.place(level.getChunkSource().randomState()).orElseThrow(() -> new IllegalStateException("no desert is laid in this world"));
+        Town.Site site = wood(level, land, level.getSharedSpawnPos(), sands);
         long wooded = System.nanoTime();
-        BlockPos start = hill(level, land, level.getSharedSpawnPos(), site.middle());
+        BlockPos start = hill(level, land, level.getSharedSpawnPos(), site.middle(), sands);
         long climbed = System.nanoTime();
         BlockPos fire = campfire(level, start);
         Vec3 way = Vec3.atCenterOf(site.middle()).subtract(Vec3.atCenterOf(fire)).multiply(1, 0, 1).normalize();
         stones(level, fire, way);
         Trip.of(level.getServer()).begin(fire);
+        Desert.of(level.getServer()).settle(sands);
         Forest.of(level.getServer()).settle(site);
         level.setDefaultSpawnPos(fire.above(), 0);
         evening(level);
@@ -109,8 +114,8 @@ public final class Beginning {
             person.who(Person.Who.WAYFARER);
             person.posture(Person.Posture.DYING);
         });
-        LOGGER.info("the trip begins at {}, the forest's shard lies near {}, {} blocks away, found in {} ms, {} for the hill and {} for the forest", fire.toShortString(), site.middle().toShortString(),
-                Math.round(Math.sqrt(fire.distSqr(site.middle().atY(fire.getY())))), (System.nanoTime() - started) / 1_000_000, (climbed - wooded) / 1_000_000, (wooded - started) / 1_000_000);
+        LOGGER.info("the trip begins at {}, the forest's shard lies near {}, {} blocks away, the desert around {}, {} blocks away, found in {} ms, {} for the hill and {} for the forest", fire.toShortString(),
+                site.middle().toShortString(), Math.round(Math.sqrt(fire.distSqr(site.middle().atY(fire.getY())))), sands.toShortString(), Math.round(Math.sqrt(fire.distSqr(sands.atY(fire.getY())))), (System.nanoTime() - started) / 1_000_000, (climbed - wooded) / 1_000_000, (wooded - started) / 1_000_000);
     }
 
     private static void evening(ServerLevel level) {
@@ -145,7 +150,7 @@ public final class Beginning {
 
     private record Hill(BlockPos at, double view) {}
 
-    private static BlockPos hill(ServerLevel level, Land land, BlockPos spawn, BlockPos mine) {
+    private static BlockPos hill(ServerLevel level, Land land, BlockPos spawn, BlockPos mine, BlockPos sands) {
         List<BlockPos> spots = new ArrayList<>();
         for (int dx = -HILL_BLOCKS; dx <= HILL_BLOCKS; dx += HILL_STEP) {
             for (int dz = -HILL_BLOCKS; dz <= HILL_BLOCKS; dz += HILL_STEP) {
@@ -154,7 +159,7 @@ public final class Beginning {
         }
         record Spot(BlockPos at, double worth) {}
         int least = Balance.get().trip().beamFromBlocks();
-        List<BlockPos> hills = spots.parallelStream().filter(spot -> Math.hypot(spot.getX() - mine.getX(), spot.getZ() - mine.getZ()) >= least).map(spot -> spot.atY(land.surface(spot.getX(), spot.getZ()))).map(spot -> new Spot(spot, openness(land, spot, mine)))
+        List<BlockPos> hills = spots.parallelStream().filter(spot -> Math.hypot(spot.getX() - mine.getX(), spot.getZ() - mine.getZ()) >= least).map(spot -> spot.atY(land.surface(spot.getX(), spot.getZ()))).map(spot -> new Spot(spot, (openness(land, spot, mine) + openness(land, spot, sands)) / 2))
                 .sorted(Comparator.comparingDouble(Spot::worth).reversed()).map(Spot::at).toList();
         int looked = 0;
         long until = System.nanoTime() + LOOKING.toNanos();
@@ -164,13 +169,13 @@ public final class Beginning {
                 continue;
             }
             looked++;
-            Hill found = new Hill(hill, view(level, hill, mine));
+            Hill found = new Hill(hill, Math.min(view(level, hill, mine), view(level, hill, sands)));
             best = found.view() > best.view() ? found : best;
             if (best.view() >= CLEAR_VIEW || System.nanoTime() > until) {
                 break;
             }
         }
-        LOGGER.info("{} of the sky towards the beam is open from {} in {}, the best of {} hills", Math.round(best.view() * 100) + "%", best.at().toShortString(), land.biome(best.at().getX(), best.at().getZ()).getRegisteredName(), looked);
+        LOGGER.info("{} of the sky towards the beams is open from {} in {}, the best of {} hills", Math.round(best.view() * 100) + "%", best.at().toShortString(), land.biome(best.at().getX(), best.at().getZ()).getRegisteredName(), looked);
         return best.at();
     }
 
@@ -201,11 +206,11 @@ public final class Beginning {
 
     private record Spot(int x, int z, double woods) {}
 
-    static Town.Site wood(ServerLevel level, Land land, BlockPos start) {
+    static Town.Site wood(ServerLevel level, Land land, BlockPos start, BlockPos sands) {
         Balance.Trip balance = Balance.get().trip();
         int wide = balance.beamToBlocks() - balance.beamFromBlocks();
         for (int ring = 0; ring < RINGS; ring++) {
-            List<Spot> found = spots(land, start, balance.beamFromBlocks() + ring * wide, balance.beamToBlocks() + ring * wide).stream().sorted(Comparator.comparingDouble(Spot::woods).reversed()).toList();
+            List<Spot> found = spots(land, start, balance.beamFromBlocks() + ring * wide, balance.beamToBlocks() + ring * wide).stream().filter(spot -> Math.hypot(spot.x() - sands.getX(), spot.z() - sands.getZ()) >= balance.beamFromBlocks()).sorted(Comparator.comparingDouble(Spot::woods).reversed()).toList();
             Optional<Town.Site> alone = found.stream().filter(spot -> alone(level, land, spot)).map(spot -> site(level, land, spot)).findFirst();
             if (alone.isPresent() || !found.isEmpty()) {
                 return alone.orElseGet(() -> site(level, land, found.getFirst()));
@@ -280,7 +285,7 @@ public final class Beginning {
 
     private static Vec3 byTheFire(ServerLevel level, Trip trip) {
         Vec3 fire = Vec3.atBottomCenterOf(trip.begin());
-        Vec3 seat = seat(fire, Vec3.atCenterOf(Beams.goal(level.getServer())).subtract(fire));
+        Vec3 seat = seat(fire, Vec3.atCenterOf(Beams.first(level.getServer())).subtract(fire));
         return Campfires.beside(level, BlockPos.containing(seat)).or(() -> Campfires.beside(level, trip.begin())).orElse(fire.add(0, 1, 0));
     }
 
@@ -306,14 +311,14 @@ public final class Beginning {
         List<ServerPlayer> others = level.getPlayers(other -> other != player && other.isAlive() && !other.isSpectator());
         Vec3 at = others.isEmpty() ? byTheFire(level, trip) : beside(level, others.getFirst());
         trip.fire(player.getUUID(), trip.begin());
-        player.teleportTo(level, at.x, at.y, at.z, Compasses.yaw(at, Vec3.atCenterOf(Beams.goal(level.getServer()))), 0);
+        player.teleportTo(level, at.x, at.y, at.z, Compasses.yaw(at, Vec3.atCenterOf(Beams.first(level.getServer()))), 0);
     }
 
     @SubscribeEvent
     static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         Trip trip = Trip.of(server);
-        if (!trip.begun() || Forest.of(server).done() || trip.beamTold() || server.getPlayerCount() == 0) {
+        if (!trip.begun() || Regions.done(server) > 0 || trip.beamTold() || server.getPlayerCount() == 0) {
             return;
         }
         long time = Math.floorMod(server.overworld().getDayTime(), (long) Level.TICKS_PER_DAY);

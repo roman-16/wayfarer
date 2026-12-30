@@ -1,0 +1,184 @@
+{
+  "claps": {
+    "subtitle": "subtitles.wayfarer.claps",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.weak",
+        "type": "event",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity.player.attack.nodamage",
+        "type": "event",
+        "pitch": 1.7
+      }
+    ]
+  },
+  "drum_beats": {
+    "subtitle": "subtitles.wayfarer.drum_beats",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.basedrum",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "mask_roars": {
+    "subtitle": "subtitles.wayfarer.mask_roars",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "raven_caws": {
+    "subtitle": "subtitles.wayfarer.raven_caws",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.imitate.phantom",
+        "type": "event",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:entity.parrot.imitate.vex",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "singers_high": {
+    "subtitle": "subtitles.wayfarer.singers_sing",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.8
+      }
+    ]
+  },
+  "singers_low": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.6
+      }
+    ]
+  },
+  "wolf_growls": {
+    "subtitle": "subtitles.wayfarer.wolf_growls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "worm_breathes_in": {
+    "subtitle": "subtitles.wayfarer.worm_breathes",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "worm_breathes_out": {
+    "subtitle": "subtitles.wayfarer.worm_breathes",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.idle_ground",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "worm_bursts": {
+    "subtitle": "subtitles.wayfarer.worm_bursts",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.emerge",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "worm_coughs": {
+    "subtitle": "subtitles.wayfarer.worm_coughs",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.stunned",
+        "type": "event",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "worm_cries": {
+    "subtitle": "subtitles.wayfarer.worm_cries",
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.ambient_land",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "worm_flinches": {
+    "subtitle": "subtitles.wayfarer.worm_flinches",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.hurt",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "worm_heart": {
+    "subtitle": "subtitles.wayfarer.worm_heart",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "worm_rumbles": {
+    "subtitle": "subtitles.wayfarer.worm_rumbles",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.dig",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "worm_sleeps": {
+    "subtitle": "subtitles.wayfarer.worm_sleeps",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.idle_ground",
+        "type": "event",
+        "pitch": 0.4
+      }
+    ]
+  },
+  "worm_swallows": {
+    "subtitle": "subtitles.wayfarer.worm_swallows",
+    "sounds": [
+      {
+        "name": "minecraft:entity.strider.eat",
+        "type": "event",
+        "pitch": 0.4
+      }
+    ]
+  }
+}

@@ -11,12 +11,16 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-final class Site {
+public final class Site {
     private static final int BRIDGE_BLOCKS = 32;
     private static final int GRAVE_BLOCKS = 10;
     private static final int GRAVE_STEEP = 6;
     private static final int GROUND_HALF = 6;
+    private static final int HUT_BLOCKS = 12;
+    private static final int HUT_STEEP = 5;
     private static final int LIVED_TICKS = 2400;
+    private static final int STAGE_BLOCKS = 24;
+    private static final int STAGE_STEEP = 4;
     private static final int TOWER_BLOCKS = 16;
     private static final int TOWER_STEEP = 6;
 
@@ -26,11 +30,13 @@ final class Site {
         return switch (kind) {
             case BRIDGE -> taken(level, station.at(), BRIDGE_BLOCKS).or(() -> Bridge.fits(level, station) ? Optional.empty() : Optional.of("no stream fits there"));
             case GRAVE -> refused(level, station.at(), GRAVE_BLOCKS, GRAVE_STEEP);
+            case RAVEN -> refused(level, station.at(), HUT_BLOCKS, HUT_STEEP);
+            case STAGE -> refused(level, station.at(), STAGE_BLOCKS, STAGE_STEEP);
             case TOWER -> refused(level, station.at(), TOWER_BLOCKS, TOWER_STEEP);
         };
     }
 
-    static Optional<String> refused(ServerLevel level, BlockPos at, int blocks, int steep) {
+    public static Optional<String> refused(ServerLevel level, BlockPos at, int blocks, int steep) {
         return taken(level, at, blocks).or(() -> rough(level, at, steep));
     }
 

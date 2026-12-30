@@ -4,8 +4,9 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person;
-import io.github.roman16.wayfarer.talk.Talk;
+import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
+import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
 import io.github.roman16.wayfarer.town.Forest;
@@ -66,14 +67,14 @@ public final class OldWoman {
 
     private static boolean news(ServerLevel level, Forest forest, ServerPlayer player) {
         Trip trip = Trip.of(level.getServer());
-        if (forest.shard() == Forest.Shard.TAKEN) {
-            return waits(forest) && forest.gift() && trip.said(Company.GIFT) && !Talks.about(Voice.WAYFARER) || brings(player, forest);
+        if (forest.shard() == Region.Shard.TAKEN) {
+            return waits(forest) && forest.gift() && trip.said(Company.gift(forest)) && !Talks.about(Voice.WAYFARER) || brings(player, forest);
         }
         return !trip.said("old_woman") || brings(player, forest);
     }
 
     static boolean waits(Forest forest) {
-        return forest.shard() == Forest.Shard.TAKEN && forest.told() == Forest.Told.NOTHING;
+        return forest.shard() == Region.Shard.TAKEN && forest.told() == Forest.Told.NOTHING;
     }
 
     static boolean moment(ServerLevel level, Forest forest) {
@@ -94,12 +95,12 @@ public final class OldWoman {
         Talk talk = Talk.with(woman);
         if (brings(player, forest)) {
             horse(level, forest, talk, player);
-        } else if (forest.shard() == Forest.Shard.TAKEN) {
+        } else if (forest.shard() == Region.Shard.TAKEN) {
             after(level, forest, talk);
         } else if (!trip.said("old_woman")) {
             trip.say("old_woman");
             ask(level, forest, talk.say(Voice.OLD_WOMAN, "old_woman.wayfarer.torch").say(Voice.OLD_WOMAN, "old_woman.wayfarer.supper"));
-        } else if (forest.shard() == Forest.Shard.LEFT) {
+        } else if (forest.shard() == Region.Shard.LEFT) {
             talk.say(Voice.OLD_WOMAN, "old_woman.wayfarer.burns");
         } else {
             ask(level, forest, talk.say(Voice.OLD_WOMAN, "old_woman.wayfarer.supper"));
@@ -117,7 +118,7 @@ public final class OldWoman {
             }));
         }
         if (forest.shardSeen()) {
-            answers.add(new Answer("old_woman.wayfarer.ask.keep", () -> talk.say(Voice.OLD_WOMAN, "old_woman.wayfarer.way").then(() -> Shards.leave(level))));
+            answers.add(new Answer("old_woman.wayfarer.ask.keep", () -> talk.say(Voice.OLD_WOMAN, "old_woman.wayfarer.way").then(() -> Shards.leave(level.getServer(), forest))));
         }
         answers.add(new Answer("old_woman.wayfarer.ask.tell", () -> {
             if (!forest.horseBack()) {

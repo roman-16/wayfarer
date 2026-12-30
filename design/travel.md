@@ -11,7 +11,7 @@ How a player finds their way across the island, and what a trip is made of.
 - By day there is no beam. The player has seen where it stood, against a hill or a river, and walks by what they remember.
 - **A trip:** in the evening the team pitches its tent on a hill, sees the beams and picks one; in the morning it walks. From one beam to the next is about 10 to 20 minutes on foot, so most trips include a night, and with it another look.
 - **How it is drawn:** Distant Horizons draws the beam as a glowing box through its interface for other mods. Past about 1,500 blocks the haze swallows it, so a farther one is drawn closer in the same direction and as large as it would look; without the shader on Low that is about 800 blocks. Seen in the game at 1,000 to 14,000 blocks, with the shader on High and without it on Low.
-- **Edge cases:** a night slept through shows no beams; near hills hide them, so a valley shows fewer than a hilltop, but a mountain farther off than the drawn beam stands behind it; when a shard is done its beam goes out for every player at once; the desert's beam moves on while nobody watches.
+- **Edge cases:** a night slept through shows no beams; near hills hide them, so a valley shows fewer than a hilltop, but a mountain farther off than the drawn beam stands behind it; when a shard is done its beam goes out for every player at once; the desert's beam walks with the worm (`regions.md`, R2).
 
 **Why:** A light that is always there would be walked at in a straight line. One that has to be remembered makes the player look at the country, drift, and find things.
 
@@ -64,7 +64,7 @@ How a player finds their way across the island, and what a trip is made of.
   | Shard | What it gives |
   |---|---|
   | Forest | Seeing in the dark, as if carrying a Digger's lamp |
-  | Desert | Running without getting tired |
+  | Desert | Running without getting hungry |
   | Coast | Breathing under water |
   | Jungle | Swinging across gorges |
   | Mountains | Gliding |
@@ -72,7 +72,7 @@ How a player finds their way across the island, and what a trip is made of.
   | Burned town | The call: struck like a bell, it lets friends come to the player's fire from any distance, and brings a player alone back to their last fire |
   | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
 
-- The forest's gift begins once the shard is out of the mine, so the way up stays dark.
+- The forest's gift begins once the shard is out of the mine, so the way up stays dark, and the desert's once the worm sleeps.
 - **Edge cases:** no region needs another shard's gift, since any order must work; a gift belongs to the whole team, whoever took the shard; a shard left behind gives nothing; a friend who is called chooses whether to come.
 
 **Why:** The sixth trip is another experience than the first because the player moves differently, and two worlds played in different orders differ too.
@@ -86,9 +86,9 @@ How a player finds their way across the island, and what a trip is made of.
 
 ### T8 The first trip
 
-Built before anything else: one beam, the trip to it and the region it stands over. It passes when a player stops somewhere because they want to, not because they have to.
+The trip to whichever beam a player walks to first. It passes when a player stops somewhere because they want to, not because they have to.
 
-- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest 3,000 to 4,000 blocks away, and two lines on the screen say so and name the compass. He speaks of eight lights, and only this one stands until the other regions are built.
+- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest 3,000 to 4,000 blocks away and a blue one over a desert 3,000 to 5,000 blocks away, in another direction, and two lines on the screen say so and name the compass. He speaks of eight lights, and only these two stand until the other regions are built.
   - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
 - **The stranger** sits by the player's fire during the first night, once he has buried the Wayfarer, and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
   - He is gone in the morning. Attacked, he runs.
@@ -109,6 +109,28 @@ Built before anything else: one beam, the trip to it and the region it stands ov
 - **Leaving the game in the middle** of any of this and coming back finds it as it was: who is asked is asked again, and the riders still fight. The knight goes back to his place as from someone who fled, and a dragon that had not passed yet comes another time.
 
 **Why:** Everything here rests on the walk being fun, and only a played walk can say so.
+
+### T11 The second trip
+
+The tower, the bridge and the grave exist once and lie on the way to the first beam, so the second walk has three things of its own. What was missed on the first walk still comes on the second.
+
+- **The travelling players** have put up a stage, a wagon and benches full of people. By day they send the player away until sunset. In the evening their dragon has a fever, and the player plays it: mask on, up the steps, and three times they pick what the dragon does. The audience claps or boos, and either way the player keeps the mask.
+  - Friends near the stage are the second knight, the tower and the horse.
+  - Who walks off in the middle is asked again the next evening. The play is played once, and there is one mask.
+- **The dragon mask** takes the helmet's place. A right-click with an empty hand roars, and monsters near the player run away for five seconds. It works once a minute.
+- **The old wolf** follows from the morning after the first shard on, always a little closer, and comes at night. It bites only from behind and hesitates when it is faced, close enough to be hit. Its fang is a dagger that hits as fast as the player can click.
+  - Who runs is let go, and it comes again the next day. It does not follow into the desert. The more players, the more health.
+- **The raven** sits in an abandoned hut, says its sentence and comes along. It caws when an enemy is near.
+  - It cannot die, and there is only one. It finds the player again after any distance, and it does not come into the worm.
+- **The voice** walks along by now (`story.md`, S14).
+
+  ```text
+  <The Wayfarer> Somebody's walking behind you. On four feet.
+  ```
+
+- **Leaving the game in the middle** finds the play not yet played, the wolf where it was and the raven at the player's side.
+
+**Why:** A second walk that repeats the first would show that the island is a corridor. Something funny, something that hunts and something that stays each change the walk in another way, and all three have to do with the dragon.
 
 ## Open
 

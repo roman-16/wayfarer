@@ -39,7 +39,7 @@ Each shard's land, people and way in are in `regions.md`.
 - **A shard is done when it is taken or when the player decides to leave it.** Either way its beam goes out, and it counts towards the next reveal and the ending.
 - **Leaving a shard is said:** to the people it belongs to, as one of the answers ("Keep it."), or to the voice at the next fire ("I'm leaving that one."). The beam goes out the next night. Until then everything stays open, however far the player walks.
 - **A shard left behind can still be taken later,** until an ending other than walking away is chosen (S8), with everything that means for its people. What has been destroyed stays destroyed.
-- The more shards the team carries, the better the dragon sees it: enemies grow stronger with the number carried, whichever came first.
+- The more shards the team carries, the better the dragon sees it: enemies have one eighth more health and hit one eighth harder for every shard carried, whichever came first.
 - **Edge cases:** two players may work on two shards at once, and each counts when it is done; a shard's place behaves the same whether it is reached first or last, except for how strong its enemies are; whoever finds the snow's shard before its beam rises can have it, while in the burned town and at the castle it is not time yet (`regions.md`, R7 and R8).
 
 **Why:** Five lights at once make the first night a real choice, and three that rise later keep the horizon changing. Tying danger to the number of shards keeps every order fair.
@@ -237,6 +237,7 @@ Each shard's land, people and way in are in `regions.md`.
   <The Wayfarer> That's water I hear. You're going round it? I'd have swum.
   ```
 
+- It starts once the first shard is done, and it speaks to the whole team.
 - The long talks are at the fire (S16).
 - **Edge cases:** it never interrupts anyone and never says the same thing twice; what the story needs, at a shard and in the burned town, is said whether or not the ten minutes have passed.
 

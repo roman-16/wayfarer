@@ -1,5 +1,7 @@
 package io.github.roman16.wayfarer.mixin;
 
+import io.github.roman16.wayfarer.client.Darkness;
+import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.town.Forest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -14,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "com.yungnickyoung.minecraft.travelerstitles.render.TitleRenderManager", remap = false)
 abstract class TravelersTitlesMixin {
     @Inject(method = "updateBiomeTitle", at = @At("HEAD"), cancellable = true)
-    private void wayfarer$noCaveInTheTown(Level level, BlockPos at, Player player, boolean shown, CallbackInfo info) {
-        if (level.dimension() == Level.OVERWORLD && Forest.known().dark(at)) {
+    private void wayfarer$noTitleInTheDark(Level level, BlockPos at, Player player, boolean shown, CallbackInfo info) {
+        if (Darkness.fallen() || level.dimension() == Inside.LEVEL || level.dimension() == Level.OVERWORLD && Forest.known().dark(at)) {
             info.cancel();
         }
     }

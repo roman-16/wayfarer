@@ -1,0 +1,22 @@
+package io.github.roman16.wayfarer.region;
+
+import io.github.roman16.wayfarer.desert.Desert;
+import io.github.roman16.wayfarer.town.Forest;
+import java.util.List;
+import net.minecraft.server.MinecraftServer;
+
+public final class Regions {
+    private Regions() {}
+
+    public static List<Region> all(MinecraftServer server) {
+        return List.of(Desert.of(server), Forest.of(server));
+    }
+
+    public static int done(MinecraftServer server) {
+        return (int) all(server).stream().filter(Region::done).count();
+    }
+
+    public static int carried(MinecraftServer server) {
+        return (int) all(server).stream().filter(region -> region.shard() == Region.Shard.TAKEN).count();
+    }
+}

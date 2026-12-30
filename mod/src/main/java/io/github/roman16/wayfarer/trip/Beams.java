@@ -2,9 +2,13 @@ package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.region.Region;
+import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.town.Forest;
 import io.netty.buffer.ByteBuf;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -21,7 +25,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Beams {
-    private static final String FOREST = "forest";
     private static final int CHECK_TICKS = 20;
     private static List<Beam> shown = List.of();
 
@@ -43,12 +46,19 @@ public final class Beams {
     }
 
     static List<Beam> open(MinecraftServer server) {
-        Forest forest = Forest.of(server);
-        return Trip.of(server).begun() && forest.beamStands(server.overworld().getDayTime()) ? forest.beam().map(at -> new Beam(FOREST, at, Balance.get().beam().colour())).stream().toList() : List.of();
+        long time = server.overworld().getDayTime();
+        return Trip.of(server).begun() ? Regions.all(server).stream().filter(region -> region.beamStands(time)).flatMap(region -> region.beam().map(at -> new Beam(region.id(), at, region.colour())).stream()).toList() : List.of();
     }
 
-    static BlockPos goal(MinecraftServer server) {
+    static BlockPos first(MinecraftServer server) {
         return Forest.of(server).beam().orElseGet(() -> Trip.of(server).begin());
+    }
+
+    static Optional<BlockPos> goal(ServerPlayer player) {
+        List<Region> open = Regions.all(player.server).stream().filter(region -> !region.done() && region.beam().isPresent()).toList();
+        Optional<String> kept = Compasses.kept(player);
+        return open.stream().filter(region -> kept.filter(region.id()::equals).isPresent()).findFirst()
+                .or(() -> open.stream().min(Comparator.comparingDouble(region -> region.beam().orElseThrow().distToCenterSqr(player.position())))).flatMap(Region::beam);
     }
 
     public static float strength(Level level) {

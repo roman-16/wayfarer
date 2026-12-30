@@ -1,9 +1,13 @@
 package io.github.roman16.wayfarer.people;
 
+import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.trip.Evenings;
 import io.github.roman16.wayfarer.trip.OldWoman;
+import io.github.roman16.wayfarer.trip.Players;
 import io.github.roman16.wayfarer.trip.Scenes;
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,9 +21,11 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -32,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Person extends PathfinderMob {
     private static final EntityDataAccessor<String> POSTURE = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> WHO = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
+    public static final float CHILD = 0.72f;
     private static final double LEAVE_PACE = 1.1;
     private static final double RUN_PACE = 1.5;
     private static final int LEAVE_BLOCKS = 16;
@@ -51,10 +58,39 @@ public final class Person extends PathfinderMob {
     }
 
     public enum Who {
+        BARD,
         DESERTER,
+        DRUMMER,
+        FATHER,
+        GIRL,
+        GUEST_BAKER,
+        GUEST_FARMER,
+        GUEST_GRANDMOTHER,
+        GUEST_MILLER,
+        GUEST_SHEPHERD,
+        KNIGHT_PLAYER,
+        LEADING_LADY,
+        OLD_SINGER,
         OLD_WOMAN,
+        SICK_PLAYER,
+        SINGER,
         STRANGER,
         WAYFARER;
+
+        private static final Set<Who> PLAYERS = EnumSet.of(BARD, KNIGHT_PLAYER, LEADING_LADY, SICK_PLAYER);
+        private static final Set<Who> SINGERS = EnumSet.of(DRUMMER, FATHER, GIRL, OLD_SINGER, SINGER);
+
+        public boolean guest() {
+            return name().startsWith("GUEST");
+        }
+
+        public boolean plays() {
+            return PLAYERS.contains(this);
+        }
+
+        public boolean sings() {
+            return SINGERS.contains(this);
+        }
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -113,7 +149,7 @@ public final class Person extends PathfinderMob {
     }
 
     private boolean untouchable() {
-        return who() == Who.OLD_WOMAN || who() == Who.WAYFARER;
+        return who() == Who.OLD_WOMAN || who() == Who.WAYFARER || who().sings() || who().plays() || who().guest();
     }
 
     public boolean leaving() {
@@ -152,9 +188,25 @@ public final class Person extends PathfinderMob {
                 case DESERTER, STRANGER -> Scenes.greet(this, visitor);
                 case OLD_WOMAN -> OldWoman.greet(this, visitor);
                 case WAYFARER -> Evenings.offered(this, visitor);
+                case DRUMMER, FATHER, GIRL, OLD_SINGER, SINGER -> Singers.greet(this, visitor);
+                case BARD, GUEST_BAKER, GUEST_FARMER, GUEST_GRANDMOTHER, GUEST_MILLER, GUEST_SHEPHERD, KNIGHT_PLAYER, LEADING_LADY, SICK_PLAYER -> Players.greet(this, visitor);
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide());
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions usual = super.getDefaultDimensions(pose);
+        return who() == Who.GIRL ? usual.scale(CHILD) : usual;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
+        if (WHO.equals(data)) {
+            refreshDimensions();
+        }
     }
 
     @Override

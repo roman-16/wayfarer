@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.people;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
+import io.github.roman16.wayfarer.walk.Burden;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -346,7 +347,7 @@ public final class Knight extends PathfinderMob {
 
     private void strike(Player player, float damage) {
         boolean blocking = player.isBlocking();
-        player.hurt(damageSources().mobAttack(this), damage);
+        player.hurt(damageSources().mobAttack(this), damage * (1 + (float) Burden.more(getServer())));
         if (blocking) {
             player.disableShield();
         }

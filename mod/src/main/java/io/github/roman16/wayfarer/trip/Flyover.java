@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
-import io.github.roman16.wayfarer.town.Forest;
+import io.github.roman16.wayfarer.region.Regions;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -48,7 +48,7 @@ final class Flyover {
     static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         Trip trip = Trip.of(server);
-        if (!trip.begun() || Forest.of(server).done()) {
+        if (!trip.begun() || Regions.done(server) > 0) {
             return;
         }
         ServerLevel level = server.overworld();
@@ -78,7 +78,7 @@ final class Flyover {
         }
         List<ServerPlayer> open = level.getPlayers(player -> player.isAlive() && !player.isSpectator()
                 && player.blockPosition().distSqr(trip.begin()) >= (double) balance.afterBlocks() * balance.afterBlocks() && open(level, player.blockPosition())
-                && !player.blockPosition().closerThan(Beams.goal(level.getServer()), AT_A_STATION * 2.0)
+                && Regions.all(level.getServer()).stream().flatMap(region -> region.beam().stream()).noneMatch(beam -> Math.hypot(beam.getX() - player.getX(), beam.getZ() - player.getZ()) < AT_A_STATION * 2.0)
                 && Arrays.stream(Trip.Kind.values()).flatMap(kind -> trip.station(kind).stream()).noneMatch(station -> player.blockPosition().closerThan(station.at(), AT_A_STATION)));
         return open.stream().findFirst();
     }

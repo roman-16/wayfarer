@@ -3,10 +3,12 @@ package io.github.roman16.wayfarer.trip;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -43,7 +45,16 @@ public final class Trip extends SavedData {
     public enum Kind {
         TOWER,
         BRIDGE,
-        GRAVE
+        GRAVE,
+        STAGE,
+        RAVEN;
+
+        private static final List<Kind> FIRST = List.of(TOWER, BRIDGE, GRAVE);
+        private static final List<Kind> LATER = List.of(STAGE, RAVEN);
+
+        static List<Kind> onWalk(int walk) {
+            return walk == 0 ? FIRST : Stream.concat(FIRST.stream(), LATER.stream()).toList();
+        }
     }
 
     record Station(BlockPos at, Direction facing, boolean raised) {}
@@ -62,6 +73,8 @@ public final class Trip extends SavedData {
     private boolean man;
     private BlockPos quietFire = BlockPos.ZERO;
     private long quietUntil;
+    private BlockPos setOut = BlockPos.ZERO;
+    private long spokeAt;
 
     Trip() {}
 
@@ -80,6 +93,8 @@ public final class Trip extends SavedData {
         trip.man = tag.getBoolean("man");
         trip.quietFire = NbtUtils.readBlockPos(tag, "quiet_fire").orElse(BlockPos.ZERO);
         trip.quietUntil = tag.getLong("quiet_until");
+        trip.setOut = NbtUtils.readBlockPos(tag, "set_out").orElse(trip.begin);
+        trip.spokeAt = tag.getLong("spoke_at");
         for (Tag entry : tag.getList("fires", Tag.TAG_COMPOUND)) {
             CompoundTag fire = (CompoundTag) entry;
             NbtUtils.readBlockPos(fire, "at").ifPresent(at -> trip.fires.put(fire.getUUID("player"), at));
@@ -113,6 +128,8 @@ public final class Trip extends SavedData {
         tag.putBoolean("man", man);
         tag.put("quiet_fire", NbtUtils.writeBlockPos(quietFire));
         tag.putLong("quiet_until", quietUntil);
+        tag.put("set_out", NbtUtils.writeBlockPos(setOut));
+        tag.putLong("spoke_at", spokeAt);
         ListTag savedFires = new ListTag();
         fires.forEach((player, at) -> {
             CompoundTag fire = new CompoundTag();
@@ -156,10 +173,11 @@ public final class Trip extends SavedData {
     void begin(BlockPos at) {
         begin = at;
         begun = true;
+        setOut = at;
         setDirty();
     }
 
-    BlockPos begin() {
+    public BlockPos begin() {
         return begin;
     }
 
@@ -236,6 +254,24 @@ public final class Trip extends SavedData {
         setDirty();
     }
 
+    BlockPos setOut() {
+        return setOut;
+    }
+
+    void setOut(BlockPos from) {
+        setOut = from;
+        setDirty();
+    }
+
+    long spokeAt() {
+        return spokeAt;
+    }
+
+    void speaks(long gameTime) {
+        spokeAt = gameTime;
+        setDirty();
+    }
+
     Set<UUID> riders() {
         return Set.copyOf(riders);
     }
@@ -251,11 +287,11 @@ public final class Trip extends SavedData {
         }
     }
 
-    boolean said(String line) {
+    public boolean said(String line) {
         return said.contains(line);
     }
 
-    void say(String line) {
+    public void say(String line) {
         if (said.add(line)) {
             setDirty();
         }

@@ -14,9 +14,11 @@ The `finish` skill comes first, so this list keeps only what play alone shows. P
 | Area | Check |
 |---|---|
 | First minute | Create New World is vanilla's; you stand on a hill at dusk beside a burning fire and a dying man who speaks to you, with the kit in the hotbar; no mod greets you in chat, gives you anything of its own or pops up a toast |
-| The trip | `design/travel.md` T8 from the fire to the shard at a player's own pace: the beam at dusk, the compass, each place on the way; whether you stop somewhere because you want to |
+| The trip | `design/travel.md` T8 from the fire to the shard at a player's own pace: which of the two beams you pick and why, the compass, each place on the way; whether you stop somewhere because you want to |
 | The forest | `design/regions.md` R1 on foot with one lamp: whether the lamp leads you through the alleys, whether you look into the houses, how dark it is with your screen, and whether the old woman's answer stays with you |
 | The escape | Take the shard, which `/wayfarer trip town 6` puts you beside: whether two minutes of running are exciting or annoying, whether you find the way, and whether birds, wind and music fall silent and come back |
+| The worm | `design/regions.md` R2 from the edge of the dunes: `/wayfarer trip desert`, then on foot to the Singers and out on the sand; whether the shaking ground makes you nervous, whether you understand why it threw or swallowed you, whether the breath inside is exciting or annoying, and how its voice, the drum and the singing sound |
+| The second trip | `design/travel.md` T11 with one shard done: whether the play is funny, whether you notice the wolf before it bites and win by facing it, whether the raven's cawing helps or gets on your nerves, and whether the voice speaks too often or too rarely |
 | The walk | Half an hour in one direction: the land keeps changing, something worth a detour shows on the horizon, and open country lies between two places |
 | The coast | Bays, sounds and islets, never a round edge; past it open sea to the horizon with nothing hanging over it |
 | Far view | The land goes on to the horizon with no seam between the near and the far land, on a server as alone |

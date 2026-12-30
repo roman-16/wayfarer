@@ -156,15 +156,15 @@ public final class Scenes {
                 }
             }
             case OVER -> {
-                Vec3 away = away(level, station);
+                Vec3 away = away(station);
                 riders.stream().filter(rider -> !rider.leaving() && (rider.getTarget() == null || !rider.getTarget().isAlive())).forEach(rider -> rider.leave(away));
                 man.filter(person -> !person.leaving() && !Talks.about(person)).ifPresent(person -> person.leave(away, false));
             }
         }
     }
 
-    private static Vec3 away(ServerLevel level, Trip.Station station) {
-        return Vec3.atCenterOf(station.at()).subtract(Vec3.atCenterOf(Beams.goal(level.getServer()))).multiply(1, 0, 1).normalize();
+    private static Vec3 away(Trip.Station station) {
+        return Vec3.atLowerCornerOf(station.facing().getOpposite().getNormal());
     }
 
     private static void fight(ServerLevel level, Trip trip, List<Rider> riders, Vec3 tower, Trip.Hunt won) {
@@ -263,7 +263,7 @@ public final class Scenes {
     }
 
     private static void question(ServerLevel level, Trip trip, Trip.Station station, Rider captain) {
-        Vec3 away = away(level, station);
+        Vec3 away = away(station);
         Talk talk = Talk.with(captain);
         talk.say(Voice.RIDER, "rider.wayfarer.you").say(Voice.RIDER, "rider.wayfarer.seen").ask(
                 new Answer("rider.wayfarer.ask.no", () -> talk.say(Voice.RIDER, "rider.wayfarer.worth", Balance.get().riders().emeralds())
@@ -321,7 +321,7 @@ public final class Scenes {
             person.posture(Person.Posture.STANDING);
             foot(level, station).ifPresent(at -> person.teleportTo(at.x, at.y, at.z));
         }
-        Vec3 away = away(level, station);
+        Vec3 away = away(station);
         Talk talk = Talk.with(person).say(Voice.DESERTER, "deserter.wayfarer.thanks").say(Voice.DESERTER, "deserter.wayfarer.rode").say(Voice.DESERTER, "deserter.wayfarer.eye");
         if (Tower.horse(level, station.at()).isPresent()) {
             talk.say(Voice.DESERTER, "deserter.wayfarer.horse");

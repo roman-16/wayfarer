@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wayfarer:block/flesh_veined"
+      },
+      {
+        "model": "wayfarer:block/flesh_veined",
+        "y": 90
+      },
+      {
+        "model": "wayfarer:block/flesh_veined",
+        "y": 180
+      },
+      {
+        "model": "wayfarer:block/flesh_veined",
+        "y": 270
+      }
+    ]
+  }
+}

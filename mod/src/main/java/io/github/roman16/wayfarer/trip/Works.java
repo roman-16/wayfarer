@@ -22,8 +22,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
 
-final class Works {
-    static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+public final class Works {
+    public static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int CROWN = 3;
     private static final int FOOTING = 12;
     private static final int LONGEST_SLOPE = 16;
@@ -32,19 +32,19 @@ final class Works {
 
     private Works() {}
 
-    static void set(ServerLevel level, BlockPos at, Block block) {
+    public static void set(ServerLevel level, BlockPos at, Block block) {
         set(level, at, block.defaultBlockState());
     }
 
-    static void set(ServerLevel level, BlockPos at, BlockState state) {
+    public static void set(ServerLevel level, BlockPos at, BlockState state) {
         level.setBlock(at, state, FLAGS);
     }
 
-    static int mix(BlockPos at, int kinds) {
+    public static int mix(BlockPos at, int kinds) {
         return Math.floorMod(Mth.murmurHash3Mixer(at.hashCode()) >> MIX_SHIFT, kinds);
     }
 
-    static void join(ServerLevel level, BlockPos at, BlockState state) {
+    public static void join(ServerLevel level, BlockPos at, BlockState state) {
         level.setBlock(at, Block.updateFromNeighbourShapes(state, level, at), Block.UPDATE_ALL);
     }
 
@@ -77,7 +77,7 @@ final class Works {
         }
     }
 
-    static void foot(ServerLevel level, BlockPos top, BlockState fill) {
+    public static void foot(ServerLevel level, BlockPos top, BlockState fill) {
         BlockPos.MutableBlockPos at = top.below().mutable();
         for (int depth = 0; depth < FOOTING && hollow(level.getBlockState(at)); depth++) {
             set(level, at, fill);
@@ -111,7 +111,7 @@ final class Works {
         return state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || !state.getFluidState().isEmpty();
     }
 
-    static void clear(ServerLevel level, BlockPos feet, int radius, int tall) {
+    public static void clear(ServerLevel level, BlockPos feet, int radius, int tall) {
         Deque<BlockPos> felled = new ArrayDeque<>();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
@@ -130,7 +130,7 @@ final class Works {
         fell(level, felled);
     }
 
-    static void trample(ServerLevel level, BlockPos middle, int radius) {
+    public static void trample(ServerLevel level, BlockPos middle, int radius) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 if (dx * dx + dz * dz > radius * radius) {
@@ -166,7 +166,7 @@ final class Works {
         }
     }
 
-    static <T extends Entity> T spawn(ServerLevel level, EntityType<T> type, Vec3 at, float yaw, Consumer<T> ready) {
+    public static <T extends Entity> T spawn(ServerLevel level, EntityType<T> type, Vec3 at, float yaw, Consumer<T> ready) {
         T entity = type.create(level);
         if (entity == null) {
             throw new IllegalStateException(type + " cannot be made");

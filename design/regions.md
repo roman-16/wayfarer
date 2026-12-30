@@ -67,22 +67,74 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ### R2 The desert
 
+- **The land** is orange dunes about 2,000 blocks wide, with bones, collapsed dunes and flat rocks to stand on (`world.md`, W6). At its edge a goat runs across the sand once, and is gone. Nobody says anything about it.
 - **The people.** The Sand Singers are nomads who move with their tents after a giant worm, because water comes up wherever it breaks through the ground. They sing so that it knows them and leaves them alone. They never stay, so no town of theirs ever grows big, and neither the dragon nor the void looks for them.
+- **Their camp** stands on a rock near the worm: three tents, two camels, a fire, and singing in the evening. It moves on after the worm only while nobody can see it, and leaves a cold fire behind. An old singer explains the rules to who walks up, and his first words depend on whether the worm has thrown them before.
 
   ```text
-  <Singer> You run like someone who wants to be eaten.
+  <Old singer> You run like someone who wants to be eaten.
+  <Old singer> What runs, it throws. What stands still, it swallows.
   ```
 
-- **The worm** swallowed the shard and wanders through the region with it, so the beam stands somewhere else every night. By day collapsed dunes, bones and trembling ground tell where it has been.
-- **It hears every step on the sand.** Running calls it, sneaking does not, and on rock the player is safe. The Singers and the land teach that before it gets dangerous.
-- **The way to the shard.** The player stamps on the sand until the ground shakes and lets the worm swallow them. Inside is a place of its own: ribs like pillars, half a caravan, a lamp that still burns. The shard is stuck deep in the flesh, in a wound that glows green. Pulled out, everything rears up, and the worm spits the player out.
-- **The decision.** The Singers believe that the shard makes the worm holy, and warn that it dies without the light, and the wells with it. Who listens closely notices that it is in pain: their oldest song says that it has not slept since it swallowed the light.
-  - *Taken:* the worm lies down and sleeps for the first time in ages, and water comes up everywhere.
-  - *Left:* it wanders on without sleep, and the Singers after it.
-- The voice says to take it, as at every shard (`story.md`, S7), and here it is right.
-- **Edge cases:** who stops running when it has already heard them is not safe, since it goes to where it last heard a step, and the ground shakes before it comes; riding counts as running; teammates who stand together are swallowed together, and who was left behind can call it again; who dies inside finds their things there, or beside the worm once it sleeps; who leaves the game inside comes back inside.
+- **The drum** is what they give for the way. Put down, it beats by itself for half a minute, and the worm goes to the drum and not to the player. Everywhere else it draws the monsters of the night.
+- **The girl**, about twelve, sits apart and no longer sings along. Her father went to ask the worm where it hurts, and everyone thinks he is dead.
 
-**Why:** The Singers are what the Diggers were not, a people that is safe because it never stays, so two regions tell one rule without a word about it. A place inside a living thing that is in pain makes the player help it instead of beating it. One region that ends well keeps the others from being seen coming, and a voice that is right once is believed the next time.
+  ```text
+  <Girl> They say it sings back.
+  <Girl> It doesn't. It's crying.
+  ```
+
+- **The worm** swallowed the shard and wanders through the region with it, so the beam stands over it wherever it is. It looks like an old whale: blind, about 60 blocks long, with a mouth that filters sand and no teeth. At night the shard glows blue through its skin. It cannot be killed, and weapons bounce off.
+- **It hears steps on the sand.**
+
+  | What | From how far |
+  |---|---|
+  | The drum | 256 blocks |
+  | Running or riding | 192 blocks |
+  | Walking, digging and building | 24 blocks |
+  | Sneaking, and anything on rock | Never |
+
+  The ground shakes, and about four seconds later it bursts out where it last heard something. Who moves is thrown into the air and loses half their health, and the fall costs nothing more. Who stands still is swallowed unhurt.
+- **Inside** is a place of its own: ribs like pillars, half a caravan, a lake, and at the end the wound with the shard, glowing blue. It takes about ten minutes, in one direction only.
+  - The worm breathes. Out, it pushes back whoever is not behind a rib. In, it is time to walk. Past the lake it breathes faster and harder.
+  - By the lamp in the caravan sits the girl's father, alive, singing to it. He explains the breath.
+
+    ```text
+    <Girl's father> There's something stuck in it, back there. It glows.
+    <Girl's father> I've pulled. It flinches, and I fly.
+    ```
+
+  - The shard comes out at the third pull. The worm rears up and spits everyone out.
+- **The decision.** The Singers believe that the shard makes the worm holy, and warn that it dies without the light, and the wells with it. Who listens closely notices that it is in pain: their evening song says that it has not slept since it swallowed the light.
+  - *Taken:* the worm lies down and sleeps for the first time in ages. The Singers see it lying there and think the player has killed it, until it breathes out. The father is back, the girl sings again, and water comes up. They stay, and whenever the player comes back on another day a little more stands there: a garden and springs, a house without a roof, two finished houses under palms.
+
+    ```text
+    <Girl> How do you build a house?
+    1  Start with the floor.
+    2  Not too big. The dragon burns big towns.
+    3  Ask somebody who's good at it.
+    ```
+
+  - *Left:* the player says so to the father, the old singer or the voice at a fire. The worm wanders on without sleep and the Singers after it. The father stays and keeps singing, and the player can tell the girl that he is alive.
+
+    ```text
+    1  Your father's alive. He's singing to it.
+    <Girl> I knew it.
+    ```
+
+- The voice says to take it, as at every shard (`story.md`, S7), and here it is right.
+- **Edge cases:**
+  - Who stops running when it has already heard them is not safe, since it goes to where it last heard a step.
+  - It moves only sand. What somebody built stays, and so does the ground under it; the camp and the village are never put where somebody has built.
+  - Teammates who stand together are swallowed together, and who was left behind can call it again.
+  - The way back is always open: at the throat it coughs out whoever stands there when it breathes out, and it hears nothing for ten seconds after that. Pearls, tents and digging do not lead out.
+  - Who dies inside wakes at their last campfire, and their things lie inside, or beside the worm once it sleeps, also those from a chest they put there. The sleeping worm cannot be entered.
+  - Who leaves the game inside comes back inside, or beside the worm if it sleeps by then.
+  - A shard that was left can still be taken, with everything that follows.
+  - The drum exists once and is not lost when the worm flings it away. Without it the way over the rocks and sneaking still work.
+  - Blows do not hurt the Singers.
+
+**Why:** The Singers are what the Diggers were not, a people that is safe because it never stays, so two regions tell one rule without a word about it. If running were enough to be swallowed, the quickest way to the shard would be to run off, and nobody would need the Singers: standing still while the ground shakes takes knowing. A place inside a living thing that is in pain makes the player help it instead of beating it. One region that ends well keeps the others from being seen coming, and a voice that is right once is believed the next time.
 
 ### R3 The coast
 
@@ -206,7 +258,6 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ## Open
 
-- **R10 More of the desert.** Whether the worm can be killed, what the Singers do and sing once it sleeps and there is water everywhere, and who among them the player gets to know.
 - **R11 More of the coast.** Who in the village the player gets to know, what has to be built and carried for the move, and what a player finds who comes back later.
 - **R12 More of the jungle.** Which locks and traps, what counts as dear enough and what happens when the player owns nothing that is, and where the captain is met again.
 - **R13 More of the mountains.** What the player reads to her, what the books say about the eye and the dragon, and who else may come to live with her.

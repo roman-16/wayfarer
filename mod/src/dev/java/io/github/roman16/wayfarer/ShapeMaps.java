@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer;
 
 import com.mojang.logging.LogUtils;
+import io.github.roman16.wayfarer.region.DesertClimate;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -15,10 +16,12 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -45,6 +48,8 @@ public final class ShapeMaps {
     private static final int SEA_LEVEL = 63;
     private static final int STEP_BLOCKS = 64;
     private static final int DEEPEST_BLOCKS = 96;
+
+    private static final ResourceLocation SANDS = ResourceLocation.fromNamespaceAndPath("terralith", "ancient_sands");
 
     private ShapeMaps() {}
 
@@ -76,6 +81,7 @@ public final class ShapeMaps {
         int size = 2 * edge / STEP_BLOCKS;
         int[] floor = new int[size * size];
         int[] surface = new int[size * size];
+        boolean[] sand = new boolean[size * size];
         float[] warmth = new float[size * size];
         Map<String, AtomicLong> biomes = new ConcurrentHashMap<>();
         IntStream.range(0, size).parallel().forEach(row -> {
@@ -87,6 +93,7 @@ public final class ShapeMaps {
                 surface[index] = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, state);
                 Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(Math.max(floor[index], SEA_LEVEL)),
                         QuartPos.fromBlock(z), state.sampler());
+                sand[index] = biome.is(SANDS);
                 warmth[index] = biome.value().getBaseTemperature();
                 if (floor[index] >= SEA_LEVEL) {
                     biomes.computeIfAbsent(biome.unwrapKey().map(key -> key.location().toString()).orElse("?"), key -> new AtomicLong()).incrementAndGet();
@@ -95,6 +102,7 @@ public final class ShapeMaps {
         });
         BufferedImage image = picture(floor, surface, warmth, size);
         List<Place> places = places(level, generator, state, seed);
+        desert(seed, state, floor, surface, sand, size);
         places.forEach(place -> mark(image, (place.x() + edge) / STEP_BLOCKS, (place.z() + edge) / STEP_BLOCKS));
         ImageIO.write(image, "png", folder.resolve(seed + ".png").toFile());
         long land = Arrays.stream(floor).filter(height -> height >= SEA_LEVEL).count();
@@ -117,6 +125,25 @@ public final class ShapeMaps {
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed()).map(entry -> entry.getKey() + " " + entry.getValue()).collect(Collectors.joining(", "));
         LOGGER.info("shape {}: at most {} places stand on the land, one every {} blocks: {}", seed, places.size(),
                 Math.round(Math.sqrt(area / Math.max(1, places.size()))), kinds);
+    }
+
+    private static void desert(long seed, RandomState state, int[] floor, int[] surface, boolean[] sand, int size) {
+        BlockPos middle = DesertClimate.place(state).orElseThrow();
+        int edge = Balance.get().world().edgeBlocks();
+        int radius = Balance.get().desert().regionBlocks();
+        List<Integer> heights = new ArrayList<>();
+        int sands = 0;
+        for (int index = 0; index < floor.length; index++) {
+            int x = -edge + (index % size) * STEP_BLOCKS + STEP_BLOCKS / 2;
+            int z = -edge + (index / size) * STEP_BLOCKS + STEP_BLOCKS / 2;
+            if (Math.hypot(x - middle.getX(), z - middle.getZ()) <= radius) {
+                sands += sand[index] && surface[index] == floor[index] ? 1 : 0;
+                heights.add(floor[index]);
+            }
+        }
+        heights.sort(null);
+        LOGGER.info("shape {}: the desert lies around {}, {} blocks from the middle, {}% of it dry sand, between {} and {} high", seed, middle.toShortString(), Math.round(Math.hypot(middle.getX(), middle.getZ())),
+                100 * sands / heights.size(), heights.get(heights.size() / 20), heights.get(heights.size() * 19 / 20));
     }
 
     private record Place(String kind, int x, int z) {}

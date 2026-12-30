@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.town;
 import com.mojang.serialization.MapCodec;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.region.Region;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -149,7 +150,7 @@ public final class Town {
 
     public static boolean silent(Forest.Seen seen, BlockPos at) {
         int near = Balance.get().town().silentBlocks();
-        if (seen.shard() == Forest.Shard.TAKEN) {
+        if (seen.shard() == Region.Shard.TAKEN) {
             return seen.way().stream().flatMap(way -> way.boxes().stream()).anyMatch(box -> box.inflatedBy(near).isInside(at));
         }
         return seen.site().filter(site -> Streets.CUTS.stream().anyMatch(cut -> site.at(cut.x(), cut.y(), cut.z()).closerThan(at, cut.radius() + near))).isPresent();

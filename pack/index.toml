@@ -2,11 +2,11 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/DistantHorizons.toml"
-hash = "e9c8a7a8f77314778f169b2c39533d1fa1eda4037bd2edc576d2b8342327cd80"
+hash = "982dc10a0bbd7a4929399589cd110d8e4ac4601dccc980783edf1aea6a615083"
 
 [[files]]
 file = "config/ambientsounds-client.json"
-hash = "78810698534aa63c003ad93f71f44d598ac66017c8f1548cddce6fdfeea516f0"
+hash = "efcfe49da9feb401f9b8a1a5781701cc83e8e10d05616427f05dccaec2260a35"
 
 [[files]]
 file = "config/asynclocator.toml"
@@ -74,7 +74,7 @@ hash = "e3e5cefba8de13f4401a9b1652b555312599d9443fd09f9cf7b69c21ca41e091"
 
 [[files]]
 file = "config/nomadictents-common.toml"
-hash = "16a47b024834ba1dc862f99268fcfa61be1de3c14d2394ff73015a48a2854a28"
+hash = "c393222497c4120f5f1f9e31f63670f7d5553f57118fd5195368cfd04d4454e2"
 
 [[files]]
 file = "config/particular-common.toml"

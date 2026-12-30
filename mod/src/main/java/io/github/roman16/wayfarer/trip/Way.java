@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.trip;
 import com.mojang.logging.LogUtils;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
 import java.util.ArrayDeque;
@@ -151,6 +152,8 @@ final class Way {
             case TOWER -> Tower.raise(level, station);
             case BRIDGE -> Bridge.raise(level, station);
             case GRAVE -> Grave.raise(level, station);
+            case RAVEN -> Hut.raise(level, station);
+            case STAGE -> Players.raise(level, station);
         }
         trip.station(kind, new Trip.Station(station.at(), station.facing(), true));
         late = 0;
@@ -201,24 +204,27 @@ final class Way {
         return Land.loaded(level, at, LOADED_BLOCKS);
     }
 
-    private static double gap(Trip trip, BlockPos goal) {
-        return (apart(trip.begin(), goal) - Balance.get().trip().firstBlocks()) / Trip.Kind.values().length - SPAN / 2.0;
+    private static double gap(Trip trip, BlockPos goal, int stations) {
+        return (apart(trip.setOut(), goal) - Balance.get().trip().firstBlocks()) / stations - SPAN / 2.0;
     }
 
     private static void next(ServerLevel level, Trip trip, ServerPlayer player) {
         Balance.Trip balance = Balance.get().trip();
-        Optional<Trip.Kind> kind = Arrays.stream(Trip.Kind.values()).filter(each -> trip.station(each).isEmpty()).findFirst();
-        boolean waiting = Arrays.stream(Trip.Kind.values()).anyMatch(each -> trip.station(each).filter(station -> !station.raised()).isPresent());
+        int walk = Regions.done(level.getServer());
+        List<Trip.Kind> ahead = Trip.Kind.onWalk(walk);
+        Optional<Trip.Kind> kind = ahead.stream().filter(each -> trip.station(each).isEmpty()).findFirst();
+        boolean waiting = ahead.stream().anyMatch(each -> trip.station(each).filter(station -> !station.raised()).isPresent());
         BlockPos at = player.blockPosition();
-        BlockPos goal = Beams.goal(level.getServer());
-        int ahead = ahead(level);
-        if (search != null || kind.isEmpty() || waiting || Forest.of(level.getServer()).done() || apart(at, goal) < NEAR_GOAL + ahead
+        Optional<BlockPos> goal = Beams.goal(player);
+        int out = ahead(level);
+        if (search != null || kind.isEmpty() || waiting || goal.isEmpty() || apart(at, goal.get()) < NEAR_GOAL + out
                 || Optional.ofNullable(searched.get(player.getUUID())).filter(last -> last.closerThan(player.position(), AGAIN_BLOCKS)).isPresent()) {
             return;
         }
-        boolean far = apart(at, trip.begin()) >= balance.firstBlocks() - ahead
-                && Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).allMatch(station -> apart(at, station.at()) >= gap(trip, goal) - ahead);
-        Vec3 beam = flat(Vec3.atCenterOf(goal).subtract(player.position()));
+        double gap = gap(trip, goal.get(), walk == 0 ? ahead.size() : (int) ahead.stream().filter(each -> trip.station(each).isEmpty()).count() + 1);
+        boolean far = apart(at, trip.setOut()) >= balance.firstBlocks() - out
+                && Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).allMatch(station -> apart(at, station.at()) >= gap - out);
+        Vec3 beam = flat(Vec3.atCenterOf(goal.get()).subtract(player.position()));
         Vec3 way = heading.getOrDefault(player.getUUID(), Vec3.ZERO);
         if (!far || way.dot(beam) < TOWARDS_BEAM) {
             return;
@@ -226,15 +232,16 @@ final class Way {
         searched.put(player.getUUID(), player.position());
         Land land = land(level);
         Vec3 from = player.position();
-        search = new Search(kind.get(), player.getScoreboardName(), CompletableFuture.supplyAsync(() -> find(land, kind.get(), from, way, ahead + late * AGAIN_BLOCKS), Util.backgroundExecutor()));
+        search = new Search(kind.get(), player.getScoreboardName(), CompletableFuture.supplyAsync(() -> find(land, kind.get(), from, way, out + late * AGAIN_BLOCKS), Util.backgroundExecutor()));
     }
 
     private static void choose(ServerLevel level, Trip trip, Search search, List<ServerPlayer> players) {
         Balance.Trip balance = Balance.get().trip();
         others.clear();
         try {
+            List<BlockPos> beams = Regions.all(level.getServer()).stream().flatMap(region -> region.beam().stream()).toList();
             List<BlockPos> built = Stream.concat(Stream.of(trip.begin()), Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).map(Trip.Station::at)).toList();
-            search.found().join().stream().filter(station -> apart(station.at(), Beams.goal(level.getServer())) >= NEAR_GOAL)
+            search.found().join().stream().filter(station -> beams.stream().allMatch(beam -> apart(station.at(), beam) >= NEAR_GOAL))
                     .filter(station -> built.stream().allMatch(other -> apart(station.at(), other) >= balance.firstBlocks() / 2.0)).forEach(others::add);
         } catch (CompletionException exception) {
             LOGGER.error("the search for the {}'s place failed: {}", search.kind(), exception.getCause().toString());
@@ -255,7 +262,8 @@ final class Way {
 
     static List<Trip.Station> find(Land land, Trip.Kind kind, Vec3 from, Vec3 way, int ahead) {
         return switch (kind) {
-            case TOWER -> flat(land, from, way, ahead, STEP);
+            case RAVEN, TOWER -> flat(land, from, way, ahead, STEP);
+            case STAGE -> flat(land, from, way, ahead, CREEK_HALF);
             case BRIDGE -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
             case GRAVE -> hills(land, from, way, ahead);
         };

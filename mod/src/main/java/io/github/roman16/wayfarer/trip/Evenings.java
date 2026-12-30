@@ -92,7 +92,7 @@ public final class Evenings {
     }
 
     private static Vec3 away(ServerLevel level, Trip trip) {
-        return Vec3.atCenterOf(trip.begin()).subtract(Vec3.atCenterOf(Beams.goal(level.getServer())));
+        return Vec3.atCenterOf(trip.begin()).subtract(Vec3.atCenterOf(Beams.first(level.getServer())));
     }
 
     private static boolean alone(ServerLevel level, BlockPos fire) {

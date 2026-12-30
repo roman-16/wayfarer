@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.town;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.region.Region;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -24,16 +24,11 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
-public final class Forest extends SavedData {
+public final class Forest extends Region {
+    public static final String ID = "forest";
     public static final String NAME = "wayfarer_forest";
     private static final Factory<Forest> FACTORY = new Factory<>(Forest::new, Forest::load);
     private static final int NOT_YET = Integer.MIN_VALUE;
-
-    public enum Shard {
-        OPEN,
-        LEFT,
-        TAKEN
-    }
 
     public enum Told {
         NOTHING,
@@ -44,16 +39,12 @@ public final class Forest extends SavedData {
     private static volatile Seen known = Seen.NONE;
 
     private long crossUntil;
-    private boolean gift;
     private Optional<BlockPos> head = Optional.empty();
     private boolean headRaised;
     private boolean horseBack;
     private Optional<Home> home = Optional.empty();
-    private long leftAt;
     private int risen = NOT_YET;
-    private Shard shard = Shard.OPEN;
     private boolean shardLies;
-    private boolean shardSeen;
     private Optional<BlockPos> shine = Optional.empty();
     private Optional<Town.Site> site = Optional.empty();
     private Told told = Told.NOTHING;
@@ -110,17 +101,14 @@ public final class Forest extends SavedData {
 
     static Forest load(CompoundTag tag, HolderLookup.Provider registries) {
         Forest forest = new Forest();
+        forest.restore(tag);
         forest.crossUntil = tag.getLong("cross_until");
-        forest.gift = tag.getBoolean("gift");
         forest.head = NbtUtils.readBlockPos(tag, "head");
         forest.headRaised = tag.getBoolean("head_raised");
         forest.horseBack = tag.getBoolean("horse_back");
         forest.home = NbtUtils.readBlockPos(tag, "home").map(middle -> new Home(middle, Direction.from2DDataValue(tag.getInt("home_facing"))));
-        forest.leftAt = tag.getLong("left_at");
         forest.risen = tag.getInt("risen");
-        forest.shard = Shard.valueOf(tag.getString("shard"));
         forest.shardLies = tag.getBoolean("shard_lies");
-        forest.shardSeen = tag.getBoolean("shard_seen");
         forest.shine = NbtUtils.readBlockPos(tag, "shine");
         forest.site = NbtUtils.readBlockPos(tag, "site").map(middle -> new Town.Site(middle, Direction.from2DDataValue(tag.getInt("gate"))));
         forest.told = Told.valueOf(tag.getString("told"));
@@ -130,8 +118,8 @@ public final class Forest extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        keep(tag);
         tag.putLong("cross_until", crossUntil);
-        tag.putBoolean("gift", gift);
         head.ifPresent(at -> tag.put("head", NbtUtils.writeBlockPos(at)));
         tag.putBoolean("head_raised", headRaised);
         tag.putBoolean("horse_back", horseBack);
@@ -139,11 +127,8 @@ public final class Forest extends SavedData {
             tag.put("home", NbtUtils.writeBlockPos(hut.middle()));
             tag.putInt("home_facing", hut.facing().get2DDataValue());
         });
-        tag.putLong("left_at", leftAt);
         tag.putInt("risen", risen);
-        tag.putString("shard", shard.name());
         tag.putBoolean("shard_lies", shardLies);
-        tag.putBoolean("shard_seen", shardSeen);
         shine.ifPresent(at -> tag.put("shine", NbtUtils.writeBlockPos(at)));
         site.ifPresent(town -> {
             tag.put("site", NbtUtils.writeBlockPos(town.middle()));
@@ -155,9 +140,10 @@ public final class Forest extends SavedData {
     }
 
     public Seen seen() {
-        return new Seen(site, head.filter(at -> headRaised), gift, shard);
+        return new Seen(site, head.filter(at -> headRaised), gift(), shard());
     }
 
+    @Override
     public void show(MinecraftServer server) {
         PacketDistributor.sendToAllPlayers(seen());
     }
@@ -172,13 +158,19 @@ public final class Forest extends SavedData {
         setDirty();
     }
 
-    public Optional<BlockPos> beam() {
-        return site.map(town -> town.middle().above(Town.COVER));
+    @Override
+    public String id() {
+        return ID;
     }
 
-    public boolean beamStands(long dayTime) {
-        boolean leftTonight = shard == Shard.LEFT && leftAt % Level.TICKS_PER_DAY >= Balance.get().beam().duskTicks() && dayTime / Level.TICKS_PER_DAY == leftAt / Level.TICKS_PER_DAY;
-        return site.isPresent() && (shard == Shard.OPEN || leftTonight);
+    @Override
+    public int colour() {
+        return Balance.get().beam().forestColour();
+    }
+
+    @Override
+    public Optional<BlockPos> beam() {
+        return site.map(town -> town.middle().above(Town.COVER));
     }
 
     public Optional<Town.Way> way() {
@@ -213,40 +205,12 @@ public final class Forest extends SavedData {
         setDirty();
     }
 
-    public boolean gift() {
-        return gift;
-    }
-
-    public void give() {
-        gift = true;
-        setDirty();
-    }
-
     public boolean horseBack() {
         return horseBack;
     }
 
     public void bringHorse() {
         horseBack = true;
-        setDirty();
-    }
-
-    public Shard shard() {
-        return shard;
-    }
-
-    public boolean done() {
-        return shard != Shard.OPEN;
-    }
-
-    public void take() {
-        shard = Shard.TAKEN;
-        setDirty();
-    }
-
-    public void leave(long dayTime) {
-        shard = Shard.LEFT;
-        leftAt = dayTime;
         setDirty();
     }
 
@@ -268,17 +232,6 @@ public final class Forest extends SavedData {
     void shine(Optional<BlockPos> at) {
         if (!shine.equals(at)) {
             shine = at;
-            setDirty();
-        }
-    }
-
-    public boolean shardSeen() {
-        return shardSeen;
-    }
-
-    public void seeShard() {
-        if (!shardSeen) {
-            shardSeen = true;
             setDirty();
         }
     }

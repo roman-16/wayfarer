@@ -1,0 +1,10 @@
+{
+  "type": "wayfarer:worm",
+  "generator": {
+    "type": "wayfarer:worm",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "wayfarer:worm"
+    }
+  }
+}

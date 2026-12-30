@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.client;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.town.Flames;
 import io.github.roman16.wayfarer.trip.Compasses;
@@ -24,6 +25,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
@@ -68,15 +70,25 @@ final class Looks {
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);
+        event.registerEntityRenderer(Things.OLD_WOLF.get(), OldWolfRenderer::new);
         event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
         event.registerEntityRenderer(Things.PERSON.get(),
-                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + ".png"), Person::posture));
-        event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> Person.Posture.STANDING));
+                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + ".png"), Person::posture, person -> person.who() == Person.Who.GIRL ? Person.CHILD : 1));
+        event.registerEntityRenderer(Things.RAVEN.get(), RavenRenderer::new);
+        event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> Person.Posture.STANDING, rider -> 1f));
+        event.registerEntityRenderer(Things.SAND_WORM.get(), SandWormRenderer::new);
         event.registerEntityRenderer(Things.SCORCH.get(), ScorchRenderer::new);
     }
 
     @SubscribeEvent
     static void layers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.SUBTITLE_OVERLAY, Wayfarer.id("subtitles"), Subtitles::render);
+        event.registerBelow(Wayfarer.id("subtitles"), Wayfarer.id("darkness"), Darkness::render);
+    }
+
+    @SubscribeEvent
+    static void passages(RegisterDimensionTransitionScreenEvent event) {
+        event.registerIncomingEffect(Inside.LEVEL, Darkness.Passage::new);
+        event.registerOutgoingEffect(Inside.LEVEL, Darkness.Passage::new);
     }
 }

@@ -1,6 +1,9 @@
 [client.advanced.autoUpdater]
 enableAutoUpdater = false
 
+[client.advanced.graphics.experimental]
+ignoredDimensionCsv = "wayfarer:worm"
+
 [client.advanced.graphics.quality]
 lodChunkRenderDistanceRadius = 256
 

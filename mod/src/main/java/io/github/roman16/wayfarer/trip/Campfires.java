@@ -36,7 +36,7 @@ public final class Campfires {
 
     private Campfires() {}
 
-    static Optional<Vec3> beside(ServerLevel level, BlockPos fire) {
+    public static Optional<Vec3> beside(ServerLevel level, BlockPos fire) {
         for (int ring = 1; ring <= SEARCH; ring++) {
             for (int dy : new int[] {0, 1, -1, 2, -2}) {
                 for (int dx = -ring; dx <= ring; dx++) {

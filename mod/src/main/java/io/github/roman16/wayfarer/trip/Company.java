@@ -1,56 +1,77 @@
 package io.github.roman16.wayfarer.trip;
 
-import io.github.roman16.wayfarer.talk.Talk;
+import io.github.roman16.wayfarer.desert.Singers;
+import io.github.roman16.wayfarer.region.Region;
+import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
+import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
 import io.github.roman16.wayfarer.town.Forest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-final class Company {
+public final class Company {
     static final String FIRST = "voice.first";
-    static final String GIFT = "voice.gift";
-    private static final int HER_BLOCKS = 32;
+    private static final String ALONE = "voice.alone";
     private static final String DEAD = "voice.dead";
     private static final String GREETING = "voice.fire";
+    private static final int HER_BLOCKS = 32;
     private static final String LOOK = "voice.look";
+    private static final String SECOND = "voice.second";
+    private static final String SEEN = "voice.seen";
     private static final String SENTENCE = "voice.sentence";
+    private static final String TAKE = "voice.take";
 
     private Company() {}
 
+    public static String gift(Region region) {
+        return "voice.gift." + region.id();
+    }
+
     static void speak(MinecraftServer server) {
         Trip trip = Trip.of(server);
-        Forest forest = Forest.of(server);
-        boolean gift = forest.gift() && !trip.said(GIFT);
-        boolean first = (forest.gift() || forest.shard() == Forest.Shard.LEFT) && !trip.said(FIRST);
-        if (!gift && !first || Talks.about(Voice.WAYFARER) || server.getPlayerCount() == 0) {
+        if (Talks.about(Voice.WAYFARER) || server.getPlayerCount() == 0) {
             return;
         }
-        Talk talk = Talk.everywhere(Voice.WAYFARER, server);
-        if (gift) {
-            talk.say(Voice.NARRATOR, "town.wayfarer.gift").then(() -> trip.say(GIFT));
+        List<Region> regions = Regions.all(server);
+        Optional<Region> given = regions.stream().filter(region -> region.gift() && !trip.said(gift(region))).findFirst();
+        if (given.isPresent()) {
+            Region region = given.get();
+            Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.NARRATOR, "gift.wayfarer." + region.id()).then(() -> trip.say(gift(region))));
+            return;
         }
-        if (first && forest.gift()) {
-            talk.say(Voice.WAYFARER, "voice.wayfarer.one").say(Voice.WAYFARER, "voice.wayfarer.gasp").then(() -> trip.say(FIRST));
-        } else if (first) {
-            talk.say(Voice.WAYFARER, "voice.wayfarer.left").then(() -> trip.say(FIRST));
+        if (Singers.moment(server) || server.getPlayerList().getPlayers().stream().anyMatch(Talks::hears)) {
+            return;
         }
-        Talks.start(talk);
+        boolean taken = regions.stream().anyMatch(Region::gift);
+        if (!trip.said(FIRST) && (taken || regions.stream().anyMatch(region -> region.shard() == Region.Shard.LEFT))) {
+            Talk talk = Talk.everywhere(Voice.WAYFARER, server);
+            Talks.start((taken ? talk.say(Voice.WAYFARER, "voice.wayfarer.one").say(Voice.WAYFARER, "voice.wayfarer.gasp") : talk.say(Voice.WAYFARER, "voice.wayfarer.left")).then(() -> trip.say(FIRST)));
+            return;
+        }
+        if (!trip.said(SECOND) && regions.stream().filter(Region::gift).count() > 1) {
+            Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.two").then(() -> trip.say(SECOND)));
+            return;
+        }
+        regions.stream().filter(region -> region.shardSeen() && !region.done() && trip.said(FIRST) && !trip.said("voice.argues." + region.id())).findFirst().ifPresent(region -> {
+            trip.say("voice.argues." + region.id());
+            Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.argues." + region.id()));
+        });
     }
 
     static void sit(ServerPlayer player, BlockPos fire) {
         ServerLevel level = player.serverLevel();
         Trip trip = Trip.of(player.server);
-        boolean asksMore = !trip.said(DEAD) || !trip.said(SENTENCE) || !trip.said(LOOK);
         Forest forest = Forest.of(player.server);
         boolean hers = OldWoman.moment(level, forest) && forest.home().filter(home -> home.middle().closerThan(fire, HER_BLOCKS)).isPresent();
-        if (!trip.said(FIRST) || !asksMore || hers || Talks.byAFire() || Talks.hears(player) || trip.quiet(fire, level.getGameTime())) {
+        if (!trip.said(FIRST) || !asksMore(player.server, trip) || hers || Talks.byAFire() || Talks.hears(player) || trip.quiet(fire, level.getGameTime())) {
             return;
         }
         Talk talk = Talk.by(level, fire);
@@ -61,25 +82,46 @@ final class Company {
         Talks.start(ask(level, trip, fire, talk));
     }
 
+    private static Optional<Region> open(MinecraftServer server) {
+        return Regions.all(server).stream().filter(region -> region.shardSeen() && !region.done()).findFirst();
+    }
+
+    private static boolean asksMore(MinecraftServer server, Trip trip) {
+        boolean later = Regions.done(server) > 1 && (!trip.said(ALONE) || !trip.said(TAKE) || !trip.said(SEEN));
+        return !trip.said(DEAD) || !trip.said(SENTENCE) || !trip.said(LOOK) || later || open(server).isPresent();
+    }
+
     private static Talk ask(ServerLevel level, Trip trip, BlockPos fire, Talk talk) {
+        MinecraftServer server = level.getServer();
         List<Answer> answers = new ArrayList<>();
-        if (!trip.said(DEAD)) {
-            answers.add(new Answer("voice.wayfarer.ask.dead", () -> {
-                trip.say(DEAD);
-                ask(level, trip, fire, talk.say(Voice.WAYFARER, "voice.wayfarer.talking"));
-            }));
+        question(answers, level, trip, fire, talk, DEAD, "voice.wayfarer.ask.dead", "voice.wayfarer.talking");
+        question(answers, level, trip, fire, talk, SENTENCE, "voice.wayfarer.ask.sentence", "voice.wayfarer.collect", "voice.wayfarer.before");
+        if (Regions.done(server) > 1) {
+            question(answers, level, trip, fire, talk, ALONE, "voice.wayfarer.ask.alone", "voice.wayfarer.long");
+            question(answers, level, trip, fire, talk, TAKE, "voice.wayfarer.ask.take", "voice.wayfarer.nicely");
         }
-        if (!trip.said(SENTENCE)) {
-            answers.add(new Answer("voice.wayfarer.ask.sentence", () -> {
-                trip.say(SENTENCE);
-                ask(level, trip, fire, talk.say(Voice.WAYFARER, "voice.wayfarer.collect").say(Voice.WAYFARER, "voice.wayfarer.before"));
-            }));
+        open(server).ifPresent(region -> answers.add(new Answer("voice.wayfarer.ask.leave." + region.id(), () -> talk.say(Voice.WAYFARER, "voice.wayfarer.yours").then(() -> Shards.leave(server, region)))));
+        if (answers.isEmpty() || answers.size() == 1 && open(server).isPresent() && !trip.said(LOOK)) {
+            return trip.said(LOOK) ? seen(level, trip, fire, talk) : look(level, trip, fire, talk);
         }
-        if (answers.isEmpty()) {
-            return look(level, trip, fire, talk);
-        }
-        answers.add(new Answer("voice.wayfarer.ask.quiet", () -> trip.quiet(fire, level.getGameTime(), Level.TICKS_PER_DAY / 2)));
+        answers.add(quiet(level, trip, fire));
         return talk.ask(answers.toArray(Answer[]::new));
+    }
+
+    private static void question(List<Answer> answers, ServerLevel level, Trip trip, BlockPos fire, Talk talk, String once, String asks, String... says) {
+        if (!trip.said(once)) {
+            answers.add(new Answer(asks, () -> {
+                trip.say(once);
+                for (String line : says) {
+                    talk.say(Voice.WAYFARER, line);
+                }
+                ask(level, trip, fire, talk);
+            }));
+        }
+    }
+
+    private static Answer quiet(ServerLevel level, Trip trip, BlockPos fire) {
+        return new Answer("voice.wayfarer.ask.quiet", () -> trip.quiet(fire, level.getGameTime(), Level.TICKS_PER_DAY / 2));
     }
 
     private static Talk look(ServerLevel level, Trip trip, BlockPos fire, Talk talk) {
@@ -91,7 +133,18 @@ final class Company {
                 new Answer("voice.wayfarer.ask.why", () -> {
                     trip.say(LOOK);
                     talk.say(Voice.WAYFARER, "voice.wayfarer.eyes");
+                }), quiet(level, trip, fire));
+    }
+
+    private static Talk seen(ServerLevel level, Trip trip, BlockPos fire, Talk talk) {
+        return talk.say(Voice.WAYFARER, "voice.wayfarer.town").ask(
+                new Answer("voice.wayfarer.ask.empty", () -> {
+                    trip.say(SEEN);
+                    talk.say(Voice.WAYFARER, "voice.wayfarer.burned").say(Voice.WAYFARER, "voice.wayfarer.strange");
                 }),
-                new Answer("voice.wayfarer.ask.quiet", () -> trip.quiet(fire, level.getGameTime(), Level.TICKS_PER_DAY / 2)));
+                new Answer("voice.wayfarer.ask.tables", () -> {
+                    trip.say(SEEN);
+                    talk.say(Voice.WAYFARER, "voice.wayfarer.burned").say(Voice.WAYFARER, "voice.wayfarer.strange");
+                }), quiet(level, trip, fire));
     }
 }

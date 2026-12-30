@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.people;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.trip.Scenes;
+import io.github.roman16.wayfarer.walk.Burden;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -142,7 +143,7 @@ public final class Rider extends PathfinderMob {
 
     @Override
     public boolean doHurtTarget(Entity target) {
-        boolean hurt = target.hurt(damageSources().mobAttack(this), Balance.get().riders().damage());
+        boolean hurt = target.hurt(damageSources().mobAttack(this), Balance.get().riders().damage() * (1 + (float) Burden.more(getServer())));
         if (hurt) {
             setLastHurtMob(target);
         }

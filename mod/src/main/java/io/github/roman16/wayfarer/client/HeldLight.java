@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.region.Region;
+import io.github.roman16.wayfarer.region.ShardItem;
 import io.github.roman16.wayfarer.town.Flames;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
@@ -34,7 +36,7 @@ public final class HeldLight {
         if (stack.is(Things.DIGGERS_LAMP_ITEM.get())) {
             return lamp(holder);
         }
-        if (stack.is(Things.SHARD_IN_HAND.get())) {
+        if (stack.getItem() instanceof ShardItem) {
             return Balance.get().town().shardLight();
         }
         return stack.is(Flames.ITEMS) && Flames.cold(holder) ? 0 : usual;
@@ -42,13 +44,13 @@ public final class HeldLight {
 
     public static int shaded(LivingEntity holder, ItemStack stack, int usual) {
         int light = of(holder, stack, usual);
-        boolean ours = stack.is(Things.DIGGERS_LAMP_ITEM.get()) || stack.is(Things.SHARD_IN_HAND.get());
+        boolean ours = stack.is(Things.DIGGERS_LAMP_ITEM.get()) || stack.getItem() instanceof ShardItem;
         return ours && light > 0 ? light + Balance.get().town().shadedLightMore() : light;
     }
 
     static int lamp(Entity holder) {
         Forest.Seen seen = Forest.known();
-        boolean burns = holder.level().dimension() == Level.OVERWORLD && seen.shard() != Forest.Shard.TAKEN;
+        boolean burns = holder.level().dimension() == Level.OVERWORLD && seen.shard() != Region.Shard.TAKEN;
         return burns ? seen.site().map(site -> Town.glow(site, holder.blockPosition())).orElse(0) : 0;
     }
 

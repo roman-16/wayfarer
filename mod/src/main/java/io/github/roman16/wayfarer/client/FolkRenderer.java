@@ -19,11 +19,13 @@ final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T,
     private static final float SHADOW = 0.5f;
 
     private final Function<T, Posture> posture;
+    private final Function<T, Float> size;
     private final Function<T, ResourceLocation> skin;
 
-    FolkRenderer(EntityRendererProvider.Context context, Function<T, ResourceLocation> skin, Function<T, Posture> posture) {
+    FolkRenderer(EntityRendererProvider.Context context, Function<T, ResourceLocation> skin, Function<T, Posture> posture, Function<T, Float> size) {
         super(context, new Seated<>(context, posture), SHADOW);
         this.posture = posture;
+        this.size = size;
         this.skin = skin;
     }
 
@@ -86,6 +88,13 @@ final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T,
             pose.translate(0, LEAN, LEAN);
             pose.mulPose(Axis.XP.rotationDegrees(-DYING_LEAN));
         }
+    }
+
+    @Override
+    protected void scale(T entity, PoseStack pose, float partial) {
+        super.scale(entity, pose, partial);
+        float tall = size.apply(entity);
+        pose.scale(tall, tall, tall);
     }
 
     @Override

@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "wayfarer:block/shard",
-    "shard": "wayfarer:block/shard"
+    "particle": "wayfarer:block/forest_shard",
+    "shard": "wayfarer:block/forest_shard"
   },
   "elements": [
     {

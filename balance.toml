@@ -1,15 +1,21 @@
 [beam]
-colour = 0x5CE08A
 compass_degrees = 12
 compass_far_blocks = 1048576
 dusk_ticks = 13000
 dawn_ticks = 23000
+desert_colour = 0x4FA8FF
 fade_ticks = 160
+forest_colour = 0x5CE08A
 haze_blocks = 1536
 haze_blocks_unshaded = 768
 near_blocks = 96
 thin = 256
 top = 4096
+
+[desert]
+farthest_blocks = 4608
+nearest_blocks = 3072
+region_blocks = 1024
 
 [dragon]
 after_blocks = 1024
@@ -53,6 +59,11 @@ sweep_ticks = 18
 overhead_ticks = 22
 thrust_ticks = 14
 
+[mask]
+fear_ticks = 100
+reach_blocks = 16
+rest_ticks = 1200
+
 [riders]
 count = 3
 damage = 3
@@ -76,6 +87,7 @@ fire_blocks = 8
 least_ticks = 48
 reach_blocks = 24
 start_blocks = 8
+walk_ticks = 12000
 
 [town]
 floor_seconds = [20, 24, 16, 18, 24, 32]
@@ -115,6 +127,13 @@ kit = [
   "minecraft:campfire 2",
 ]
 out_of_sight_blocks = 128
+stronger_per_shard = 0.125
+
+[wolf]
+bite = 6
+fang_damage = 3
+health = 64
+health_per_player = 32
 
 [world]
 across_blocks = 16384
@@ -132,3 +151,18 @@ sea_floor = -0.5
 sink = 1.1875
 warp_share = 0.75
 warp_wavelength_blocks = 16384
+
+[worm]
+beneath_ticks = 80
+breath_least = 0.0625
+breath_most = 0.15625
+come_speed = 0.625
+drum_blocks = 256
+leap_seconds = 90
+lure_blocks = 24
+mouth_blocks = 4
+run_blocks = 192
+throw_share = 0.5
+throw_speed = 1.25
+walk_blocks = 24
+wander_speed = 0.125

@@ -1,5 +1,5 @@
 {
-  "parent": "wayfarer:block/shard",
+  "parent": "wayfarer:block/desert_shard",
   "display": {
     "gui": {
       "rotation": [

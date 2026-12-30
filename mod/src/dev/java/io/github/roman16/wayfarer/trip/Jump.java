@@ -2,6 +2,9 @@ package io.github.roman16.wayfarer.trip;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.github.roman16.wayfarer.Things;
+import io.github.roman16.wayfarer.desert.Inside;
+import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
@@ -26,6 +29,7 @@ public final class Jump {
     private static final int HUT_BEFORE = 14;
     private static final int LOADED = 64;
     private static final int OWNER = 2;
+    private static final int WOLF_BEFORE = 14;
 
     private Jump() {}
 
@@ -35,6 +39,19 @@ public final class Jump {
             trip.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT)).executes(context -> station(context.getSource(), context.getSource().getPlayerOrException(), kind)));
         }
         trip.then(Commands.literal("hut").executes(context -> hut(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("camp").executes(context -> Sands.camp(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("desert").executes(context -> Sands.edge(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("inside").then(Commands.argument("x", IntegerArgumentType.integer(0, Inside.LONG))
+                .executes(context -> Sands.inside(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "x")))));
+        trip.then(Commands.literal("village").then(Commands.argument("stage", IntegerArgumentType.integer(1, 4))
+                .executes(context -> Sands.village(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "stage")))));
+        trip.then(Commands.literal("wolf").executes(context -> {
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            Vec3 at = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(WOLF_BEFORE));
+            Works.spawn(player.serverLevel(), Things.OLD_WOLF.get(), Vec3.atBottomCenterOf(Land.ground(player.serverLevel(), (int) Math.floor(at.x), (int) Math.floor(at.z)).above()), player.getYRot() + 180, wolf -> wolf.hunt(player.server.getPlayerCount()));
+            return said(context.getSource(), "the wolf stands before you");
+        }));
+        trip.then(Commands.literal("worm").executes(context -> Sands.worm(context.getSource(), context.getSource().getPlayerOrException())));
         trip.then(Commands.literal("town").then(Commands.argument("floor", IntegerArgumentType.integer(1, Town.FLOORS))
                 .executes(context -> town(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "floor")))));
         trip.then(Commands.literal("at").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
@@ -58,7 +75,7 @@ public final class Jump {
             for (Trip.Kind kind : Trip.Kind.values()) {
                 state.station(kind).ifPresent(station -> line.append(", ").append(kind).append(' ').append(station.at().toShortString()).append(station.raised() ? "" : " not yet"));
             }
-            return said(context.getSource(), line.toString());
+            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).toString());
         }));
         return trip;
     }
@@ -105,7 +122,7 @@ public final class Jump {
 
     private static int walk(CommandSourceStack source, ServerPlayer player, int blocks) {
         ServerLevel level = player.serverLevel();
-        Vec3 way = Vec3.atCenterOf(Beams.goal(level.getServer())).subtract(player.position()).multiply(1, 0, 1);
+        Vec3 way = Vec3.atCenterOf(Beams.goal(player).orElse(player.blockPosition())).subtract(player.position()).multiply(1, 0, 1);
         Vec3 to = player.position().add(way.normalize().scale(Math.min(blocks, way.length())));
         level.getChunk(SectionPos.blockToSectionCoord(to.x), SectionPos.blockToSectionCoord(to.z));
         BlockPos feet = Land.ground(level, (int) Math.floor(to.x), (int) Math.floor(to.z)).above();

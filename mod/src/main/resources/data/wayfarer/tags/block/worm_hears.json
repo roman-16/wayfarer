@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:sand",
+    {
+      "id": "trmt:eroded_sand",
+      "required": false
+    }
+  ]
+}

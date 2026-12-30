@@ -518,7 +518,7 @@ final class Streets {
             }
         }
         brush.set(0, y + 2, 0, Blocks.CHISELED_DEEPSLATE);
-        brush.set(Town.SHARD.getX(), Town.SHARD.getY(), Town.SHARD.getZ(), Things.SHARD.get());
+        brush.set(Town.SHARD.getX(), Town.SHARD.getY(), Town.SHARD.getZ(), Things.FOREST_SHARD.get());
     }
 
     private void hooks(int x, int y, int z, double out) {

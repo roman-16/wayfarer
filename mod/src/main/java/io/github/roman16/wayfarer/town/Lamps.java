@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.town;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.region.Region;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
@@ -42,7 +43,7 @@ public final class Lamps {
             return 0;
         }
         Forest.Seen seen = level.getServer() == null ? Forest.known() : Forest.of(level.getServer()).seen();
-        return seen.shard() == Forest.Shard.TAKEN ? 0 : seen.site().map(site -> Town.hung(site, at)).orElse(0);
+        return seen.shard() == Region.Shard.TAKEN ? 0 : seen.site().map(site -> Town.hung(site, at)).orElse(0);
     }
 
     static void hung(Level level, BlockPos at) {
@@ -123,7 +124,7 @@ public final class Lamps {
     }
 
     private static void evening(ServerLevel level, Forest forest, BlockPos hers) {
-        if (forest.shard() == Forest.Shard.TAKEN) {
+        if (forest.shard() == Region.Shard.TAKEN) {
             return;
         }
         if (evening(level) && level.isEmptyBlock(hers)) {

@@ -14,12 +14,18 @@ Worlds from 1.x cannot be played on in this version.
 - Vanilla's own rules again: the Nether, the End, enchanting, trading, farming and beds.
 - Seasons that turn by themselves.
 - A new world begins at dusk beside a campfire on a hill, with a backpack, a tent, a compass, a sword, a shield and bread.
-- At night a green beam stands over a forest far away, where the first shard lies. Right-click with the compass while you look at it, and the needle keeps the direction.
+- At night two beams of light stand far away, a green one over a forest and a blue one over a desert, and under each lies a shard. Right-click with the compass while you look at one, and the needle keeps the direction.
 - A dying Wayfarer sits by that campfire and gives it to you, and a stranger who saw it comes to bury him.
-- On the way to the beam: a man who hides from riders, a knight on a bridge, a grave, and once the dragon overhead.
+- On the way to the first beam: a man who hides from riders, a knight on a bridge, a grave, and once the dragon overhead.
+- On the way to the second: travelling players who need a dragon for tonight, an old wolf that follows you for a day, and a raven that talks.
 - In the forest, an old woman by a mine and the town under it, six floors deep, whose people disappeared one night. Every flame goes out down there, and only the old lamps burn.
 - Take the shard and the town disappears below you, floor by floor, while you run; or leave it, and the lamps burn on.
-- With the first shard it stays a little bright around you in the dark, and a voice speaks to you, which you can answer at a campfire.
+- In the desert, a giant worm that hears every step on the sand. What runs, it throws; what stands still, it swallows, and the shard is inside.
+- The Sand Singers follow the worm with their tents. They tell you how to cross the sand and give you a drum that draws it away from you.
+- Take the shard and the worm falls asleep, and the Singers settle there and build a little more each time you come back; or leave it in there.
+- With the forest's shard it stays a little bright around you in the dark, and with the desert's you run without getting hungry.
+- After the first shard a voice speaks to you now and then, and you can answer it at a campfire.
+- Every shard you carry makes enemies one eighth stronger.
 - Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.
 
 ### Changed

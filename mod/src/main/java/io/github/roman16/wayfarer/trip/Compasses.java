@@ -51,8 +51,18 @@ public final class Compasses {
         }
     }
 
-    static float yaw(Vec3 from, Vec3 to) {
+    public static float yaw(Vec3 from, Vec3 to) {
         return (float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z));
+    }
+
+    static Optional<String> kept(ServerPlayer player) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            Bearing bearing = player.getInventory().getItem(slot).get(Things.BEARING.get());
+            if (bearing != null) {
+                return Optional.of(bearing.beam());
+            }
+        }
+        return Optional.empty();
     }
 
     static Optional<Bearing> sight(ServerPlayer player, List<Beams.Beam> beams) {

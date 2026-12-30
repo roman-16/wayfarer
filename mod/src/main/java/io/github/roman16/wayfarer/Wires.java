@@ -1,10 +1,16 @@
 package io.github.roman16.wayfarer;
 
 import io.github.roman16.wayfarer.client.BeamLights;
+import io.github.roman16.wayfarer.client.Darkness;
 import io.github.roman16.wayfarer.client.Subtitles;
+import io.github.roman16.wayfarer.client.Trembling;
+import io.github.roman16.wayfarer.desert.Belly;
+import io.github.roman16.wayfarer.desert.Desert;
+import io.github.roman16.wayfarer.desert.Wound;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.trip.Beams;
+import io.github.roman16.wayfarer.walk.DragonMaskItem;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -16,9 +22,13 @@ final class Wires {
     static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar wires = event.registrar(VERSION);
         wires.playToClient(Beams.Shown.TYPE, Beams.Shown.STREAM_CODEC, (shown, context) -> BeamLights.show(shown.beams()));
+        wires.playToClient(Belly.Dark.TYPE, Belly.Dark.STREAM_CODEC, (dark, context) -> Darkness.fall(dark.ticks()));
+        wires.playToClient(Desert.Seen.TYPE, Desert.Seen.STREAM_CODEC, (seen, context) -> Desert.know(seen));
         wires.playToClient(Forest.Seen.TYPE, Forest.Seen.STREAM_CODEC, (seen, context) -> Forest.know(seen));
         wires.playToClient(Talks.Heard.TYPE, Talks.Heard.STREAM_CODEC, (heard, context) -> Subtitles.hear(heard));
         wires.playToClient(Talks.Offered.TYPE, Talks.Offered.STREAM_CODEC, (offered, context) -> Subtitles.offer(offered.answers()));
+        wires.playToClient(Wound.Shake.TYPE, Wound.Shake.STREAM_CODEC, (shake, context) -> Trembling.shake(shake.strength(), shake.ticks()));
+        wires.playToServer(DragonMaskItem.Roar.TYPE, DragonMaskItem.Roar.STREAM_CODEC, DragonMaskItem::roar);
         wires.playToServer(Talks.Pick.TYPE, Talks.Pick.STREAM_CODEC, Talks::picked);
     }
 }

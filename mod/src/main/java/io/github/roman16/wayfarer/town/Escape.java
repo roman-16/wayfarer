@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.town;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -297,15 +298,15 @@ public final class Escape {
     }
 
     private static boolean shard(ItemEntity item) {
-        return ShardItem.in(item.getItem());
+        return Things.FOREST_SHARD_IN_HAND.get().in(item.getItem());
     }
 
     private static void lie(ServerLevel level, Forest forest, Town.Way way) {
-        if (forest.shard() != Forest.Shard.TAKEN) {
+        if (forest.shard() != Region.Shard.TAKEN) {
             return;
         }
         Optional<BlockPos> lying = Optional.empty();
-        if (level.getPlayers(player -> player.getInventory().contains(ShardItem::in)).isEmpty()) {
+        if (level.getPlayers(player -> player.getInventory().contains(Things.FOREST_SHARD_IN_HAND.get()::in)).isEmpty()) {
             lying = way.boxes().stream().flatMap(box -> level.getEntitiesOfClass(ItemEntity.class, AABB.of(box).inflate(1), Escape::shard).stream()).findFirst().map(Entity::blockPosition)
                     .filter(at -> level.isEmptyBlock(at) || level.getBlockState(at).is(Blocks.LIGHT));
         } else {
@@ -338,7 +339,7 @@ public final class Escape {
         if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
             Forest forest = Forest.of(level.getServer());
             boolean lifeless = forest.site().filter(site -> site.lifeless(event.getEntity().blockPosition())).isPresent();
-            boolean over = forest.shard() == Forest.Shard.TAKEN && forest.seen().dark(event.getEntity().blockPosition());
+            boolean over = forest.shard() == Region.Shard.TAKEN && forest.seen().dark(event.getEntity().blockPosition());
             if (event.getSpawnType() == MobSpawnType.NATURAL && (lifeless || over)) {
                 event.setSpawnCancelled(true);
             }
