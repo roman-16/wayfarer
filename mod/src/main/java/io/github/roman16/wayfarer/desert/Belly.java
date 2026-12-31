@@ -2,7 +2,6 @@ package io.github.roman16.wayfarer.desert;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
-import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.trip.Campfires;
 import io.github.roman16.wayfarer.trip.Land;

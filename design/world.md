@@ -20,7 +20,7 @@
 
 ### W2 Every climate
 
-- Forest, plains, swamp, highlands, savanna, desert, jungle and snow lie on the one island, Terralith's lands among vanilla's, and desert and snow can lie within a few thousand blocks of each other.
+- Forest, plains, swamp, highlands, savanna, desert, jungle and snow lie on the one island, Terralith's lands among vanilla's. It gets colder towards the north and warmer towards the south, so a player can tell from the land which way they are walking (W5).
 - Seasons turn by themselves: a year is 96 days of 20 minutes and a world begins in early spring. Nights are dark, blackest at new moon, with the shader and without.
 - Twice as many animals graze the land as in vanilla, and wild ones come back to land hunted empty.
 - **Edge cases:** Terralith's floating islands never grow, since they would hang over the open sea.
@@ -36,17 +36,32 @@
 
 **Why:** A player tells from far off which land they are walking into, and no two regions look alike.
 
-### W6 Where the forest and the desert lie
+### W5 Where the regions lie
 
-- **The forest's shard** lies in a wood the land already has, 3,000 to 4,000 blocks from where the game begins.
-- **The desert** is grown in every world, since some seeds have none. The mod searches a ring 3,072 to 4,608 blocks from the middle for dry and gentle land, and makes the climate there hot and dry, so that dunes grow. It changes only the climate and never the height of the land. The numbers live in `balance.toml` `[desert]`.
-- The two lie at least 3,000 blocks apart, and the game begins on the hill with the clearest view towards both.
-- Its place follows from the world's seed alone, since every player's game grows the far view itself and has to find the same desert.
-- Seeds 1 to 7: 84 to 88% of the region is dry sand, and its middle lies 3,071 to 4,353 blocks out.
-- **Edge cases:** where the land is steep or wet no rock is raised, and the Singers choose another; lakes and rivers inside the region stay.
+- **All around the start.** The five regions whose beams stand from the first night (`story.md`, S2) lie in different directions, so there is a light on every side and no more than a third of the horizon stays dark. The game begins on the hill with the clearest view towards them.
+- **Cold north, warm south.** The snow always lies in the north, the desert and the jungle in the south. The others lie where the land suits them: the mountains at a high peak, the coast at the sea, the forest in a wood, the burned town on level ground.
+- **The castle stands in the middle,** 1,000 to 2,200 blocks from where the game begins. The team passes it between trips, trades there and gets to know it, and the last beam rises over a place they have known all game (`regions.md`, R8).
+
+  | Region | From the middle |
+  |---|---|
+  | Castle | 1,000 to 2,200 blocks, 3 to 7 minutes of running |
+  | Forest, desert, jungle, mountains | 3,000 to 5,000 blocks, 9 to 14 minutes |
+  | Coast | 5,000 to 7,000 blocks, 15 to 21 minutes, where the open sea begins |
+  | Snow, burned town | 4,500 to 7,500 blocks, 13 to 22 minutes |
+
+- The middles of two regions lie at least 3,000 blocks apart, the castle's at least 2,500 from any other. All eight fit in every one of 64 worlds measured (seeds 1 to 64), and visiting them all is about two and a quarter hours of running.
+- **Each region gets its climate from the mod,** and the land keeps the height it has. The forest is old spruce and dark oak, the jungle is hot and wet, the snow cold, and the burned town and the castle lie in open grassland. The numbers live in `balance.toml` `[layout]`. Every place follows from the world's seed alone, since every player's game grows the far view itself and has to find the same regions.
+- **Edge cases:** where the land is steep or wet inside a region, what the mod builds there looks for another spot, and lakes and rivers stay; a world begun before a region was laid out has to be begun anew.
+
+**Why:** A light on every side makes the first evening a real choice in every world. Cold and warmth are the one rule a player can work out alone, and it helps them find their way without a marker. A town that is passed all game matters when its fate is decided at the end.
+
+### W6 The desert's land
+
+- Some seeds have hardly any desert, so the mod grows one: it makes the climate there hot and dry, and dunes grow on dry and gentle land. Where it lies is laid out with the other regions (W5).
+- Seeds 1 to 7: 84 to 88% of the region is dry sand.
 
 **Why:** A region that a seed may lack cannot carry a story, and one that is laid over the land instead of beside it keeps the island in one piece.
 
 ## Open
 
-- **W5 Where the other six regions lie.** How the climates are laid out so that every seed has all eight, how far they lie from the middle and from each other, and how that is measured.
+None.

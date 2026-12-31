@@ -148,14 +148,17 @@ final class Way {
     }
 
     static void build(ServerLevel level, Trip trip, Trip.Kind kind, Trip.Station station) {
+        BlockPos at = station.at();
         switch (kind) {
             case TOWER -> Tower.raise(level, station);
             case BRIDGE -> Bridge.raise(level, station);
             case GRAVE -> Grave.raise(level, station);
+            case KING -> at = Ford.raise(level, station);
+            case MEADOW -> at = Meadow.raise(level, station);
             case RAVEN -> Hut.raise(level, station);
             case STAGE -> Players.raise(level, station);
         }
-        trip.station(kind, new Trip.Station(station.at(), station.facing(), true));
+        trip.station(kind, new Trip.Station(at, station.facing(), true));
         late = 0;
         others.clear();
         LOGGER.info("the {} stands at {}", kind, station.at().toShortString());
@@ -264,7 +267,8 @@ final class Way {
         return switch (kind) {
             case RAVEN, TOWER -> flat(land, from, way, ahead, STEP);
             case STAGE -> flat(land, from, way, ahead, CREEK_HALF);
-            case BRIDGE -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
+            case MEADOW -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
+            case BRIDGE, KING -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
             case GRAVE -> hills(land, from, way, ahead);
         };
     }

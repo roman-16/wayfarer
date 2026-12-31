@@ -5,7 +5,6 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.trip.Compasses;
 import io.github.roman16.wayfarer.trip.Land;
 import io.github.roman16.wayfarer.trip.Shards;
-import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +35,7 @@ public final class Sands {
         ServerLevel level = source.getServer().overworld();
         BlockPos middle = Desert.of(source.getServer()).middle().orElseThrow();
         Vec3 way = Vec3.atCenterOf(middle).subtract(Vec3.atCenterOf(level.getSharedSpawnPos())).multiply(1, 0, 1).normalize();
-        Vec3 at = Vec3.atCenterOf(middle).subtract(way.scale(Balance.get().desert().regionBlocks() * 0.95));
+        Vec3 at = Vec3.atCenterOf(middle).subtract(way.scale(Balance.get().layout().regionBlocks() * 0.95));
         go(player, level, at.x, at.z, Compasses.yaw(at, Vec3.atCenterOf(middle)));
         return said(source, "the desert's middle lies at " + middle.toShortString());
     }

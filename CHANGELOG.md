@@ -14,16 +14,21 @@ Worlds from 1.x cannot be played on in this version.
 - Vanilla's own rules again: the Nether, the End, enchanting, trading, farming and beds.
 - Seasons that turn by themselves.
 - A new world begins at dusk beside a campfire on a hill, with a backpack, a tent, a compass, a sword, a shield and bread.
-- At night two beams of light stand far away, a green one over a forest and a blue one over a desert, and under each lies a shard. Right-click with the compass while you look at one, and the needle keeps the direction.
+- Snow lies in the north and desert and jungle in the south, in every world.
+- At night three beams of light stand far away, a green one over a forest, a blue one over a desert and a violet one over the sea, and under each lies a shard. Right-click with the compass while you look at one, and the needle keeps the direction.
 - A dying Wayfarer sits by that campfire and gives it to you, and a stranger who saw it comes to bury him.
 - On the way to the first beam: a man who hides from riders, a knight on a bridge, a grave, and once the dragon overhead.
 - On the way to the second: travelling players who need a dragon for tonight, an old wolf that follows you for a day, and a raven that talks.
+- On the way to the third: a horse that never sleeps and looks for somebody, a drowned king who pulls you into his river, and a meadow with a piece missing.
 - In the forest, an old woman by a mine and the town under it, six floors deep, whose people disappeared one night. Every flame goes out down there, and only the old lamps burn.
 - Take the shard and the town disappears below you, floor by floor, while you run; or leave it, and the lamps burn on.
 - In the desert, a giant worm that hears every step on the sand. What runs, it throws; what stands still, it swallows, and the shard is inside.
 - The Sand Singers follow the worm with their tents. They tell you how to cross the sand and give you a drum that draws it away from you.
 - Take the shard and the worm falls asleep, and the Singers settle there and build a little more each time you come back; or leave it in there.
-- With the forest's shard it stays a little bright around you in the dark, and with the desert's you run without getting hungry.
+- At the coast, a village on the sea floor behind a wall of water. Its people live in upturned boats, one of them fishes from her kitchen, and the shard that holds the sea back lies on their table.
+- Take it and the sea closes in behind you, or leave it and stay for supper. There is a third way, and nobody tells you about it.
+- Dive to the drowned village afterwards: somebody has been left behind down there.
+- With the forest's shard it stays a little bright around you in the dark, with the desert's you run without getting hungry, and with the coast's you breathe under water.
 - After the first shard a voice speaks to you now and then, and you can answer it at a campfire.
 - Every shard you carry makes enemies one eighth stronger.
 - Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.

@@ -1,4 +1,5 @@
 [beam]
+coast_colour = 0xB98CFF
 compass_degrees = 12
 compass_far_blocks = 1048576
 dusk_ticks = 13000
@@ -12,10 +13,10 @@ near_blocks = 96
 thin = 256
 top = 4096
 
-[desert]
-farthest_blocks = 4608
-nearest_blocks = 3072
-region_blocks = 1024
+[coast]
+cliff_blocks = 64
+fall_seconds = 48
+rod_ticks = 512
 
 [dragon]
 after_blocks = 1024
@@ -41,8 +42,33 @@ profiles = ["LOW", "MEDIUM", "HIGH", "ULTRA"]
 render_chunks = [6, 10, 12, 16]
 simulation_chunks = [6, 10, 12, 12]
 
+[harpoon]
+damage = 8
+hook_damage = 3
+pull = 0.625
+reach_blocks = 18
+rest_ticks = 32
+
 [heap]
 gigabytes = 8
+
+[horse]
+health = 40
+jump = 1.0
+speed = 0.40625
+
+[king]
+damage_land = 4
+damage_water = 8
+health = 80
+health_per_player = 48
+home_blocks = 28
+hook_blocks = 16
+notice_blocks = 18
+pull_land = 0.1875
+pull_water = 0.375
+stranded_ticks = 128
+water_share = 0.25
 
 [knight]
 damage_sweep = 7
@@ -59,10 +85,29 @@ sweep_ticks = 18
 overhead_ticks = 22
 thrust_ticks = 14
 
+[layout]
+apart_blocks = 3072
+castle_apart_blocks = 2560
+castle_from = 1024
+castle_wide = 1280
+coast_from = 5120
+coast_wide = 2048
+inner_from = 3072
+inner_wide = 2048
+outer_from = 4608
+outer_wide = 3072
+region_blocks = 1024
+tilt = 0.375
+tilt_share = 0.375
+
 [mask]
 fear_ticks = 100
 reach_blocks = 16
 rest_ticks = 1200
+
+[meadow]
+radius = 6
+silent_blocks = 32
 
 [riders]
 count = 3
@@ -111,8 +156,6 @@ well_ticks_per_block = 6
 [trip]
 aside_degrees = 24
 begin_tick = 12000
-beam_from_blocks = 3072
-beam_to_blocks = 4096
 campfire_blocks = 3
 campfire_seconds = 3
 first_blocks = 512

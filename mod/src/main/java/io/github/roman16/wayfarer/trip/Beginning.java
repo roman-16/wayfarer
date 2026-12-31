@@ -6,7 +6,8 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.people.Person;
-import io.github.roman16.wayfarer.region.DesertClimate;
+import io.github.roman16.wayfarer.region.Layout;
+import io.github.roman16.wayfarer.region.RegionClimate;
 import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.town.Forest;
@@ -63,7 +64,6 @@ public final class Beginning {
     private static final int FRESH_TICKS = 20;
     private static final int GENTLE = 6;
     private static final Duration LOOKING = Duration.ofSeconds(10);
-    private static final List<TagKey<Biome>> OPEN = List.of(Tags.Biomes.IS_BADLANDS, Tags.Biomes.IS_PLAINS, Tags.Biomes.IS_SAVANNA, Tags.Biomes.IS_SPARSE_VEGETATION);
     private static final TagKey<Biome> OVERGROWN = TagKey.create(Registries.BIOME, Wayfarer.id("overgrown_below"));
     private static final List<TagKey<Biome>> WOODED = List.of(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE, BiomeTags.IS_TAIGA, Tags.Biomes.IS_DENSE_VEGETATION, Tags.Biomes.IS_SWAMP);
     private static final int HILL_BLOCKS = 512;
@@ -71,15 +71,14 @@ public final class Beginning {
     private static final int HILL_STEP = 64;
     private static final int HINT_TICKS = 380;
     private static final int NINTH_BLOCKS = 3;
-    private static final int RINGS = 4;
     private static final int RING_STEP = 128;
-    private static final int SIDES = 32;
-    private static final int SEA_STEP = 128;
+    private static final int SIDES = 16;
     private static final int SEAT_BLOCKS = 4;
     private static final int SEAT_DEGREES = 160;
     private static final int TOO_HIGH_COUNTS = 8;
     private static final int TRAMPLED = 7;
     private static final int WOOD_BLOCKS = 96;
+    private static final int WOOD_REACH = 640;
 
     private Beginning() {}
 
@@ -95,10 +94,11 @@ public final class Beginning {
     static void begin(ServerLevel level) {
         long started = System.nanoTime();
         Land land = new Land(level);
-        BlockPos sands = DesertClimate.place(level.getChunkSource().randomState()).orElseThrow(() -> new IllegalStateException("no desert is laid in this world"));
-        Town.Site site = wood(level, land, level.getSharedSpawnPos(), sands);
+        Layout layout = RegionClimate.of(level.getChunkSource().randomState()).orElseThrow(() -> new IllegalStateException("no regions are laid in this world"));
+        BlockPos sands = layout.at(Layout.Place.DESERT);
+        Town.Site site = wood(level, land, layout.at(Layout.Place.FOREST));
         long wooded = System.nanoTime();
-        BlockPos start = hill(level, land, level.getSharedSpawnPos(), site.middle(), sands);
+        BlockPos start = hill(level, land, level.getSharedSpawnPos(), List.of(site.middle(), sands, layout.at(Layout.Place.COAST)));
         long climbed = System.nanoTime();
         BlockPos fire = campfire(level, start);
         Vec3 way = Vec3.atCenterOf(site.middle()).subtract(Vec3.atCenterOf(fire)).multiply(1, 0, 1).normalize();
@@ -150,7 +150,7 @@ public final class Beginning {
 
     private record Hill(BlockPos at, double view) {}
 
-    private static BlockPos hill(ServerLevel level, Land land, BlockPos spawn, BlockPos mine, BlockPos sands) {
+    private static BlockPos hill(ServerLevel level, Land land, BlockPos spawn, List<BlockPos> goals) {
         List<BlockPos> spots = new ArrayList<>();
         for (int dx = -HILL_BLOCKS; dx <= HILL_BLOCKS; dx += HILL_STEP) {
             for (int dz = -HILL_BLOCKS; dz <= HILL_BLOCKS; dz += HILL_STEP) {
@@ -158,8 +158,7 @@ public final class Beginning {
             }
         }
         record Spot(BlockPos at, double worth) {}
-        int least = Balance.get().trip().beamFromBlocks();
-        List<BlockPos> hills = spots.parallelStream().filter(spot -> Math.hypot(spot.getX() - mine.getX(), spot.getZ() - mine.getZ()) >= least).map(spot -> spot.atY(land.surface(spot.getX(), spot.getZ()))).map(spot -> new Spot(spot, (openness(land, spot, mine) + openness(land, spot, sands)) / 2))
+        List<BlockPos> hills = spots.parallelStream().map(spot -> spot.atY(land.surface(spot.getX(), spot.getZ()))).map(spot -> new Spot(spot, goals.stream().mapToDouble(goal -> openness(land, spot, goal)).average().orElse(0)))
                 .sorted(Comparator.comparingDouble(Spot::worth).reversed()).map(Spot::at).toList();
         int looked = 0;
         long until = System.nanoTime() + LOOKING.toNanos();
@@ -169,7 +168,7 @@ public final class Beginning {
                 continue;
             }
             looked++;
-            Hill found = new Hill(hill, Math.min(view(level, hill, mine), view(level, hill, sands)));
+            Hill found = new Hill(hill, goals.stream().mapToDouble(goal -> view(level, hill, goal)).min().orElse(0));
             best = found.view() > best.view() ? found : best;
             if (best.view() >= CLEAR_VIEW || System.nanoTime() > until) {
                 break;
@@ -199,25 +198,17 @@ public final class Beginning {
         Vec3 from = Vec3.atCenterOf(spot);
         Vec3 way = Vec3.atCenterOf(mine).subtract(from).multiply(1, 0, 1).normalize();
         double rise = IntStream.of(AHEAD).mapToDouble(blocks -> (land.surface(from.add(way.scale(blocks))) - spot.getY() - EYE) / blocks).max().orElse(0);
-        int woods = WOODED.stream().anyMatch(biome::is) ? 2 : OPEN.stream().anyMatch(biome::is) ? 0 : 1;
+        int woods = WOODED.stream().anyMatch(biome::is) ? 2 : Land.OPEN.stream().anyMatch(biome::is) ? 0 : 1;
         double height = (Math.min(spot.getY(), HILL_HIGH) - TOO_HIGH_COUNTS * Math.max(0, spot.getY() - HILL_HIGH)) / (double) HILL_BLOCKS;
         return height - woods - (rise > GENTLE_RISE ? rise * RISE_COUNTS : 0);
     }
 
     private record Spot(int x, int z, double woods) {}
 
-    static Town.Site wood(ServerLevel level, Land land, BlockPos start, BlockPos sands) {
-        Balance.Trip balance = Balance.get().trip();
-        int wide = balance.beamToBlocks() - balance.beamFromBlocks();
-        for (int ring = 0; ring < RINGS; ring++) {
-            List<Spot> found = spots(land, start, balance.beamFromBlocks() + ring * wide, balance.beamToBlocks() + ring * wide).stream().filter(spot -> Math.hypot(spot.x() - sands.getX(), spot.z() - sands.getZ()) >= balance.beamFromBlocks()).sorted(Comparator.comparingDouble(Spot::woods).reversed()).toList();
-            Optional<Town.Site> alone = found.stream().filter(spot -> alone(level, land, spot)).map(spot -> site(level, land, spot)).findFirst();
-            if (alone.isPresent() || !found.isEmpty()) {
-                return alone.orElseGet(() -> site(level, land, found.getFirst()));
-            }
-        }
-        LOGGER.warn("no land for the forest's shard around {}: it lies at the start", start.toShortString());
-        return site(level, land, new Spot(start.getX(), start.getZ(), 0));
+    static Town.Site wood(ServerLevel level, Land land, BlockPos middle) {
+        List<Spot> found = spots(land, middle).stream().sorted(Comparator.comparingDouble(Spot::woods).reversed()).toList();
+        return found.stream().filter(spot -> alone(level, land, spot)).findFirst().or(() -> found.stream().findFirst()).map(spot -> site(level, land, spot))
+                .orElseGet(() -> site(level, land, new Spot(middle.getX(), middle.getZ(), 0)));
     }
 
     private static boolean alone(ServerLevel level, Land land, Spot spot) {
@@ -243,36 +234,26 @@ public final class Beginning {
                 .min(Comparator.comparingInt(Gate::spread)).map(Gate::site);
     }
 
-    private static List<Spot> spots(Land land, BlockPos start, int from, int to) {
-        List<BlockPos> ring = new ArrayList<>();
-        for (int out = from; out <= to; out += RING_STEP) {
+    private static List<Spot> spots(Land land, BlockPos middle) {
+        List<BlockPos> around = new ArrayList<>(List.of(middle));
+        for (int out = RING_STEP; out <= WOOD_REACH; out += RING_STEP) {
             for (int side = 0; side < SIDES; side++) {
                 double angle = Math.PI * 2 * side / SIDES;
-                ring.add(start.offset((int) (Math.cos(angle) * out), 0, (int) (Math.sin(angle) * out)));
+                around.add(middle.offset((int) (Math.cos(angle) * out), 0, (int) (Math.sin(angle) * out)));
             }
         }
-        return ring.parallelStream().filter(at -> !land.sea(at.getX(), at.getZ()) && !overSea(land, start, at.getX(), at.getZ()))
-                .map(at -> new Spot(at.getX(), at.getZ(), woods(land, at.getX(), at.getZ()))).toList();
+        return around.parallelStream().filter(at -> !land.sea(at.getX(), at.getZ())).map(at -> new Spot(at.getX(), at.getZ(), woods(land, at.getX(), at.getZ()))).toList();
     }
 
     private static double woods(Land land, int x, int z) {
         int wooded = 0;
         for (int dx = -WOOD_BLOCKS; dx <= WOOD_BLOCKS; dx += WOOD_BLOCKS / 2) {
             for (int dz = -WOOD_BLOCKS; dz <= WOOD_BLOCKS; dz += WOOD_BLOCKS / 2) {
-                wooded += land.biome(x + dx, z + dz).is(BiomeTags.IS_FOREST) ? 1 : 0;
+                Holder<Biome> biome = land.biome(x + dx, z + dz);
+                wooded += biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) ? 1 : 0;
             }
         }
         return wooded;
-    }
-
-    private static boolean overSea(Land land, BlockPos start, int x, int z) {
-        double length = Math.hypot(x - start.getX(), z - start.getZ());
-        for (int along = SEA_STEP; along < length; along += SEA_STEP) {
-            if (land.sea((int) (start.getX() + (x - start.getX()) * along / length), (int) (start.getZ() + (z - start.getZ()) * along / length))) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private static void kit(ServerPlayer player) {

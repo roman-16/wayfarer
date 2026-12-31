@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,13 +48,17 @@ public final class Trip extends SavedData {
         BRIDGE,
         GRAVE,
         STAGE,
-        RAVEN;
+        RAVEN,
+        KING,
+        MEADOW;
 
         private static final List<Kind> FIRST = List.of(TOWER, BRIDGE, GRAVE);
         private static final List<Kind> LATER = List.of(STAGE, RAVEN);
+        private static final List<Kind> LATEST = List.of(KING, MEADOW);
 
         static List<Kind> onWalk(int walk) {
-            return walk == 0 ? FIRST : Stream.concat(FIRST.stream(), LATER.stream()).toList();
+            Stream<Kind> known = Stream.concat(FIRST.stream(), walk > 0 ? LATER.stream() : Stream.empty());
+            return Stream.concat(known, walk > 1 ? LATEST.stream() : Stream.empty()).toList();
         }
     }
 
@@ -214,6 +219,11 @@ public final class Trip extends SavedData {
         setDirty();
     }
 
+    public void moveFires(Predicate<BlockPos> which, BlockPos to) {
+        fires.replaceAll((player, at) -> which.test(at) ? to.immutable() : at);
+        setDirty();
+    }
+
     Hunt hunt() {
         return hunt;
     }
@@ -299,6 +309,10 @@ public final class Trip extends SavedData {
 
     Optional<Station> station(Kind kind) {
         return Optional.ofNullable(stations.get(kind));
+    }
+
+    public Optional<BlockPos> ford() {
+        return station(Kind.KING).filter(Station::raised).map(Station::at);
     }
 
     void drop(Kind kind) {

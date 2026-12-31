@@ -5,13 +5,21 @@ import net.minecraft.network.chat.Component;
 
 public enum Voice {
     BARD(0xE0B84F),
+    BOATBUILDER(0xC49A6C),
+    CHILD(0xF2D16B),
+    COOK(0xE09A8A),
     DESERTER(0x9FC3D9),
     DRUMMER(0xC9A27A),
     FATHER(0x7FB7BE),
+    FISHERMAN(0x7DB0D8),
+    FISHERWOMAN(0xC7A5F0),
     GIRL(0xA6D8E8),
     KNIGHT_PLAYER(0xB8BCC8),
     LEADING_LADY(0xE58FB0),
+    MEASURER(0xC9C2B0),
     NARRATOR(0xC6C6C6),
+    NET_MENDER(0x9BCBB0),
+    OLDER_TWIN(0xE58A7A),
     OLD_SINGER(0xE3C9A0),
     OLD_WOMAN(0xD8A7B1),
     RAVEN(0x8F86B8),
@@ -19,7 +27,8 @@ public enum Voice {
     SICK_PLAYER(0xA9C48A),
     SINGER(0xD99A6C),
     STRANGER(0xE8C170),
-    WAYFARER(0x8FD0A8);
+    WAYFARER(0x8FD0A8),
+    YOUNGER_TWIN(0x86A6E8);
 
     private final int colour;
 

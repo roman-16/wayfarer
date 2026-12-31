@@ -61,6 +61,15 @@ public final class WalkTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "walks")
+    public static void whatWasMissedOnTheWalksBeforeComesFirst(GameTestHelper helper) {
+        helper.assertTrue(Trip.Kind.onWalk(0).equals(List.of(Trip.Kind.TOWER, Trip.Kind.BRIDGE, Trip.Kind.GRAVE)), "the first walk has " + Trip.Kind.onWalk(0));
+        helper.assertTrue(Trip.Kind.onWalk(1).containsAll(Trip.Kind.onWalk(0)) && !Trip.Kind.onWalk(1).contains(Trip.Kind.KING), "the second walk has " + Trip.Kind.onWalk(1));
+        List<Trip.Kind> third = Trip.Kind.onWalk(2);
+        helper.assertTrue(third.subList(0, 5).equals(Trip.Kind.onWalk(1)) && third.subList(5, 7).equals(List.of(Trip.Kind.KING, Trip.Kind.MEADOW)), "the third walk has " + third);
+        helper.succeed();
+    }
+
     private static Stage players(GameTestHelper helper) {
         Stage stage = new Stage(helper, EVENING);
         Players.raise(stage.level, stage.station(Trip.Kind.STAGE, Direction.SOUTH));

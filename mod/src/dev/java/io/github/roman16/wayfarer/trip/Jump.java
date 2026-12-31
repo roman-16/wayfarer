@@ -3,11 +3,14 @@ package io.github.roman16.wayfarer.trip;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.roman16.wayfarer.Things;
+import io.github.roman16.wayfarer.coast.Cliffs;
 import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
+import io.github.roman16.wayfarer.walk.DrownedKing;
+import io.github.roman16.wayfarer.walk.LostHorse;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Jump {
@@ -39,6 +43,11 @@ public final class Jump {
             trip.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT)).executes(context -> station(context.getSource(), context.getSource().getPlayerOrException(), kind)));
         }
         trip.then(Commands.literal("hut").executes(context -> hut(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("coast").executes(context -> Cliffs.coast(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("below").then(Commands.argument("blocks", IntegerArgumentType.integer(0, 120))
+                .executes(context -> Cliffs.below(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "blocks")))));
+        trip.then(Commands.literal("fall").executes(context -> Cliffs.fall(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("house").then(Commands.argument("beds", IntegerArgumentType.integer(0, 3)).executes(context -> Cliffs.house(context.getSource(), IntegerArgumentType.getInteger(context, "beds")))));
         trip.then(Commands.literal("camp").executes(context -> Sands.camp(context.getSource(), context.getSource().getPlayerOrException())));
         trip.then(Commands.literal("desert").executes(context -> Sands.edge(context.getSource(), context.getSource().getPlayerOrException())));
         trip.then(Commands.literal("inside").then(Commands.argument("x", IntegerArgumentType.integer(0, Inside.LONG))
@@ -50,6 +59,17 @@ public final class Jump {
             Vec3 at = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(WOLF_BEFORE));
             Works.spawn(player.serverLevel(), Things.OLD_WOLF.get(), Vec3.atBottomCenterOf(Land.ground(player.serverLevel(), (int) Math.floor(at.x), (int) Math.floor(at.z)).above()), player.getYRot() + 180, wolf -> wolf.hunt(player.server.getPlayerCount()));
             return said(context.getSource(), "the wolf stands before you");
+        }));
+        trip.then(Commands.literal("horse").executes(context -> {
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            return said(context.getSource(), LostHorse.stand(player.serverLevel(), player, 24) ? "the horse stands ahead" : "trip failed: no ground in sight for the horse");
+        }));
+        trip.then(Commands.literal("rise").executes(context -> {
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            BlockPos river = Trip.of(player.server).ford().orElseThrow();
+            player.serverLevel().getEntitiesOfClass(DrownedKing.class, new AABB(river).inflate(LOADED)).forEach(DrownedKing::discard);
+            DrownedKing.rise(player.serverLevel(), river);
+            return said(context.getSource(), "the king rises at " + river.toShortString());
         }));
         trip.then(Commands.literal("worm").executes(context -> Sands.worm(context.getSource(), context.getSource().getPlayerOrException())));
         trip.then(Commands.literal("town").then(Commands.argument("floor", IntegerArgumentType.integer(1, Town.FLOORS))
@@ -75,7 +95,7 @@ public final class Jump {
             for (Trip.Kind kind : Trip.Kind.values()) {
                 state.station(kind).ifPresent(station -> line.append(", ").append(kind).append(' ').append(station.at().toShortString()).append(station.raised() ? "" : " not yet"));
             }
-            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).toString());
+            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).append(", ").append(Cliffs.where(context.getSource().getServer())).toString());
         }));
         return trip;
     }

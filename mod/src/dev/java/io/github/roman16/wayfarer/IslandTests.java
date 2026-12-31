@@ -1,6 +1,10 @@
 package io.github.roman16.wayfarer;
 
+import io.github.roman16.wayfarer.region.Layout;
+import io.github.roman16.wayfarer.region.RegionClimate;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -105,5 +109,30 @@ public final class IslandTests {
         int spacing = villages.placement() instanceof RandomSpreadStructurePlacement spread ? spread.spacing() : 0;
         helper.assertTrue(spacing == VILLAGE_SPACING * TIMES_AS_FAR, "villages stand " + spacing + " chunks apart, not " + VILLAGE_SPACING * TIMES_AS_FAR);
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void everyWorldHasAllEightRegionsWhereTheyBelong(GameTestHelper helper) {
+        NoiseGeneratorSettings settings = helper.getLevel().registryAccess().registryOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        Balance.Layout balance = Balance.get().layout();
+        for (long seed : SEEDS) {
+            RandomState state = RandomState.create(settings, helper.getLevel().registryAccess().lookupOrThrow(Registries.NOISE), seed);
+            Layout layout = RegionClimate.of(state).orElseThrow();
+            Map<Layout.Place, BlockPos> places = layout.places();
+            helper.assertTrue(places.keySet().equals(EnumSet.allOf(Layout.Place.class)), "seed " + seed + " has only " + places.keySet());
+            places.forEach((place, at) -> places.forEach((other, beside) -> {
+                int apart = place == Layout.Place.CASTLE || other == Layout.Place.CASTLE ? balance.castleApartBlocks() : balance.apartBlocks() - 128;
+                helper.assertTrue(place == other || Math.hypot(at.getX() - beside.getX(), at.getZ() - beside.getZ()) >= apart, "seed " + seed + " lays " + place + " and " + other + " into each other");
+            }));
+            helper.assertTrue(places.get(Layout.Place.SNOW).getZ() < 0 && places.get(Layout.Place.DESERT).getZ() > 0 && places.get(Layout.Place.JUNGLE).getZ() > 0, "seed " + seed + " has its snow in the south or its desert in the north");
+            BlockPos sands = places.get(Layout.Place.DESERT);
+            BlockPos snow = places.get(Layout.Place.SNOW);
+            helper.assertTrue(warmth(state, sands) > 0.55 && warmth(state, snow) < -0.45, "seed " + seed + " has a desert of " + warmth(state, sands) + " and snow of " + warmth(state, snow) + " warmth");
+        }
+        helper.succeed();
+    }
+
+    private static double warmth(RandomState state, BlockPos at) {
+        return Climate.unquantizeCoord(state.sampler().sample(QuartPos.fromBlock(at.getX()), 16, QuartPos.fromBlock(at.getZ())).temperature());
     }
 }

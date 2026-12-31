@@ -6,7 +6,7 @@ How a player finds their way across the island, and what a trip is made of.
 
 ### T1 Beams at night
 
-- Over every open shard stands a beam of light that reaches the sky (`story.md`, S2). It shows only while it is night, from any distance and with every graphics setting. Each has a colour of its own.
+- Over every open shard stands a beam of light that reaches the sky (`story.md`, S2). It shows only while it is night, from any distance and with every graphics setting. Each has a colour of its own: the forest's is green, the desert's blue, the coast's violet.
 - Rain hides the beams. The first night of a world is always clear.
 - By day there is no beam. The player has seen where it stood, against a hill or a river, and walks by what they remember.
 - **A trip:** in the evening the team pitches its tent on a hill, sees the beams and picks one; in the morning it walks. From one beam to the next is about 10 to 20 minutes on foot, so most trips include a night, and with it another look.
@@ -88,7 +88,7 @@ How a player finds their way across the island, and what a trip is made of.
 
 The trip to whichever beam a player walks to first. It passes when a player stops somewhere because they want to, not because they have to.
 
-- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest 3,000 to 4,000 blocks away and a blue one over a desert 3,000 to 5,000 blocks away, in another direction, and two lines on the screen say so and name the compass. He speaks of eight lights, and only these two stand until the other regions are built.
+- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest and a blue one over a desert, in different directions (`world.md`, W5), and two lines on the screen say so and name the compass. He speaks of eight lights, and only these two stand until the other regions are built.
   - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
 - **The stranger** sits by the player's fire during the first night, once he has buried the Wayfarer, and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
   - He is gone in the morning. Attacked, he runs.
@@ -131,6 +131,16 @@ The tower, the bridge and the grave exist once and lie on the way to the first b
 - **Leaving the game in the middle** finds the play not yet played, the wolf where it was and the raven at the player's side.
 
 **Why:** A second walk that repeats the first would show that the island is a corridor. Something funny, something that hunts and something that stays each change the walk in another way, and all three have to do with the dragon.
+
+### T12 The third trip
+
+Three things of its own again. What was missed on the walks before still comes.
+
+- **The horse that never sleeps** stands on a hill at night and looks at the player. Whoever walks up to it finds it gone and standing farther on. It belonged to the dying Wayfarer and looks for him, and it follows whoever has understood that to where he died, or to a fire laid like his. There it lies down for a night. In the morning the player lets it go or asks it to come along, and then has the fastest horse on the island. Its blanket wears his sign, eight stones in a ring and a ninth outside, and small stones can be made from cobblestone, so a fire like his can be laid anywhere. The voice says it never had a horse.
+- **The drowned king** stands in a river at night and pulls the player in with a chain. In the water he is strong, and on land he can hardly walk, so the player has to win the tug of war and get him ashore. Who stands still is reeled in, and who runs away from the river drags him out of it; there he lies helpless for a few seconds, while in the water most blows glance off. A raised shield turns the hook aside. His harpoon pulls enemies close.
+- **The meadow with the missing piece.** In an open meadow a round piece of ground is gone, cut clean, with half a tree at its edge. No birds and no wind are heard there, and nobody says a word about it. The player keeps half a stone, and whoever carries it walks without a sound.
+
+**Why:** The coast lies farthest from the start of the first five regions, so a horse comes at the right time, and a king who fights in water belongs on a walk to the sea. The meadow is known at once to who has been in the forest, and is only strange to who has not.
 
 ## Open
 

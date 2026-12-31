@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.client;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.desert.Breath;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Hearing;
@@ -140,6 +141,7 @@ public final class Trembling {
 
     @SubscribeEvent
     static void left(ClientPlayerNetworkEvent.LoggingOut event) {
+        Coast.know(Coast.Seen.NONE);
         Desert.know(Desert.Seen.NONE);
         before = 0;
         now = 0;

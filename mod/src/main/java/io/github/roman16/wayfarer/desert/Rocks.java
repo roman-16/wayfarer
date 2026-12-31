@@ -1,7 +1,8 @@
 package io.github.roman16.wayfarer.desert;
 
 import io.github.roman16.wayfarer.Balance;
-import io.github.roman16.wayfarer.region.DesertClimate;
+import io.github.roman16.wayfarer.region.Layout;
+import io.github.roman16.wayfarer.region.RegionClimate;
 import java.util.ArrayList;
 import java.util.IntSummaryStatistics;
 import java.util.List;
@@ -67,7 +68,7 @@ public final class Rocks extends Feature<NoneFeatureConfiguration> {
             x = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(x), CHUNK / 2);
             z = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(z), CHUNK / 2);
         }
-        double share = Math.hypot(x - middle.getX(), z - middle.getZ()) / Balance.get().desert().regionBlocks();
+        double share = Math.hypot(x - middle.getX(), z - middle.getZ()) / Balance.get().layout().regionBlocks();
         if (share > ROCKS_SHARE) {
             return Optional.empty();
         }
@@ -94,7 +95,7 @@ public final class Rocks extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Optional<BlockPos> middle = DesertClimate.laid();
+        Optional<BlockPos> middle = RegionClimate.laid().map(layout -> layout.at(Layout.Place.DESERT));
         if (middle.isEmpty()) {
             return false;
         }

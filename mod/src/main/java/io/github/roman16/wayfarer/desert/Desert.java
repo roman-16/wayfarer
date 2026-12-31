@@ -152,7 +152,7 @@ public final class Desert extends Region {
     }
 
     public boolean holds(double atX, double atZ, double share) {
-        return middle.filter(at -> Math.hypot(atX - at.getX(), atZ - at.getZ()) <= Balance.get().desert().regionBlocks() * share).isPresent();
+        return middle.filter(at -> Math.hypot(atX - at.getX(), atZ - at.getZ()) <= Balance.get().layout().regionBlocks() * share).isPresent();
     }
 
     double x() {

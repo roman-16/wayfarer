@@ -1,0 +1,6 @@
+{
+  "parent": "wayfarer:item/her_rod",
+  "textures": {
+    "layer0": "wayfarer:item/her_rod_cast"
+  }
+}

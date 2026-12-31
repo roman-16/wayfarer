@@ -1,6 +1,8 @@
 package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Pretend;
+import io.github.roman16.wayfarer.coast.Cliffs;
+import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -40,6 +43,8 @@ public final class Stage {
     public static final int APART = 512;
     public static final int NIGHT = 18000;
     private static final int GROUND = -61;
+    private static final int HILL = 20;
+    private static final int HILL_WIDE = 52;
     private static final int LOADED = 9;
     private static final int LONG = 6000;
     private static final int LOOK = 160;
@@ -54,7 +59,9 @@ public final class Stage {
     public final ServerLevel level;
     public final BlockPos middle;
     public final List<ServerPlayer> players = new ArrayList<>();
+    private int lifted;
     private final String run = Long.toString(System.nanoTime() % NAMES, Character.MAX_RADIX);
+    public final Coast coast = new Coast();
     public final Desert desert = new Desert();
     public final Forest forest = new Forest();
     public final Trip trip = new Trip();
@@ -67,6 +74,7 @@ public final class Stage {
         Drafts.forget();
         Evenings.stopped(null);
         Scenes.stopped(null);
+        Cliffs.forget();
         Sands.forget();
         Players.stopped(null);
         Walks.stopped(null);
@@ -83,6 +91,7 @@ public final class Stage {
         level.setRainLevel(0);
         load(middle);
         level.getServer().overworld().getDataStorage().set(Trip.NAME, trip);
+        level.getServer().overworld().getDataStorage().set(Coast.NAME, coast);
         level.getServer().overworld().getDataStorage().set(Desert.NAME, desert);
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
         trip.begin(middle.above());
@@ -157,7 +166,7 @@ public final class Stage {
     }
 
     public Vec3 at(double x, double z) {
-        return Vec3.atBottomCenterOf(middle.above()).add(x, 0, z);
+        return Vec3.atBottomCenterOf(middle.above(1 + lifted)).add(x, 0, z);
     }
 
     public ServerPlayer player(String name, Vec3 at, float yaw) {
@@ -169,6 +178,35 @@ public final class Stage {
         players.add(player);
         Pretend.told(player).clear();
         return player;
+    }
+
+    private Trip.Station hill() {
+        lifted = HILL;
+        for (BlockPos at : BlockPos.betweenClosed(middle.offset(-HILL_WIDE, 1, -HILL_WIDE), middle.offset(HILL_WIDE, HILL, HILL_WIDE))) {
+            level.setBlock(at, (at.getY() == middle.getY() + HILL ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Works.FLAGS);
+        }
+        return new Trip.Station(middle.above(HILL), Direction.EAST, false);
+    }
+
+    public BlockPos ford() {
+        Trip.Station place = hill();
+        trip.station(Trip.Kind.KING, new Trip.Station(Ford.raise(level, place), place.facing(), true));
+        return trip.ford().orElseThrow();
+    }
+
+    public BlockPos meadow() {
+        Trip.Station place = hill();
+        BlockPos hole = Meadow.raise(level, place);
+        trip.station(Trip.Kind.MEADOW, new Trip.Station(hole, place.facing(), true));
+        return hole;
+    }
+
+    public void rests(ServerPlayer player, BlockPos fire) {
+        trip.fire(player.getUUID(), fire);
+    }
+
+    public BlockPos wakes(ServerPlayer player) {
+        return trip.fire(player.getUUID()).orElseThrow();
     }
 
     Trip.Station station(Trip.Kind kind, Direction facing) {

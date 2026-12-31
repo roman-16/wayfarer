@@ -50,6 +50,15 @@ final class Bridge {
         return Land.ground(level, at.getX(), at.getZ()).getY();
     }
 
+    static BlockPos creek(ServerLevel level, Trip.Station station) {
+        BlockPos middle = Land.ground(level, station.at().getX(), station.at().getZ());
+        if (!level.getFluidState(middle).isEmpty()) {
+            return middle;
+        }
+        cut(level, middle, station.facing(), station.facing().getClockWise());
+        return middle.below();
+    }
+
     static void raise(ServerLevel level, Trip.Station station) {
         Direction along = station.facing();
         Direction side = along.getClockWise();

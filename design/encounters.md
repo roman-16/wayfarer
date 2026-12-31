@@ -16,7 +16,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | The old friend | An old Wayfarer who knew the dying man of the first evening wants to see the beams once more, and the player walks through a night with him | How much to ask | The dead man's name and his old cloak |
   | The house in the dark forest | Children from the burned town are locked in the cellar of a riders' house, and the player gets them out at night | Only the children, or also the book upstairs that names who works for the riders | A rider's coat that lets the player walk past riders |
   | The travelling players | They perform *The Knight and the Dragon* tonight, and their dragon is ill. The player plays it, and each friend gets a part | How to play it. The audience boos or claps | The dragon mask, which roars (`travel.md`, T11) |
-  | The horse that never sleeps | At night a horse stands on a hill and looks at the player, and cannot be caught. It belonged to the dying Wayfarer and looks for him. Led to where he died, it lies down there for a night | Let it go, or ask it to come along | The fastest horse on the island |
+  | The horse that never sleeps | At night a horse stands on a hill and looks at the player, and cannot be caught. It belonged to the dying Wayfarer and looks for him. Led to where he died, it lies down there for a night (`travel.md`, T12) | Let it go, or ask it to come along | The fastest horse on the island |
   | The man who counts | He counts the houses of his village every morning, one is missing, and nobody else remembers it. The place where it stood is empty (`story.md`, S19) | Whether to believe him | His list of houses |
 
 - **Two of them are clues about the voice** (`story.md`, S7). Before the truth they make a player who listens suspicious, and after it they are a last look at the real man, or a joke shared with the dragon.
@@ -42,7 +42,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | The two sisters | Fight as one: one blocks, the other strikes. When one falls, the other becomes faster | Separate them, with a door, a river or friends | Two short blades, one for each hand |
   | The archer in the treetops | Shoots before she is seen | Run from cover to cover; every shot tells where she is, and up close she is quickly beaten | Her bow, which shoots farther the longer it is drawn, through several enemies |
   | The stone giant | Looks like part of a ruin until something is taken from it. Slow, with blows that break walls | Climb the ruin and hit it from above | Its hammer, which throws enemies back |
-  | The drowned king | Stands in a river at night and pulls the player in with a chain. Stronger in the water, hardly able to walk on land | Win the tug of war and get him ashore | His harpoon, which pulls enemies close |
+  | The drowned king | Stands in a river at night and pulls the player in with a chain. Stronger in the water, hardly able to walk on land | Win the tug of war and get him ashore (`travel.md`, T12) | His harpoon, which pulls enemies close |
   | The reflection | Climbs out of a very still lake with the player's face and weapon, and does what they do | Do something they have not done in this fight before | A shield that throws arrows and blows back |
 
 - Nobody tells why the reflection exists. Under the ninth beam (`story.md`, S3) the player may think of it again.
@@ -57,7 +57,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | Find | What is there | The secret | What stays |
   |---|---|---|---|
   | The grave | A Wayfarer's last page (`travel.md`, T8) | Why the dragon is half blind, and what draws it | A dragon scale that keeps fire off |
-  | The meadow | A round piece of ground is missing (`story.md`, S19) | Something takes pieces of the world | Half a stone, cut smooth, that makes no sound: whoever carries it walks without one |
+  | The meadow | A round piece of ground is missing (`story.md`, S19; `travel.md`, T12) | Something takes pieces of the world | Half a stone, cut smooth, that makes no sound: whoever carries it walks without one |
   | The old agreement | A weathered stone with a claw mark as its signature: "No more than a hundred chimneys. Then it leaves us in peace." | There was an agreement, and people broke it | A seal: villages trust the player and give better prices |
   | The child's drawing | A dragon above a burned house, and everybody in front of it: "It roared three times. Then we were all outside." | It warns people before it burns | A music box: animals and monsters are calm while it plays |
   | The tip of the knife | A smith's diary: "It let us come very close. I think it trusted us." | How it lost its eye | The broken tip, which hurts the dragon more than any weapon |

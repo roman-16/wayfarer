@@ -138,19 +138,53 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ### R3 The coast
 
-- **The village** lies lower than the water. The sea stands around it like a wall of glass, and fish swim past above the rooftops. Only the shard holds it back.
-- **The shard** lies on a table in the middle of the village, and nobody guards it. The people invite the player to supper, a child shows them the fish behind the wall, and there is a bed for them. Here the people are the obstacle, the one exception to T3's rule that a shard never simply lies there.
+- **The village** lies on the sea floor, about 16 blocks below the water. The sea stands around it like a wall of glass, and fish swim past above the rooftops. Only the shard holds it back. A path leads down to it from the shore.
+- **The houses** are the boats the people once arrived in, turned upside down, with a door in the end. No other village on the island looks like this one.
+- **The shard** lies on a table in the middle of the village and glows violet, as its beam does, and nobody guards it. The people invite the player to supper, a child shows them the fish behind the wall and knows them by name, and there is a bed for them. One comes every evening, and the child calls her Bertha. Here the people are the obstacle, the one exception to T3's rule that a shard never simply lies there.
 
   ```text
   <Fisherman> It isn't ours. It was here before us. Eat first.
   ```
 
+- **The fisherwoman** is about twenty and the one the player gets to know. She fishes from her kitchen: she reaches through the wall of water beside her stove and pulls out a fish. She has always wanted to see what is up on the cliff, and she is the granddaughter of the old man who measures it.
+
+  ```text
+  <Fisherwoman> Grandpa measures the cliff every Sunday. Don't ask. Or do ask, he'd like that.
+  ```
+
 - **The decision.**
-  - *Taken at once:* the sea comes in. The people get out, and their village is gone.
+  - The first touch only makes the wall of water tremble and says what taking the shard does, since nobody should drown a village by a slip of the hand. The second takes it.
+  - *Taken at once:* the sea comes in, ring by ring from the outside, and up the path last. The people run up the path before it, whoever is slower swims, and their village is gone. They sit by the fire on the cliff, and when the player comes by again they live in huts with sails for roofs.
+
+    ```text
+    <Fisherwoman> I always wanted to leave. Not like this.
+    ```
+
   - *Left:* everything stays as it is.
-  - *Moved first:* there is space on the cliff above. The player builds and carries with the people until everyone lives up there, then takes the shard, and they watch together as the sea comes in. They lose their home and not each other.
-- The game never offers the third way as an answer. The hint is an old man who has been measuring the cliff for years. The voice calls it a waste of time.
-- **Edge cases:** a move that is only half done stays as it is, and the village waits; whoever takes the shard halfway loses what is still below, and the people get out all the same; everyone in the village when the wall falls is in the sea, the player too; in a team everybody's work counts, and the first to take the shard takes it for all.
+  - *Moved first:* there is space on the cliff above. The player builds there until everyone lives up there, then takes the shard, and they watch together as the sea comes in. They lose their home and not each other.
+- **The move.** Each of the four families needs a house on the cliff: walls, a roof, a door and enough beds. What it looks like is the player's own. When one is finished the family comes up the path with its things and says what it thinks. Alone it takes about half an hour, and in a team everyone can build one. The old man has marked four plots on the cliff, and he says what a house still lacks as soon as a bed stands in it.
+  - A house is finished when it has a door, enough beds and a closed roof. It may be of any material and shape, dug into the ground too, and openings the size of a window do not matter.
+
+  ```text
+  <Fisherman> It's crooked.
+  <Fisherwoman> It's dry.
+  ```
+
+- The game never offers the third way as an answer. The hint is the old man who has been measuring the cliff for years, and his granddaughter who mentions it. The voice calls it a waste of time.
+- **Later.**
+  - *The people live in the big town* in the middle of the island (R8), which the team keeps passing. After a shard taken at once the families have a yard behind the market. After the move they still live on the cliff, and the fisherwoman has a stall there and saves the best fish for the player.
+
+    ```text
+    <Fisherwoman> The fish here come in crates. They don't even look at you.
+    ```
+
+  - *The drowned village* can be dived to, since the coast's shard lets the player breathe under water (`travel.md`, T6). The table is still laid and fish swim through the kitchen. Bertha is there too and swims in circles. Caught in a bucket and brought to the child, who has dug her a pond, she earns the player the fisherwoman's rod, which catches fish much faster than any other.
+
+    ```text
+    <Child> She's got fatter.
+    ```
+
+- **Edge cases:** until the big town stands in the game, the families live in huts on the cliff; whoever comes for Bertha without a bucket finds her there the next time; Bertha swims home when she is let go anywhere else; a house that is torn down is still theirs, and they complain; a village whose shard was left can still be moved later; a move that is only half done stays as it is, and the village waits; whoever takes the shard halfway loses what is still below, and the people get out all the same; everyone in the village when the wall falls is in the sea, the player too; in a team everybody's work counts, and the first to take the shard takes it for all.
 
 **Why:** The easiest shard to reach is the hardest to take, which no lock could do. Whoever sees the wall knows the price without being told. A third way that has to be thought of and worked for rewards the player who cares, in a game that is about building.
 
@@ -247,20 +281,20 @@ The land around each of the eight shards: who lived there, who the player meets,
   <Lord> As long as I wear this, ten thousand people sleep soundly. And you?
   ```
 
+- **The town stands in the middle of the island,** close to where the game begins (`world.md`, W5). From the first day its gates are open: the team trades there and gets to know its people.
 - **The way to the crown** is the player's own: win him over, steal the crown at night, or challenge him to a duel. Whoever the player has helped helps now: the captain from the jungle opens a side gate, and the man in grey has told how the guards change. Without them it is harder and still possible.
 - **The decision.**
   - *Left:* the deal stands, and the town sleeps soundly. The dragon says what it thinks of that, warmly to a player who has treated it well and in few words to any other.
   - *Taken:* the lord has nothing left to bargain with, and the dragon decides about the town. The player can ask it. If they have treated it well (`story.md`, S16), it listens and goes on guarding them. If not, the people have to leave, and the player sees them on the roads with their carts.
 - So the player learns shortly before the end how the dragon feels about them, and whether they can become its eyes (`story.md`, S8).
-- **Edge cases:** before its beam rises the gates are open for traders and the lord is out with his riders, so the player can look around and nothing more; whoever is caught stealing can still talk or fight; who loses the duel wakes at their last campfire and can try another way; a friend from an earlier region who is dead or was let down does not come; in a team each player can try a way of their own, and the first who has the crown has it for all.
+- **Edge cases:** before its beam rises the lord is out with his riders and the crown with him, so the town can be walked and traded in and nothing more; whoever is caught stealing can still talk or fight; who loses the duel wakes at their last campfire and can try another way; a friend from an earlier region who is dead or was let down does not come; in a team each player can try a way of their own, and the first who has the crown has it for all.
 
-**Why:** The deal explains in one sentence who the riders are, why one town may grow and why its beam comes last. The man who made it is not simply wrong, and all the others pay for it, which shows what giving the eye back would mean. The last region asks for everything the player has done, so the journey comes together before it ends. A dragon that can be asked makes the fourth ending visible before anyone has to choose it.
+**Why:** The deal explains in one sentence who the riders are, why one town may grow and why its beam comes last. The man who made it is not simply wrong, and all the others pay for it, which shows what giving the eye back would mean. The last region asks for everything the player has done, so the journey comes together before it ends. A dragon that can be asked makes the fourth ending visible before anyone has to choose it. A town the team has passed for ten hours is no stranger when its fate is decided.
 
 ## Open
 
-- **R11 More of the coast.** Who in the village the player gets to know, what has to be built and carried for the move, and what a player finds who comes back later.
 - **R12 More of the jungle.** Which locks and traps, what counts as dear enough and what happens when the player owns nothing that is, and where the captain is met again.
 - **R13 More of the mountains.** What the player reads to her, what the books say about the eye and the dragon, and who else may come to live with her.
 - **R14 More of the snow.** What the player lights the old fires with, who of the Frost Folk they get to know, and whether they tell them who the thief was.
 - **R15 More of the burned town.** Whether the dragon spares the houses while it is above the tower, what the player can win for the people by talking to it, and who among them they get to know.
-- **R16 More of the castle.** What each of the three ways asks of the player, what becomes of the lord and his riders without the crown, and whether the dragon burns the empty town.
+- **R16 More of the castle.** Who in the town the player gets to know over the whole game, what they see of the dragon that guards it every night (`story.md`, S15) as long as they do not know about the deal, what each of the three ways asks of the player, what becomes of the lord and his riders without the crown, and whether the dragon burns the empty town.

@@ -4,6 +4,7 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Knight;
 import io.github.roman16.wayfarer.people.Rider;
+import io.github.roman16.wayfarer.walk.DrownedKing;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -55,7 +56,7 @@ public final class LongswordItem extends SwordItem {
         }
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         for (LivingEntity other : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(REACH, 1, REACH))) {
-            boolean hostile = other instanceof Enemy || other instanceof Knight || other instanceof Rider || other instanceof Mob mob && mob.getTarget() instanceof Player;
+            boolean hostile = other instanceof Enemy || other instanceof DrownedKing || other instanceof Knight || other instanceof Rider || other instanceof Mob mob && mob.getTarget() instanceof Player;
             if (hostile && other != event.getTarget() && other.distanceToSqr(player) <= REACH * REACH
                     && Mth.degreesDifferenceAbs(Compasses.yaw(player.position(), other.position()), player.getYRot()) <= ARC_DEGREES) {
                 other.hurt(player.damageSources().playerAttack(player), damage);

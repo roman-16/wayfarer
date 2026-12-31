@@ -11,27 +11,30 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.phys.Vec3;
 
 public final class Land {
+    static final List<TagKey<Biome>> OPEN = List.of(Tags.Biomes.IS_BADLANDS, Tags.Biomes.IS_PLAINS, Tags.Biomes.IS_SAVANNA, Tags.Biomes.IS_SPARSE_VEGETATION);
     private static final int CELL = 8;
     private static final int BIOME_HEIGHT = 64;
 
     private final ChunkGenerator generator;
     private final LevelHeightAccessor height;
     private final RandomState random;
+    private final Map<Long, Integer> floors = new ConcurrentHashMap<>();
     private final Map<Long, Integer> surfaces = new ConcurrentHashMap<>();
-    private final Map<Long, Boolean> wet = new ConcurrentHashMap<>();
 
     public Land(ServerLevel level) {
         this.generator = level.getChunkSource().getGenerator();
@@ -54,11 +57,15 @@ public final class Land {
         return surface((int) Math.round(at.x), (int) Math.round(at.z));
     }
 
-    public boolean wet(int x, int z) {
+    public int floor(int x, int z) {
         int cellX = Math.floorDiv(x, CELL) * CELL;
         int cellZ = Math.floorDiv(z, CELL) * CELL;
-        return wet.computeIfAbsent(BlockPos.asLong(cellX, 0, cellZ),
-                key -> generator.getBaseHeight(cellX, cellZ, Heightmap.Types.OCEAN_FLOOR_WG, height, random) - 1 < surface(cellX, cellZ));
+        return floors.computeIfAbsent(BlockPos.asLong(cellX, 0, cellZ),
+                key -> generator.getBaseHeight(cellX, cellZ, Heightmap.Types.OCEAN_FLOOR_WG, height, random) - 1);
+    }
+
+    public boolean wet(int x, int z) {
+        return floor(x, z) < surface(x, z);
     }
 
     public boolean wet(Vec3 at) {
@@ -74,6 +81,11 @@ public final class Land {
 
     Holder<Biome> below(int x, int y, int z) {
         return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), random.sampler());
+    }
+
+    public boolean open(int x, int z) {
+        Holder<Biome> biome = biome(x, z);
+        return OPEN.stream().anyMatch(biome::is);
     }
 
     public boolean sea(int x, int z) {

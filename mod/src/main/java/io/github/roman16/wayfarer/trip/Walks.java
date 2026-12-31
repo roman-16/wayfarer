@@ -2,10 +2,13 @@ package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.coast.Coast;
+import io.github.roman16.wayfarer.coast.Hollow;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
+import io.github.roman16.wayfarer.walk.LostHorse;
 import io.github.roman16.wayfarer.walk.OldWolf;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -44,7 +47,10 @@ final class Walks {
     private Walks() {}
 
     private enum Remark {
+        HOOVES("hooves"),
         WOLF("wolf"),
+        HOUSES("houses"),
+        SEA("sea"),
         FELL("fell"),
         FIGHT("fight"),
         DUNES("dunes"),
@@ -105,10 +111,13 @@ final class Walks {
             case FIGHT, FIGHT_AGAIN -> fought.containsKey(player.getUUID()) && calm && (remark == Remark.FIGHT || trip.said("walk.fight"));
             case FOREST -> level.getBiome(at).is(BiomeTags.IS_FOREST) && !under && time < 11000;
             case HIGH -> at.getY() > 150 && level.canSeeSky(at);
+            case HOUSES -> Coast.of(level.getServer()).builds();
+            case HOOVES -> !level.getEntitiesOfClass(LostHorse.class, player.getBoundingBox().inflate(LISTENS_BLOCKS), horse -> horse.mood() == LostHorse.Mood.SEEKS).isEmpty();
             case HORSE -> player.getVehicle() instanceof AbstractHorse;
             case NIGHT -> time > 13600 && time < 20000 && !under;
             case PEOPLE -> !level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(LISTENS_BLOCKS)).isEmpty();
             case RAIN -> level.isRainingAt(at.above());
+            case SEA -> !Coast.of(level.getServer()).done() && Coast.of(level.getServer()).hollow().filter(hollow -> hollow.path(player.getX(), player.getZ()) && player.getY() < Hollow.SEA - 4).isPresent();
             case STILL -> still.getOrDefault(player.getUUID(), 0) == STILL_SECONDS;
             case WATER -> player.isInWater();
             case WOLF -> level.getEntitiesOfClass(OldWolf.class, player.getBoundingBox().inflate(LISTENS_BLOCKS)).stream().anyMatch(wolf -> !wolf.hasLineOfSight(player) || wolf.distanceTo(player) < 26);

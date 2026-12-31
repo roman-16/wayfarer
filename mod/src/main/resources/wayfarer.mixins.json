@@ -16,13 +16,15 @@
     "SeedGenWorldgenMixin",
     "SodiumConfigOrderMixin",
     "SoundEngineMixin",
-    "TravelersTitlesMixin"
+    "TravelersTitlesMixin",
+    "WaterfallsMixin"
   ],
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
     "ContinentsMixin",
     "FarViewIdleMixin",
+    "FlowingFluidMixin",
     "MobCategoryCapMixin",
     "PlayerMixin",
     "RandomStateMixin",

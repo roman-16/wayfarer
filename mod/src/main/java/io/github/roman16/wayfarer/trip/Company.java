@@ -1,10 +1,11 @@
 package io.github.roman16.wayfarer.trip;
 
+import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.region.Regions;
-import io.github.roman16.wayfarer.talk.Talk.Answer;
 import io.github.roman16.wayfarer.talk.Talk;
+import io.github.roman16.wayfarer.talk.Talk.Answer;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
 import io.github.roman16.wayfarer.town.Forest;
@@ -28,6 +29,7 @@ public final class Company {
     private static final String SEEN = "voice.seen";
     private static final String SENTENCE = "voice.sentence";
     private static final String TAKE = "voice.take";
+    private static final String THIRD = "voice.third";
 
     private Company() {}
 
@@ -47,13 +49,20 @@ public final class Company {
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.NARRATOR, "gift.wayfarer." + region.id()).then(() -> trip.say(gift(region))));
             return;
         }
-        if (Singers.moment(server) || server.getPlayerList().getPlayers().stream().anyMatch(Talks::hears)) {
+        if (Singers.moment(server) || Speech.moment(server.overworld()) || server.getPlayerList().getPlayers().stream().anyMatch(Talks::hears)) {
             return;
         }
         boolean taken = regions.stream().anyMatch(Region::gift);
         if (!trip.said(FIRST) && (taken || regions.stream().anyMatch(region -> region.shard() == Region.Shard.LEFT))) {
             Talk talk = Talk.everywhere(Voice.WAYFARER, server);
             Talks.start((taken ? talk.say(Voice.WAYFARER, "voice.wayfarer.one").say(Voice.WAYFARER, "voice.wayfarer.gasp") : talk.say(Voice.WAYFARER, "voice.wayfarer.left")).then(() -> trip.say(FIRST)));
+            return;
+        }
+        if (!trip.said(THIRD) && regions.stream().filter(Region::gift).count() > 2) {
+            Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.three").then(() -> {
+                trip.say(SECOND);
+                trip.say(THIRD);
+            }));
             return;
         }
         if (!trip.said(SECOND) && regions.stream().filter(Region::gift).count() > 1) {

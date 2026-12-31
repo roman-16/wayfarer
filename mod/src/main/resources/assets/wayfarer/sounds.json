@@ -24,6 +24,32 @@
       }
     ]
   },
+  "king_falls": {
+    "subtitle": "subtitles.wayfarer.king_falls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.death",
+        "type": "event",
+        "pitch": 0.45
+      }
+    ]
+  },
+  "king_rises": {
+    "subtitle": "subtitles.wayfarer.king_rises",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.ambient_water",
+        "type": "event",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:entity.elder_guardian.curse",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ]
+  },
   "mask_roars": {
     "subtitle": "subtitles.wayfarer.mask_roars",
     "sounds": [
@@ -46,6 +72,36 @@
         "name": "minecraft:entity.parrot.imitate.vex",
         "type": "event",
         "pitch": 0.5
+      }
+    ]
+  },
+  "sea_creaks": {
+    "subtitle": "subtitles.wayfarer.sea_creaks",
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.ambient",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient.underwater.loop.additions",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "sea_falls": {
+    "subtitle": "subtitles.wayfarer.sea_falls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.splash.high_speed",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity.generic.splash",
+        "type": "event",
+        "pitch": 0.45
       }
     ]
   },

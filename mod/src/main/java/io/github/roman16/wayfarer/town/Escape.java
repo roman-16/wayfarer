@@ -5,6 +5,7 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
+import io.github.roman16.wayfarer.trip.Meadow;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -277,6 +278,10 @@ public final class Escape {
     }
 
     private static BlockPos find(ServerLevel level, BlockPos from) {
+        Optional<BlockPos> meadow = Meadow.edge(level, from);
+        if (meadow.isPresent()) {
+            return meadow.get();
+        }
         Forest forest = Forest.of(level.getServer());
         Optional<Town.Way> way = forest.way();
         int rim = way.map(town -> town.site().middle().getY()).orElse(from.getY());

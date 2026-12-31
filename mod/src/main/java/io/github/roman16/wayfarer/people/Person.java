@@ -1,5 +1,6 @@
 package io.github.roman16.wayfarer.people;
 
+import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.trip.Evenings;
 import io.github.roman16.wayfarer.trip.OldWoman;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -38,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Person extends PathfinderMob {
     private static final EntityDataAccessor<String> POSTURE = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> WHO = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
-    public static final float CHILD = 0.72f;
+    public static final float SMALL = 0.72f;
     private static final double LEAVE_PACE = 1.1;
     private static final double RUN_PACE = 1.5;
     private static final int LEAVE_BLOCKS = 16;
@@ -59,9 +61,14 @@ public final class Person extends PathfinderMob {
 
     public enum Who {
         BARD,
+        BOATBUILDER,
+        CHILD,
+        COOK,
         DESERTER,
         DRUMMER,
         FATHER,
+        FISHERMAN,
+        FISHERWOMAN,
         GIRL,
         GUEST_BAKER,
         GUEST_FARMER,
@@ -70,15 +77,28 @@ public final class Person extends PathfinderMob {
         GUEST_SHEPHERD,
         KNIGHT_PLAYER,
         LEADING_LADY,
+        MEASURER,
+        NET_MENDER,
+        OLDER_TWIN,
         OLD_SINGER,
         OLD_WOMAN,
         SICK_PLAYER,
         SINGER,
         STRANGER,
-        WAYFARER;
+        WAYFARER,
+        YOUNGER_TWIN;
 
+        private static final Set<Who> FISHERS = EnumSet.of(BOATBUILDER, CHILD, COOK, FISHERMAN, FISHERWOMAN, MEASURER, NET_MENDER, OLDER_TWIN, YOUNGER_TWIN);
         private static final Set<Who> PLAYERS = EnumSet.of(BARD, KNIGHT_PLAYER, LEADING_LADY, SICK_PLAYER);
         private static final Set<Who> SINGERS = EnumSet.of(DRUMMER, FATHER, GIRL, OLD_SINGER, SINGER);
+
+        public boolean child() {
+            return this == CHILD || this == GIRL;
+        }
+
+        public boolean fishes() {
+            return FISHERS.contains(this);
+        }
 
         public boolean guest() {
             return name().startsWith("GUEST");
@@ -106,7 +126,7 @@ public final class Person extends PathfinderMob {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.3);
+        return createMobAttributes().add(Attributes.FOLLOW_RANGE, 48).add(Attributes.MOVEMENT_SPEED, 0.3);
     }
 
     @Override
@@ -119,6 +139,7 @@ public final class Person extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, LOOK_BLOCKS, 1) {
             @Override
             public boolean canUse() {
@@ -149,7 +170,7 @@ public final class Person extends PathfinderMob {
     }
 
     private boolean untouchable() {
-        return who() == Who.OLD_WOMAN || who() == Who.WAYFARER || who().sings() || who().plays() || who().guest();
+        return who() == Who.OLD_WOMAN || who() == Who.WAYFARER || who().fishes() || who().sings() || who().plays() || who().guest();
     }
 
     public boolean leaving() {
@@ -188,6 +209,7 @@ public final class Person extends PathfinderMob {
                 case DESERTER, STRANGER -> Scenes.greet(this, visitor);
                 case OLD_WOMAN -> OldWoman.greet(this, visitor);
                 case WAYFARER -> Evenings.offered(this, visitor);
+                case BOATBUILDER, CHILD, COOK, FISHERMAN, FISHERWOMAN, MEASURER, NET_MENDER, OLDER_TWIN, YOUNGER_TWIN -> Speech.greet(this, visitor);
                 case DRUMMER, FATHER, GIRL, OLD_SINGER, SINGER -> Singers.greet(this, visitor);
                 case BARD, GUEST_BAKER, GUEST_FARMER, GUEST_GRANDMOTHER, GUEST_MILLER, GUEST_SHEPHERD, KNIGHT_PLAYER, LEADING_LADY, SICK_PLAYER -> Players.greet(this, visitor);
             }
@@ -198,7 +220,7 @@ public final class Person extends PathfinderMob {
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
         EntityDimensions usual = super.getDefaultDimensions(pose);
-        return who() == Who.GIRL ? usual.scale(CHILD) : usual;
+        return who().child() ? usual.scale(SMALL) : usual;
     }
 
     @Override

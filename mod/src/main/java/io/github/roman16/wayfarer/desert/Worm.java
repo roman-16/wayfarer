@@ -206,7 +206,7 @@ public final class Worm {
 
     private static Vec3 waypoint(ServerLevel level, Desert desert) {
         BlockPos middle = desert.middle().orElseThrow();
-        int region = Balance.get().desert().regionBlocks();
+        int region = Balance.get().layout().regionBlocks();
         double angle = level.getRandom().nextDouble() * Math.PI * 2;
         List<ServerPlayer> guests = level.getPlayers(player -> !player.isSpectator() && desert.holds(player.getX(), player.getZ(), 1));
         if (!guests.isEmpty() && level.getRandom().nextBoolean()) {

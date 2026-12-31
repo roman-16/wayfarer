@@ -15,6 +15,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -51,6 +52,8 @@ final class Looks {
             for (Item flame : List.of(Items.LANTERN, Items.SOUL_LANTERN, Items.SOUL_TORCH, Items.TORCH)) {
                 ItemProperties.register(flame, Wayfarer.id("cold"), (stack, level, entity, seed) -> holder(entity).filter(Flames::cold).isPresent() ? 1 : 0);
             }
+            ItemProperties.register(Things.HER_ROD.get(), ResourceLocation.withDefaultNamespace("cast"),
+                    (stack, level, entity, seed) -> entity instanceof Player player && player.fishing != null && (player.getMainHandItem() == stack || player.getOffhandItem() == stack && !player.getMainHandItem().is(stack.getItem())) ? 1 : 0);
             ItemProperties.register(Things.DIGGERS_LAMP_ITEM.get(), Wayfarer.id("out"), (stack, level, entity, seed) -> holder(entity).filter(holder -> HeldLight.lamp(holder) > 0).isPresent() ? 0 : 1);
         });
     }
@@ -69,11 +72,15 @@ final class Looks {
 
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(Things.BERTHA.get(), BerthaRenderer::new);
+        event.registerEntityRenderer(Things.DROWNED_KING.get(), DrownedKingRenderer::new);
+        event.registerEntityRenderer(Things.HOOK.get(), HookRenderer::new);
         event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);
+        event.registerEntityRenderer(Things.LOST_HORSE.get(), LostHorseRenderer::new);
         event.registerEntityRenderer(Things.OLD_WOLF.get(), OldWolfRenderer::new);
         event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
         event.registerEntityRenderer(Things.PERSON.get(),
-                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + ".png"), Person::posture, person -> person.who() == Person.Who.GIRL ? Person.CHILD : 1));
+                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + (person.isSleeping() ? "_asleep" : "") + ".png"), Person::posture, person -> person.who().child() ? Person.SMALL : 1));
         event.registerEntityRenderer(Things.RAVEN.get(), RavenRenderer::new);
         event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> Person.Posture.STANDING, rider -> 1f));
         event.registerEntityRenderer(Things.SAND_WORM.get(), SandWormRenderer::new);

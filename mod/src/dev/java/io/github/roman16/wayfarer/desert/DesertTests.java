@@ -5,11 +5,9 @@ import static io.github.roman16.wayfarer.trip.Stage.count;
 import static io.github.roman16.wayfarer.trip.Stage.heard;
 import static io.github.roman16.wayfarer.trip.Stage.offered;
 
-import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person;
-import io.github.roman16.wayfarer.region.DesertClimate;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.trip.Stage;
@@ -19,9 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -31,12 +26,9 @@ import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
-import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -379,24 +371,6 @@ public final class DesertTests {
         CompoundTag saved = stage.desert.save(new CompoundTag(), stage.level.registryAccess());
         CompoundTag again = Desert.load(saved, stage.level.registryAccess()).save(new CompoundTag(), stage.level.registryAccess());
         helper.assertTrue(saved.equals(again), "read back as " + again + ", saved as " + saved);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void everySeedHasItsDesertAtTheSamePlaceEveryTime(GameTestHelper helper) {
-        RegistryAccess registries = helper.getLevel().registryAccess();
-        NoiseGeneratorSettings settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-        Balance.Desert balance = Balance.get().desert();
-        for (long seed : new long[] {1, 2, 3}) {
-            RandomState state = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed);
-            BlockPos middle = DesertClimate.place(state).orElseThrow();
-            BlockPos again = DesertClimate.place(RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed)).orElseThrow();
-            helper.assertTrue(middle.equals(again), "seed " + seed + " lays its desert at " + middle + " and then at " + again);
-            double out = Math.hypot(middle.getX(), middle.getZ());
-            helper.assertTrue(out > balance.nearestBlocks() - 2 && out < balance.farthestBlocks() + 2, "seed " + seed + " lays its desert " + out + " blocks out");
-            float heat = Climate.unquantizeCoord(state.sampler().sample(QuartPos.fromBlock(middle.getX()), 16, QuartPos.fromBlock(middle.getZ())).temperature());
-            helper.assertTrue(heat > 0.55, "seed " + seed + " has a desert of " + heat + " heat");
-        }
         helper.succeed();
     }
 }

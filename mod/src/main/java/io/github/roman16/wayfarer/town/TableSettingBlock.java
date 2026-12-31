@@ -10,13 +10,17 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public final class TableSettingBlock extends HorizontalDirectionalBlock {
+public final class TableSettingBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
     public static final EnumProperty<Food> FOOD = EnumProperty.create("food", Food.class);
     private static final MapCodec<TableSettingBlock> CODEC = simpleCodec(TableSettingBlock::new);
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 3, 13);
@@ -40,7 +44,7 @@ public final class TableSettingBlock extends HorizontalDirectionalBlock {
 
     public TableSettingBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(FOOD, Food.EMPTY));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(FOOD, Food.EMPTY).setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     @Override
@@ -50,7 +54,12 @@ public final class TableSettingBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FOOD);
+        builder.add(BlockStateProperties.WATERLOGGED, FACING, FOOD);
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override

@@ -32,7 +32,7 @@ public final class Burden {
 
     @SubscribeEvent
     static void joins(EntityJoinLevelEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || !(mob instanceof Enemy || mob instanceof Knight || mob instanceof OldWolf || mob instanceof Rider)) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || !(mob instanceof DrownedKing || mob instanceof Enemy || mob instanceof Knight || mob instanceof OldWolf || mob instanceof Rider)) {
             return;
         }
         double more = more(level.getServer());
