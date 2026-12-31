@@ -1,0 +1,6 @@
+{
+  "parent": "wayfarer:item/her_bow",
+  "textures": {
+    "layer0": "wayfarer:item/her_bow_pulling_2"
+  }
+}

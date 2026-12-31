@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 final class Chains {
-    private static final ResourceLocation LINKS = ResourceLocation.withDefaultNamespace("textures/block/chain.png");
+    static final ResourceLocation LINKS = ResourceLocation.withDefaultNamespace("textures/block/chain.png");
     private static final double SAGS = 0.05;
     private static final float HALF = 1.5f / 16;
     private static final int PIECES = 12;
@@ -24,8 +24,8 @@ final class Chains {
         return from.lerp(to, share).subtract(0, slack * 4 * share * (1 - share), 0);
     }
 
-    static void draw(PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to, int light) {
-        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(LINKS));
+    static void draw(PoseStack pose, MultiBufferSource buffers, ResourceLocation texture, Vec3 from, Vec3 to, int light) {
+        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
         double length = to.subtract(from).length();
         double slack = length * SAGS;
         Vec3 way = to.subtract(from).normalize();

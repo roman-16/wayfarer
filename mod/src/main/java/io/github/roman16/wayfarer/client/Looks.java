@@ -6,6 +6,7 @@ import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.town.Flames;
 import io.github.roman16.wayfarer.trip.Compasses;
+import io.github.roman16.wayfarer.walk.HerBowItem;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -52,6 +53,8 @@ final class Looks {
             for (Item flame : List.of(Items.LANTERN, Items.SOUL_LANTERN, Items.SOUL_TORCH, Items.TORCH)) {
                 ItemProperties.register(flame, Wayfarer.id("cold"), (stack, level, entity, seed) -> holder(entity).filter(Flames::cold).isPresent() ? 1 : 0);
             }
+            ItemProperties.register(Things.HER_BOW.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) -> entity == null || entity.getUseItem() != stack ? 0 : HerBowItem.drawn(stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()));
+            ItemProperties.register(Things.HER_BOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0);
             ItemProperties.register(Things.HER_ROD.get(), ResourceLocation.withDefaultNamespace("cast"),
                     (stack, level, entity, seed) -> entity instanceof Player player && player.fishing != null && (player.getMainHandItem() == stack || player.getOffhandItem() == stack && !player.getMainHandItem().is(stack.getItem())) ? 1 : 0);
             ItemProperties.register(Things.DIGGERS_LAMP_ITEM.get(), Wayfarer.id("out"), (stack, level, entity, seed) -> holder(entity).filter(holder -> HeldLight.lamp(holder) > 0).isPresent() ? 0 : 1);
@@ -79,12 +82,17 @@ final class Looks {
         event.registerEntityRenderer(Things.LOST_HORSE.get(), LostHorseRenderer::new);
         event.registerEntityRenderer(Things.OLD_WOLF.get(), OldWolfRenderer::new);
         event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
-        event.registerEntityRenderer(Things.PERSON.get(),
-                context -> new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + person.who().id() + (person.isSleeping() ? "_asleep" : "") + ".png"), Person::posture, person -> person.who().child() ? Person.SMALL : 1));
+        event.registerEntityRenderer(Things.PERSON.get(), context -> {
+            FolkRenderer<Person> folk = new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + MaskLayer.skin(person) + (person.isSleeping() ? "_asleep" : "") + ".png"), Person::posture, person -> person.who().child() ? Person.SMALL : 1);
+            folk.addLayer(new MaskLayer(folk));
+            return folk;
+        });
         event.registerEntityRenderer(Things.RAVEN.get(), RavenRenderer::new);
-        event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> Person.Posture.STANDING, rider -> 1f));
+        event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> rider.sits() ? Person.Posture.SITTING : Person.Posture.STANDING, rider -> 1f));
+        event.registerEntityRenderer(Things.ROPE.get(), RopeRenderer::new);
         event.registerEntityRenderer(Things.SAND_WORM.get(), SandWormRenderer::new);
         event.registerEntityRenderer(Things.SCORCH.get(), ScorchRenderer::new);
+        event.registerEntityRenderer(Things.TREE_ARCHER.get(), TreeArcherRenderer::new);
     }
 
     @SubscribeEvent

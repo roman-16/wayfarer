@@ -116,9 +116,14 @@ public final class Talks {
 
     private static void close(Talk talk, ServerPlayer player) {
         if (asking.remove(player.getUUID(), talk)) {
-            running.keySet().stream().filter(other -> other != talk && !other.standing().isEmpty() && other.audience().contains(player)).findFirst()
+            running.keySet().stream().filter(other -> other != talk && other.waitsFor(player) && other.audience().contains(player)).findFirst()
                     .ifPresentOrElse(other -> ask(other, player), () -> PacketDistributor.sendToPlayer(player, new Offered(List.of())));
         }
+    }
+
+    static void agrees(Talk talk, ServerPlayer by, Component answer) {
+        close(talk, by);
+        talk.audience().stream().filter(player -> player != by).forEach(player -> PacketDistributor.sendToPlayer(player, new Heard(by.getDisplayName(), Voice.NARRATOR.colour(), answer, Balance.get().talk().leastTicks())));
     }
 
     static void chosen(Talk talk, ServerPlayer by, Component answer) {
@@ -146,7 +151,7 @@ public final class Talks {
         Set<UUID> now = new HashSet<>();
         for (ServerPlayer player : talk.audience()) {
             now.add(player.getUUID());
-            if (!present.contains(player.getUUID()) && !talk.standing().isEmpty()) {
+            if (!present.contains(player.getUUID()) && talk.waitsFor(player)) {
                 ask(talk, player);
             }
         }

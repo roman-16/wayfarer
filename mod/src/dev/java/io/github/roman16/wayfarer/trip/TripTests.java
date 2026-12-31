@@ -4,10 +4,10 @@ import static io.github.roman16.wayfarer.trip.Stage.AFTERNOON;
 import static io.github.roman16.wayfarer.trip.Stage.APART;
 import static io.github.roman16.wayfarer.trip.Stage.NIGHT;
 import static io.github.roman16.wayfarer.trip.Stage.count;
+import static io.github.roman16.wayfarer.trip.Stage.free;
 import static io.github.roman16.wayfarer.trip.Stage.heard;
 import static io.github.roman16.wayfarer.trip.Stage.offered;
 import static io.github.roman16.wayfarer.trip.Stage.stands;
-import static io.github.roman16.wayfarer.trip.Stage.free;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Pretend;

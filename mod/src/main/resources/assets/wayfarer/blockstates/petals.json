@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wayfarer:block/petals"
+      },
+      {
+        "model": "wayfarer:block/petals",
+        "y": 90
+      },
+      {
+        "model": "wayfarer:block/petals",
+        "y": 180
+      },
+      {
+        "model": "wayfarer:block/petals",
+        "y": 270
+      }
+    ]
+  }
+}

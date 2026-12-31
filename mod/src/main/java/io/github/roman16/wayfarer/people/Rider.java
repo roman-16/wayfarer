@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.people;
 
 import io.github.roman16.wayfarer.Balance;
+import io.github.roman16.wayfarer.trip.Guards;
 import io.github.roman16.wayfarer.trip.Scenes;
 import io.github.roman16.wayfarer.walk.Burden;
 import net.minecraft.nbt.CompoundTag;
@@ -31,8 +32,10 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Rider extends PathfinderMob {
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Rider.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> SITS = SynchedEntityData.defineId(Rider.class, EntityDataSerializers.BOOLEAN);
     private static final double CHASE_PACE = 1.15;
     private static final double RIDE_PACE = 1.6;
+    private static final double ROUND_PACE = 0.7;
     private static final int PATH_TICKS = 20;
     private static final int SEE_BLOCKS = 32;
     private static final int UNSEEN_BLOCKS = 56;
@@ -40,6 +43,7 @@ public final class Rider extends PathfinderMob {
     public static final int LOOKS = 3;
 
     private boolean angry;
+    private boolean guards;
     private boolean leaving;
     private Vec3 away = new Vec3(1, 0, 0);
 
@@ -67,14 +71,43 @@ public final class Rider extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(LOOK, 0);
+        builder.define(SITS, false);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, CHASE_PACE, true));
-        goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, SEE_BLOCKS, 1));
+        goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, SEE_BLOCKS, 1) {
+            @Override
+            public boolean canUse() {
+                return !guards && super.canUse();
+            }
+        });
         targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
+    }
+
+    public void guard() {
+        guards = true;
+    }
+
+    public boolean sits() {
+        return entityData.get(SITS);
+    }
+
+    public void sit(boolean down) {
+        entityData.set(SITS, down);
+    }
+
+    public void calm() {
+        angry = false;
+        setTarget(null);
+    }
+
+    public void walk(Vec3 to) {
+        if (tickCount % PATH_TICKS == 0 || getNavigation().isDone()) {
+            getNavigation().moveTo(to.x, to.y, to.z, ROUND_PACE);
+        }
     }
 
     public int look() {
@@ -103,8 +136,12 @@ public final class Rider extends PathfinderMob {
     public void fight(LivingEntity target) {
         angry = true;
         leaving = false;
+        sit(false);
         if (getVehicle() != null) {
             stopRiding();
+        }
+        if (isSleeping()) {
+            stopSleeping();
         }
         setTarget(target);
     }
@@ -154,7 +191,11 @@ public final class Rider extends PathfinderMob {
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
         if (hurt && source.getEntity() instanceof Player player && level() instanceof ServerLevel level) {
-            Scenes.attacked(level, player);
+            if (guards) {
+                Guards.alarm(level, player);
+            } else {
+                Scenes.attacked(level, player);
+            }
         }
         return hurt;
     }
@@ -181,6 +222,7 @@ public final class Rider extends PathfinderMob {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("angry", angry);
+        tag.putBoolean("guards", guards);
         tag.putDouble("away_x", away.x);
         tag.putDouble("away_z", away.z);
         tag.putBoolean("leaving", leaving);
@@ -191,6 +233,7 @@ public final class Rider extends PathfinderMob {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         angry = tag.getBoolean("angry");
+        guards = tag.getBoolean("guards");
         away = new Vec3(tag.getDouble("away_x"), 0, tag.getDouble("away_z"));
         leaving = tag.getBoolean("leaving");
         entityData.set(LOOK, tag.getInt("look"));

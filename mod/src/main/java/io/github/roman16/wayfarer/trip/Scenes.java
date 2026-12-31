@@ -9,6 +9,7 @@ import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
+import io.github.roman16.wayfarer.walk.RidersCoatItem;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Scenes {
-    private static final String THEIR_HORSE = "wayfarer.their_horse";
+    static final String THEIR_HORSE = "wayfarer.their_horse";
     private static final double BOLT_PACE = 1.8;
     private static final int BEHIND_BLOCKS = 2;
     private static final int CALL_BLOCKS = 28;
@@ -69,7 +70,13 @@ public final class Scenes {
             return;
         }
         switch (person.who()) {
-            case STRANGER -> Evenings.speak(person);
+            case STRANGER -> {
+                if (Embers.his(level, person)) {
+                    Embers.speak(level, person);
+                } else {
+                    Evenings.speak(person);
+                }
+            }
             case DESERTER -> {
                 Trip.Hunt hunt = Trip.of(level.getServer()).hunt();
                 if (hunt == Trip.Hunt.WAITING || hunt == Trip.Hunt.COMING || hunt == Trip.Hunt.ASKING || hunt == Trip.Hunt.LEAVING) {
@@ -265,6 +272,13 @@ public final class Scenes {
     private static void question(ServerLevel level, Trip trip, Trip.Station station, Rider captain) {
         Vec3 away = away(station);
         Talk talk = Talk.with(captain);
+        if (nearest(level, captain.position(), Balance.get().talk().reachBlocks()).filter(RidersCoatItem::worn).isPresent()) {
+            Talks.start(talk.say(Voice.RIDER, "rider.wayfarer.already").then(() -> {
+                trip.hunt(Trip.Hunt.LEAVING);
+                riders(level, trip).forEach(rider -> rider.leave(away));
+            }));
+            return;
+        }
         talk.say(Voice.RIDER, "rider.wayfarer.you").say(Voice.RIDER, "rider.wayfarer.seen").ask(
                 new Answer("rider.wayfarer.ask.no", () -> talk.say(Voice.RIDER, "rider.wayfarer.worth", Balance.get().riders().emeralds())
                         .say(Voice.RIDER, "rider.wayfarer.open").then(() -> {

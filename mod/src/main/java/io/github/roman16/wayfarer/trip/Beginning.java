@@ -40,7 +40,6 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -65,7 +64,6 @@ public final class Beginning {
     private static final int GENTLE = 6;
     private static final Duration LOOKING = Duration.ofSeconds(10);
     private static final TagKey<Biome> OVERGROWN = TagKey.create(Registries.BIOME, Wayfarer.id("overgrown_below"));
-    private static final List<TagKey<Biome>> WOODED = List.of(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE, BiomeTags.IS_TAIGA, Tags.Biomes.IS_DENSE_VEGETATION, Tags.Biomes.IS_SWAMP);
     private static final int HILL_BLOCKS = 512;
     private static final int HILL_HIGH = 128;
     private static final int HILL_STEP = 64;
@@ -98,7 +96,7 @@ public final class Beginning {
         BlockPos sands = layout.at(Layout.Place.DESERT);
         Town.Site site = wood(level, land, layout.at(Layout.Place.FOREST));
         long wooded = System.nanoTime();
-        BlockPos start = hill(level, land, level.getSharedSpawnPos(), List.of(site.middle(), sands, layout.at(Layout.Place.COAST)));
+        BlockPos start = hill(level, land, level.getSharedSpawnPos(), List.of(site.middle(), sands, layout.at(Layout.Place.COAST), layout.at(Layout.Place.JUNGLE)));
         long climbed = System.nanoTime();
         BlockPos fire = campfire(level, start);
         Vec3 way = Vec3.atCenterOf(site.middle()).subtract(Vec3.atCenterOf(fire)).multiply(1, 0, 1).normalize();
@@ -198,7 +196,7 @@ public final class Beginning {
         Vec3 from = Vec3.atCenterOf(spot);
         Vec3 way = Vec3.atCenterOf(mine).subtract(from).multiply(1, 0, 1).normalize();
         double rise = IntStream.of(AHEAD).mapToDouble(blocks -> (land.surface(from.add(way.scale(blocks))) - spot.getY() - EYE) / blocks).max().orElse(0);
-        int woods = WOODED.stream().anyMatch(biome::is) ? 2 : Land.OPEN.stream().anyMatch(biome::is) ? 0 : 1;
+        int woods = Land.WOODED.stream().anyMatch(biome::is) ? 2 : Land.OPEN.stream().anyMatch(biome::is) ? 0 : 1;
         double height = (Math.min(spot.getY(), HILL_HIGH) - TOO_HIGH_COUNTS * Math.max(0, spot.getY() - HILL_HIGH)) / (double) HILL_BLOCKS;
         return height - woods - (rise > GENTLE_RISE ? rise * RISE_COUNTS : 0);
     }

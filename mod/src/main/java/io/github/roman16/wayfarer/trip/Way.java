@@ -54,6 +54,7 @@ final class Way {
     private static final int MOVED_BLOCKS = 24;
     private static final int NEAR_GOAL = 512;
     private static final int REMEMBER_TICKS = 200;
+    private static final int SLOPING = 12;
     private static final int SPAN = 256;
     private static final int STEP = 8;
     private static final int WIDEST = 3;
@@ -151,7 +152,11 @@ final class Way {
         BlockPos at = station.at();
         switch (kind) {
             case TOWER -> Tower.raise(level, station);
+            case ARCHER -> at = Treetops.raise(level, station);
             case BRIDGE -> Bridge.raise(level, station);
+            case CELLAR -> at = Cellar.raise(level, station);
+            case DRAWING -> at = Ruin.raise(level, station);
+            case EMBERS -> at = Embers.raise(level, station);
             case GRAVE -> Grave.raise(level, station);
             case KING -> at = Ford.raise(level, station);
             case MEADOW -> at = Meadow.raise(level, station);
@@ -214,7 +219,7 @@ final class Way {
     private static void next(ServerLevel level, Trip trip, ServerPlayer player) {
         Balance.Trip balance = Balance.get().trip();
         int walk = Regions.done(level.getServer());
-        List<Trip.Kind> ahead = Trip.Kind.onWalk(walk);
+        List<Trip.Kind> ahead = Trip.Kind.onWalk(walk, trip.said("book.read"));
         Optional<Trip.Kind> kind = ahead.stream().filter(each -> trip.station(each).isEmpty()).findFirst();
         boolean waiting = ahead.stream().anyMatch(each -> trip.station(each).filter(station -> !station.raised()).isPresent());
         BlockPos at = player.blockPosition();
@@ -265,7 +270,9 @@ final class Way {
 
     static List<Trip.Station> find(Land land, Trip.Kind kind, Vec3 from, Vec3 way, int ahead) {
         return switch (kind) {
-            case RAVEN, TOWER -> flat(land, from, way, ahead, STEP);
+            case ARCHER -> flat(land, from, way, ahead, STEP, SLOPING).stream().filter(station -> land.wooded(station.at().getX(), station.at().getZ())).toList();
+            case CELLAR -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.wooded(station.at().getX(), station.at().getZ()))).toList();
+            case DRAWING, EMBERS, RAVEN, TOWER -> flat(land, from, way, ahead, STEP);
             case STAGE -> flat(land, from, way, ahead, CREEK_HALF);
             case MEADOW -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
             case BRIDGE, KING -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
@@ -284,6 +291,10 @@ final class Way {
     private record Place(Vec3 at, int spread) {}
 
     private static List<Trip.Station> flat(Land land, Vec3 from, Vec3 way, int ahead, int half) {
+        return flat(land, from, way, ahead, half, GENTLE * 2);
+    }
+
+    private static List<Trip.Station> flat(Land land, Vec3 from, Vec3 way, int ahead, int half, int steepest) {
         Direction facing = Direction.getNearest(way.x, 0, way.z);
         List<Place> places = new ArrayList<>();
         for (int out = ahead; out < ahead + SPAN; out += STEP * 2) {
@@ -292,7 +303,7 @@ final class Way {
                 places.add(new Place(at, land.spread((int) at.x, (int) at.z, half)));
             }
         }
-        return places.stream().filter(place -> place.spread() <= GENTLE * 2).sorted(Comparator.comparingInt(Place::spread))
+        return places.stream().filter(place -> place.spread() <= steepest).sorted(Comparator.comparingInt(Place::spread))
                 .filter(place -> land.dry((int) place.at().x, (int) place.at().z, half)).limit(CANDIDATES).map(place -> station(land, place.at(), facing)).toList();
     }
 

@@ -1,6 +1,5 @@
-package io.github.roman16.wayfarer.coast;
+package io.github.roman16.wayfarer.trip;
 
-import io.github.roman16.wayfarer.trip.Works;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
@@ -20,59 +19,59 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-final class Sketch {
+public final class Sketch {
     private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     private final Deque<BlockPos> joins = new ArrayDeque<>();
 
-    record Frame(BlockPos origin, Direction front) {
-        BlockPos at(int right, int up, int out) {
+    public record Frame(BlockPos origin, Direction front) {
+        public BlockPos at(int right, int up, int out) {
             return origin.relative(front.getClockWise(), right).above(up).relative(front, out);
         }
 
-        Direction right() {
+        public Direction right() {
             return front.getClockWise();
         }
 
-        Direction left() {
+        public Direction left() {
             return front.getCounterClockWise();
         }
 
-        Direction back() {
+        public Direction back() {
             return front.getOpposite();
         }
     }
 
-    void set(BlockPos at, BlockState state) {
+    public void set(BlockPos at, BlockState state) {
         BlockPos key = at.immutable();
         blocks.remove(key);
         blocks.put(key, state);
     }
 
-    void set(BlockPos at, Block block) {
+    public void set(BlockPos at, Block block) {
         set(at, block.defaultBlockState());
     }
 
-    BlockState planned(BlockPos at) {
+    public BlockState planned(BlockPos at) {
         return blocks.getOrDefault(at, Blocks.VOID_AIR.defaultBlockState());
     }
 
-    Map<BlockPos, BlockState> blocks() {
+    public Map<BlockPos, BlockState> blocks() {
         return blocks;
     }
 
-    void bed(BlockPos foot, Direction head, Block bed) {
+    public void bed(BlockPos foot, Direction head, Block bed) {
         BlockState state = bed.defaultBlockState().setValue(BedBlock.FACING, head);
         set(foot, state.setValue(BedBlock.PART, BedPart.FOOT));
         set(foot.relative(head), state.setValue(BedBlock.PART, BedPart.HEAD));
     }
 
-    void door(BlockPos at, Direction out, Block door) {
+    public void door(BlockPos at, Direction out, Block door) {
         BlockState state = door.defaultBlockState().setValue(DoorBlock.FACING, out.getOpposite());
         set(at, state);
         set(at.above(), state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
     }
 
-    static BlockState stairs(Block block, Direction up) {
+    public static BlockState stairs(Block block, Direction up) {
         return block.defaultBlockState().setValue(StairBlock.FACING, up);
     }
 
@@ -80,7 +79,7 @@ final class Sketch {
         return state.getBlock() instanceof FenceBlock || state.getBlock() instanceof WallBlock || state.getBlock() instanceof IronBarsBlock || state.getBlock() instanceof StairBlock;
     }
 
-    boolean raise(ServerLevel level, int most) {
+    public boolean raise(ServerLevel level, int most) {
         for (int each = 0; each < most && !blocks.isEmpty(); each++) {
             Map.Entry<BlockPos, BlockState> next = blocks.entrySet().iterator().next();
             blocks.remove(next.getKey());

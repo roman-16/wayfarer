@@ -13,6 +13,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public final class Site {
     private static final int BRIDGE_BLOCKS = 32;
+    private static final int CELLAR_BLOCKS = 20;
+    private static final int CELLAR_STEEP = 5;
     private static final int FORD_BLOCKS = 16;
     private static final int GRAVE_BLOCKS = 10;
     private static final int GRAVE_STEEP = 6;
@@ -26,12 +28,18 @@ public final class Site {
     private static final int STAGE_STEEP = 4;
     private static final int TOWER_BLOCKS = 16;
     private static final int TOWER_STEEP = 6;
+    private static final int TREES_BLOCKS = 24;
+    private static final int TREES_STEEP = 9;
 
     private Site() {}
 
     static Optional<String> refused(ServerLevel level, Trip.Kind kind, Trip.Station station) {
         return switch (kind) {
             case BRIDGE -> taken(level, station.at(), BRIDGE_BLOCKS).or(() -> Bridge.fits(level, station) ? Optional.empty() : Optional.of("no stream fits there"));
+            case ARCHER -> refused(level, station.at(), TREES_BLOCKS, TREES_STEEP);
+            case CELLAR -> refused(level, station.at(), CELLAR_BLOCKS, CELLAR_STEEP);
+            case DRAWING -> refused(level, station.at(), HUT_BLOCKS, HUT_STEEP);
+            case EMBERS -> refused(level, station.at(), GRAVE_BLOCKS, GRAVE_STEEP);
             case GRAVE -> refused(level, station.at(), GRAVE_BLOCKS, GRAVE_STEEP);
             case KING -> taken(level, station.at(), FORD_BLOCKS).or(() -> Bridge.fits(level, station) ? Optional.empty() : Optional.of("no stream fits there"));
             case MEADOW -> refused(level, station.at(), MEADOW_BLOCKS, MEADOW_STEEP);

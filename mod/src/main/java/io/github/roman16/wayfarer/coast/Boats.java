@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.coast;
 
 import io.github.roman16.wayfarer.Things;
+import io.github.roman16.wayfarer.trip.Sketch;
 import io.github.roman16.wayfarer.trip.Works;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

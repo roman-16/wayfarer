@@ -1,4 +1,14 @@
 {
+  "bow_creaks": {
+    "subtitle": "subtitles.wayfarer.bow_creaks",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
   "claps": {
     "subtitle": "subtitles.wayfarer.claps",
     "sounds": [
@@ -14,6 +24,101 @@
       }
     ]
   },
+  "crowd_cheers": {
+    "subtitle": "subtitles.wayfarer.crowd_cheers",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.celebrate",
+        "type": "event",
+        "pitch": 1.0
+      },
+      {
+        "name": "minecraft:entity.villager.celebrate",
+        "type": "event",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:entity.pillager.celebrate",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:entity.player.attack.weak",
+        "type": "event",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "crowd_laughs": {
+    "subtitle": "subtitles.wayfarer.crowd_laughs",
+    "sounds": [
+      {
+        "name": "minecraft:entity.witch.celebrate",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.villager.yes",
+        "type": "event",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:entity.villager.celebrate",
+        "type": "event",
+        "pitch": 1.45
+      },
+      {
+        "name": "minecraft:entity.witch.ambient",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "crowd_sings": {
+    "subtitle": "subtitles.wayfarer.crowd_sings",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.player.attack.weak",
+        "type": "event",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "crowd_whistles": {
+    "subtitle": "subtitles.wayfarer.crowd_whistles",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 1.9
+      },
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:entity.villager.no",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.6
+      }
+    ]
+  },
   "drum_beats": {
     "subtitle": "subtitles.wayfarer.drum_beats",
     "sounds": [
@@ -21,6 +126,51 @@
         "name": "minecraft:block.note_block.basedrum",
         "type": "event",
         "pitch": 0.6
+      }
+    ]
+  },
+  "head_blows": {
+    "subtitle": "subtitles.wayfarer.head_blows",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.shoot",
+        "type": "event",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:entity.breeze.wind_burst",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "head_spits": {
+    "subtitle": "subtitles.wayfarer.head_spits",
+    "sounds": [
+      {
+        "name": "minecraft:entity.llama.spit",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity.player.burp",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "heads_wake": {
+    "subtitle": "subtitles.wayfarer.heads_wake",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:block.stone_button.click_on",
+        "type": "event",
+        "pitch": 0.4
       }
     ]
   },
@@ -57,6 +207,16 @@
         "name": "minecraft:entity.ravager.roar",
         "type": "event",
         "pitch": 0.8
+      }
+    ]
+  },
+  "music_box_plays": {
+    "subtitle": "subtitles.wayfarer.music_box_plays",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 1.0
       }
     ]
   },
@@ -123,6 +283,43 @@
         "type": "event",
         "pitch": 0.75,
         "volume": 0.6
+      }
+    ]
+  },
+  "slab_cracks": {
+    "subtitle": "subtitles.wayfarer.slab_cracks",
+    "sounds": [
+      {
+        "name": "minecraft:block.gravel.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 2.0
+      },
+      {
+        "name": "minecraft:block.deepslate_tiles.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 2.0
+      },
+      {
+        "name": "minecraft:entity.turtle.egg_crack",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "slab_falls": {
+    "subtitle": "subtitles.wayfarer.slab_falls",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate_tiles.break",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity.generic.big_fall",
+        "type": "event",
+        "pitch": 0.7
       }
     ]
   },

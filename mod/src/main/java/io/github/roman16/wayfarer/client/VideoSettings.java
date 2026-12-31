@@ -1,7 +1,7 @@
 package io.github.roman16.wayfarer.client;
 
-import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.Balance;
+import io.github.roman16.wayfarer.Wayfarer;
 import java.util.EnumSet;
 import java.util.Locale;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;

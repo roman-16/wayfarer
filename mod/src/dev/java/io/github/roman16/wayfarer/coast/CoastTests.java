@@ -133,6 +133,21 @@ public final class CoastTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "coast_blocked", timeoutTicks = LONG)
+    public static void whoIsStoppedOnTheWayUpStillArrivesAtTheNewHouse(GameTestHelper helper) {
+        Bay bay = new Bay(helper, AFTERNOON);
+        Hollow hollow = bay.hollow;
+        for (int aside = -36; aside <= 36; aside++) {
+            for (int up = -4; up < 10; up++) {
+                BlockPos wall = BlockPos.containing(hollow.line(hollow.shore() + 2, aside)).atY(Hollow.SEA + up);
+                bay.level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+            }
+        }
+        ServerPlayer player = bay.stage.player("Ansel", bay.above(0), 0);
+        houses(bay, 1);
+        bay.stage.until(() -> helper.assertTrue(heard(player).contains("child.wayfarer.arrives"), "they stand at " + bay.folk().stream().map(person -> person.who() + " " + person.blockPosition().toShortString()).toList()));
+    }
+
     @GameTest(template = "empty", batch = "coast_half", timeoutTicks = LONG)
     public static void aMoveThatIsHalfDoneKeepsTheHousesAndGivesTheOthersHuts(GameTestHelper helper) {
         Bay bay = new Bay(helper, AFTERNOON);

@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.coast;
 
 import io.github.roman16.wayfarer.trip.Compasses;
 import io.github.roman16.wayfarer.trip.Land;
+import io.github.roman16.wayfarer.trip.Sketch;
 import io.github.roman16.wayfarer.trip.Works;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;

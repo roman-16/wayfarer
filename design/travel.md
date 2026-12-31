@@ -6,7 +6,7 @@ How a player finds their way across the island, and what a trip is made of.
 
 ### T1 Beams at night
 
-- Over every open shard stands a beam of light that reaches the sky (`story.md`, S2). It shows only while it is night, from any distance and with every graphics setting. Each has a colour of its own: the forest's is green, the desert's blue, the coast's violet.
+- Over every open shard stands a beam of light that reaches the sky (`story.md`, S2). It shows only while it is night, from any distance and with every graphics setting. Each has a colour of its own: the forest's is green, the desert's blue, the coast's violet, the jungle's yellow. Red is kept for the burned town.
 - Rain hides the beams. The first night of a world is always clear.
 - By day there is no beam. The player has seen where it stood, against a hill or a river, and walks by what they remember.
 - **A trip:** in the evening the team pitches its tent on a hill, sees the beams and picks one; in the morning it walks. From one beam to the next is about 10 to 20 minutes on foot, so most trips include a night, and with it another look.
@@ -66,16 +66,23 @@ How a player finds their way across the island, and what a trip is made of.
   | Forest | Seeing in the dark, as if carrying a Digger's lamp |
   | Desert | Running without getting hungry |
   | Coast | Breathing under water |
-  | Jungle | Swinging across gorges |
+  | Jungle | Swinging across gorges, with a rope that holds on every tree and every rock |
   | Mountains | Gliding |
   | Snow | Crossing ice and deep snow quickly |
   | Burned town | The call: struck like a bell, it lets friends come to the player's fire from any distance, and brings a player alone back to their last fire |
   | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
 
 - The forest's gift begins once the shard is out of the mine, so the way up stays dark, and the desert's once the worm sleeps.
+- **The rope** comes from a child at the temple, one for each player. Holding right-click throws it at whatever the player looks at, up to 32 blocks away, and it holds as long as the button is held. The player swings, jump pulls them up, sneak lets them down, and whoever lets go flies on at the speed they had. Pulled all the way up below the edge of a rock, a roof or a treetop, the player climbs onto it. Until the shard is won it holds only on the wooden rings of the temple.
+
+  ```text
+  <Child> It only holds here. My uncle tried it at home. He's fine now.
+  ```
+
+- **Edge cases of the rope:** it catches on blocks and never on the sky, on water or on creatures; it catches whoever is falling, and whoever lets go at the wrong moment falls as after any jump; when the block it holds on is broken, or the player is hurt so badly that they die, sits down on something or leaves the game, it comes loose; whoever loses theirs gets another from the child; a shard left behind leaves a rope that holds only in the temple; friends see each other's ropes.
 - **Edge cases:** no region needs another shard's gift, since any order must work; a gift belongs to the whole team, whoever took the shard; a shard left behind gives nothing; a friend who is called chooses whether to come.
 
-**Why:** The sixth trip is another experience than the first because the player moves differently, and two worlds played in different orders differ too.
+**Why:** The sixth trip is another experience than the first because the player moves differently, and two worlds played in different orders differ too. A tool learned in the temple does the same everywhere afterwards, and a rope that needs something real to hold on makes the player look at trees and rocks.
 
 ### T7 The last campfire
 
@@ -88,7 +95,7 @@ How a player finds their way across the island, and what a trip is made of.
 
 The trip to whichever beam a player walks to first. It passes when a player stops somewhere because they want to, not because they have to.
 
-- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk a green beam rises over a forest and a blue one over a desert, in different directions (`world.md`, W5), and two lines on the screen say so and name the compass. He speaks of eight lights, and only these two stand until the other regions are built.
+- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk four beams rise in different directions (`world.md`, W5): a green one over a forest, a blue one over a desert, a violet one over the sea and a yellow one over a jungle. Two lines on the screen say so and name the compass. He speaks of eight lights, and only these four stand until the other regions are built.
   - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
 - **The stranger** sits by the player's fire during the first night, once he has buried the Wayfarer, and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
   - He is gone in the morning. Attacked, he runs.
@@ -141,6 +148,37 @@ Three things of its own again. What was missed on the walks before still comes.
 - **The meadow with the missing piece.** In an open meadow a round piece of ground is gone, cut clean, with half a tree at its edge. No birds and no wind are heard there, and nobody says a word about it. The player keeps half a stone, and whoever carries it walks without a sound.
 
 **Why:** The coast lies farthest from the start of the first five regions, so a horse comes at the right time, and a king who fights in water belongs on a walk to the sea. The meadow is known at once to who has been in the forest, and is only strange to who has not.
+
+### T13 The fourth trip
+
+Three things of its own again. What was missed on the walks before still comes.
+
+- **The house in the dark forest** is a riders' house between black trees, with light in its windows. Children from the burned town are locked in the cellar, and at night the player gets them out: quietly past the guards, through the cellar window, or with the sword. Upstairs lies the book that names who works for the riders, and fetching it too is riskier. A rider's coat stays, in which riders let the player walk past.
+
+  ```text
+  <Child> Are you one of them? You're not walking like one of them.
+  ```
+
+- **The book names the stranger** of the first evening, who has told the riders about the player since then. Whoever has read it meets him once more at a fire on the way and can confront him: let him go, or make him tell the riders what the player wants from now on: that they walked into the sea, that they are dead, or that they keep sheep. Whoever leaves the book where it is never finds out.
+
+  ```text
+  Hill, two fires. One dead, one new. Goes towards the light. Paid: 8.
+  <Stranger> They'd have found you anyway. This way at least one of us had supper.
+  ```
+
+- **The archer in the treetops** shoots before she is seen. Every shot tells where she sits, and the player runs from trunk to trunk until they are close, where she is quickly beaten. She waits only where there are trees. Twice she leaps to another tree when somebody gets to her, and the third time she comes down and fights with a short sword. Her bow shoots farther the longer it is drawn, through several enemies.
+- **The child's drawing** hangs on the last standing wall of a burned house: a dragon above the fire, and everybody in front of it, holding hands. A music box stays, and animals and monsters are calm while it plays, for half a minute, until one of them is hit.
+
+  ```text
+  It roared three times. Then we were all outside.
+  ```
+
+- **The guards.** One walks around the house, one stands before the door, one sits at the table and one sleeps upstairs. They hear who runs, hardly who walks and never who sneaks, and see less at night and behind their backs. The first time one notices something he calls and listens, and only then the whole house comes. Whoever runs far enough is let go, and the guards go back to their places.
+- **The children** follow the player who freed them, sneak when they sneak and sit down when the guards come. Away from the house they give the coat and run home.
+- **The coat** lets its wearer past every rider, those at the tower too, until they draw a sword on one: whoever sees it attacks.
+- **Edge cases:** if the player who leads the children dies, leaves the game or walks far away, the children wait in the cellar again; if every guard is dead they are free as soon as they are outside; the book can be read where it lies or taken along, and both count; the stranger's question can be put off to another evening, and he is met only by those who have read; the archer is healed and back in her first tree for whoever ran away or left the game; the coat, the bow and the music box exist once.
+
+**Why:** So far every strong enemy came to the player, and this one has to be reached. It is the first time that being quiet decides something, and who has seen what riders do to children meets their captain in the temple differently (`regions.md`, R4). The drawing belongs to the children of the same town. A man who was kind on the first evening and sold the player for it makes the riders reach back to the very beginning.
 
 ## Open
 

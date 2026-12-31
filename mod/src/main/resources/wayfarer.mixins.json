@@ -1,5 +1,7 @@
 {
   "client": [
+    "ClientLevelDataMixin",
+    "ClientLevelMixin",
     "CloudHeightMixin",
     "IrisHeldLightMixin",
     "LambHeldLightMixin",
@@ -22,8 +24,10 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
+    "AbstractArrowMixin",
     "ContinentsMixin",
     "FarViewIdleMixin",
+    "FloatingMixin",
     "FlowingFluidMixin",
     "MobCategoryCapMixin",
     "PlayerMixin",

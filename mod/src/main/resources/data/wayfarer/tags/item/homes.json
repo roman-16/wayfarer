@@ -1,0 +1,156 @@
+{
+  "values": [
+    {
+      "id": "nomadictents:giant_bedouin",
+      "required": false
+    },
+    {
+      "id": "nomadictents:giant_indlu",
+      "required": false
+    },
+    {
+      "id": "nomadictents:giant_shamiyana",
+      "required": false
+    },
+    {
+      "id": "nomadictents:giant_tepee",
+      "required": false
+    },
+    {
+      "id": "nomadictents:giant_yurt",
+      "required": false
+    },
+    {
+      "id": "nomadictents:golden_mallet",
+      "required": false
+    },
+    {
+      "id": "nomadictents:large_bedouin",
+      "required": false
+    },
+    {
+      "id": "nomadictents:large_indlu",
+      "required": false
+    },
+    {
+      "id": "nomadictents:large_shamiyana",
+      "required": false
+    },
+    {
+      "id": "nomadictents:large_tepee",
+      "required": false
+    },
+    {
+      "id": "nomadictents:large_yurt",
+      "required": false
+    },
+    {
+      "id": "nomadictents:mallet",
+      "required": false
+    },
+    {
+      "id": "nomadictents:medium_bedouin",
+      "required": false
+    },
+    {
+      "id": "nomadictents:medium_indlu",
+      "required": false
+    },
+    {
+      "id": "nomadictents:medium_shamiyana",
+      "required": false
+    },
+    {
+      "id": "nomadictents:medium_tepee",
+      "required": false
+    },
+    {
+      "id": "nomadictents:medium_yurt",
+      "required": false
+    },
+    {
+      "id": "nomadictents:mega_bedouin",
+      "required": false
+    },
+    {
+      "id": "nomadictents:mega_indlu",
+      "required": false
+    },
+    {
+      "id": "nomadictents:mega_shamiyana",
+      "required": false
+    },
+    {
+      "id": "nomadictents:mega_tepee",
+      "required": false
+    },
+    {
+      "id": "nomadictents:mega_yurt",
+      "required": false
+    },
+    {
+      "id": "nomadictents:small_bedouin",
+      "required": false
+    },
+    {
+      "id": "nomadictents:small_indlu",
+      "required": false
+    },
+    {
+      "id": "nomadictents:small_shamiyana",
+      "required": false
+    },
+    {
+      "id": "nomadictents:small_tepee",
+      "required": false
+    },
+    {
+      "id": "nomadictents:small_yurt",
+      "required": false
+    },
+    {
+      "id": "nomadictents:tiny_bedouin",
+      "required": false
+    },
+    {
+      "id": "nomadictents:tiny_indlu",
+      "required": false
+    },
+    {
+      "id": "nomadictents:tiny_shamiyana",
+      "required": false
+    },
+    {
+      "id": "nomadictents:tiny_tepee",
+      "required": false
+    },
+    {
+      "id": "nomadictents:tiny_yurt",
+      "required": false
+    },
+    {
+      "id": "sophisticatedbackpacks:backpack",
+      "required": false
+    },
+    {
+      "id": "sophisticatedbackpacks:copper_backpack",
+      "required": false
+    },
+    {
+      "id": "sophisticatedbackpacks:diamond_backpack",
+      "required": false
+    },
+    {
+      "id": "sophisticatedbackpacks:gold_backpack",
+      "required": false
+    },
+    {
+      "id": "sophisticatedbackpacks:iron_backpack",
+      "required": false
+    },
+    {
+      "id": "sophisticatedbackpacks:netherite_backpack",
+      "required": false
+    }
+  ]
+}

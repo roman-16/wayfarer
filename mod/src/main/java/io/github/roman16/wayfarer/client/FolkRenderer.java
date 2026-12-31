@@ -2,6 +2,8 @@ package io.github.roman16.wayfarer.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.roman16.wayfarer.jungle.Crowd;
+import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Posture;
 import java.util.function.Function;
 import net.minecraft.client.model.PlayerModel;
@@ -13,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 
 final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T, PlayerModel<T>> {
+    private static final double JUMPS = 0.35;
     private static final double LEAN = 0.25;
     private static final double SEAT = 0.6;
     private static final float DYING_LEAN = 18;
@@ -51,11 +54,39 @@ final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T,
                 case DYING -> failing(age);
                 case SITTING, STANDING -> {}
             }
+            if (entity instanceof Person person && person.who().masked()) {
+                feels(person, age);
+            }
             hat.copyFrom(head);
             leftPants.copyFrom(leftLeg);
             leftSleeve.copyFrom(leftArm);
             rightPants.copyFrom(rightLeg);
             rightSleeve.copyFrom(rightArm);
+        }
+
+        private void feels(Person person, float age) {
+            float strong = CrowdMood.strength();
+            float beat = age * 0.5f + person.getId();
+            switch (CrowdMood.mood()) {
+                case CALM -> {}
+                case CHEERS -> {
+                    leftArm.xRot = Mth.lerp(strong, leftArm.xRot, -2.7f + Mth.sin(beat) * 0.35f);
+                    rightArm.xRot = Mth.lerp(strong, rightArm.xRot, -2.7f + Mth.cos(beat) * 0.35f);
+                }
+                case LAUGHS -> {
+                    head.xRot = Mth.lerp(strong, head.xRot, -0.45f + Mth.sin(beat * 2.4f) * 0.12f);
+                    leftArm.setRotation(Mth.lerp(strong, leftArm.xRot, -0.8f), Mth.lerp(strong, leftArm.yRot, 0.7f), leftArm.zRot);
+                    rightArm.setRotation(Mth.lerp(strong, rightArm.xRot, -0.8f), Mth.lerp(strong, rightArm.yRot, -0.7f), rightArm.zRot);
+                }
+                case SINGS -> {
+                    head.zRot = strong * Mth.sin(age * 0.18f) * 0.3f;
+                    leftArm.xRot = Mth.lerp(strong, leftArm.xRot, -2.9f);
+                    rightArm.xRot = Mth.lerp(strong, rightArm.xRot, -2.9f);
+                    leftArm.zRot = strong * Mth.sin(age * 0.18f) * 0.4f;
+                    rightArm.zRot = strong * Mth.sin(age * 0.18f) * 0.4f;
+                }
+                case WHISTLES -> rightArm.setRotation(Mth.lerp(strong, rightArm.xRot, -1.9f), Mth.lerp(strong, rightArm.yRot, -0.5f), rightArm.zRot);
+            }
         }
 
         private void slumped() {
@@ -82,6 +113,9 @@ final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T,
         Posture now = posture.apply(entity);
         if (seated(now)) {
             pose.translate(0, -SEAT, 0);
+        }
+        if (entity instanceof Person person && person.who() == Person.Who.WATCHER && !seated(now) && CrowdMood.mood() == Crowd.Mood.CHEERS) {
+            pose.translate(0, CrowdMood.strength() * JUMPS * Math.abs(Mth.sin((bob + person.getId()) * 0.35f)), 0);
         }
         super.setupRotations(entity, pose, bob, yaw, partial, scale);
         if (now == Posture.DEAD || now == Posture.DYING) {

@@ -39,7 +39,7 @@ final class HookRenderer extends EntityRenderer<Hook> {
         hook.owner().ifPresent(owner -> {
             Vec3 at = hook.getPosition(partial);
             Vec3 hand = hand(owner, partial).subtract(at);
-            Chains.draw(pose, buffers, hand, Vec3.ZERO, light);
+            Chains.draw(pose, buffers, Chains.LINKS, hand, Vec3.ZERO, light);
             Vec3 way = hand.scale(-1).normalize();
             pose.pushPose();
             pose.mulPose(Axis.YP.rotation((float) Math.atan2(way.x, way.z) - Mth.HALF_PI));
@@ -51,7 +51,7 @@ final class HookRenderer extends EntityRenderer<Hook> {
         super.render(hook, yaw, partial, pose, buffers, light);
     }
 
-    private static Vec3 hand(Player owner, float partial) {
+    static Vec3 hand(Player owner, float partial) {
         Vec3 side = Vec3.directionFromRotation(0, owner.getViewYRot(partial) + 90);
         return owner.getEyePosition(partial).add(side.scale(HAND_ASIDE)).add(Vec3.directionFromRotation(0, owner.getViewYRot(partial)).scale(HAND_ASIDE)).subtract(0, HAND_DOWN, 0);
     }

@@ -1,7 +1,11 @@
 package io.github.roman16.wayfarer.trip;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -15,8 +19,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -111,6 +117,38 @@ public final class Works {
         return state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || !state.getFluidState().isEmpty();
     }
 
+    public static boolean woody(BlockState state) {
+        return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.BAMBOO) || state.is(Blocks.VINE);
+    }
+
+    public static void prune(ServerLevel level, BoundingBox around) {
+        Map<BlockPos, Integer> held = new HashMap<>();
+        Deque<BlockPos> next = new ArrayDeque<>();
+        List<BlockPos> leaves = new ArrayList<>();
+        BlockPos.betweenClosedStream(around).forEach(at -> {
+            BlockState state = level.getBlockState(at);
+            if (state.is(BlockTags.LOGS)) {
+                next.add(at.immutable());
+                held.put(at.immutable(), 0);
+            } else if (state.is(BlockTags.LEAVES) || state.is(Blocks.VINE)) {
+                leaves.add(at.immutable());
+            }
+        });
+        while (!next.isEmpty()) {
+            BlockPos at = next.poll();
+            int far = held.get(at) + 1;
+            for (Direction way : Direction.values()) {
+                BlockPos beside = at.relative(way);
+                if (far < LeavesBlock.DECAY_DISTANCE && !held.containsKey(beside) && level.getBlockState(beside).is(BlockTags.LEAVES)) {
+                    held.put(beside, far);
+                    next.add(beside);
+                }
+            }
+        }
+        leaves.stream().filter(at -> level.getBlockState(at).is(BlockTags.LEAVES) && !held.containsKey(at)).forEach(at -> set(level, at, Blocks.AIR));
+        leaves.stream().filter(at -> level.getBlockState(at).is(Blocks.VINE) && !level.getBlockState(at).canSurvive(level, at)).forEach(at -> set(level, at, Blocks.AIR));
+    }
+
     public static void clear(ServerLevel level, BlockPos feet, int radius, int tall) {
         Deque<BlockPos> felled = new ArrayDeque<>();
         for (int dx = -radius; dx <= radius; dx++) {
@@ -121,7 +159,7 @@ public final class Works {
                     if (state.is(BlockTags.LOGS)) {
                         felled.add(at);
                     }
-                    if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.BAMBOO) || state.is(Blocks.VINE)) {
+                    if (woody(state)) {
                         set(level, at, Blocks.AIR);
                     }
                 }

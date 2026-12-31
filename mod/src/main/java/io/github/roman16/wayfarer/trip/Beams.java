@@ -62,8 +62,12 @@ public final class Beams {
     }
 
     public static float strength(Level level) {
+        return strength(level, level.getDayTime());
+    }
+
+    public static float strength(Level level, long dayTime) {
         Balance.Beam balance = Balance.get().beam();
-        long time = Math.floorMod(level.getDayTime(), (long) Level.TICKS_PER_DAY);
+        long time = Math.floorMod(dayTime, (long) Level.TICKS_PER_DAY);
         float rising = (time - balance.duskTicks()) / (float) balance.fadeTicks();
         float setting = (balance.dawnTicks() - time) / (float) balance.fadeTicks();
         return Mth.clamp(Math.min(rising, setting), 0, 1) * (1 - level.getRainLevel(1));

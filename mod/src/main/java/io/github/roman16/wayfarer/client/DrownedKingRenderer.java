@@ -78,7 +78,7 @@ final class DrownedKingRenderer extends HumanoidMobRenderer<DrownedKing, Drowned
         float yaw = Mth.rotLerp(partial, king.yBodyRotO, king.yBodyRot);
         Vec3 hand = Vec3.directionFromRotation(0, yaw).scale(HAND_ASIDE).add(Vec3.directionFromRotation(0, yaw + 90).scale(HAND_ASIDE)).add(0, HAND_UP, 0);
         Vec3 chest = held.getPosition(partial).add(0, held.getBbHeight() * CHEST, 0).subtract(king.getPosition(partial));
-        Chains.draw(pose, buffers, hand, chest, LightTexture.pack(CHAIN_LIGHT, LightTexture.sky(light)));
+        Chains.draw(pose, buffers, Chains.LINKS, hand, chest, LightTexture.pack(CHAIN_LIGHT, LightTexture.sky(light)));
     }
 
     static final class Shape extends PlayerModel<DrownedKing> {

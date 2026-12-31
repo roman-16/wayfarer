@@ -63,10 +63,13 @@ public final class WalkTests {
 
     @GameTest(template = "empty", batch = "walks")
     public static void whatWasMissedOnTheWalksBeforeComesFirst(GameTestHelper helper) {
-        helper.assertTrue(Trip.Kind.onWalk(0).equals(List.of(Trip.Kind.TOWER, Trip.Kind.BRIDGE, Trip.Kind.GRAVE)), "the first walk has " + Trip.Kind.onWalk(0));
-        helper.assertTrue(Trip.Kind.onWalk(1).containsAll(Trip.Kind.onWalk(0)) && !Trip.Kind.onWalk(1).contains(Trip.Kind.KING), "the second walk has " + Trip.Kind.onWalk(1));
-        List<Trip.Kind> third = Trip.Kind.onWalk(2);
-        helper.assertTrue(third.subList(0, 5).equals(Trip.Kind.onWalk(1)) && third.subList(5, 7).equals(List.of(Trip.Kind.KING, Trip.Kind.MEADOW)), "the third walk has " + third);
+        helper.assertTrue(Trip.Kind.onWalk(0, false).equals(List.of(Trip.Kind.TOWER, Trip.Kind.BRIDGE, Trip.Kind.GRAVE)), "the first walk has " + Trip.Kind.onWalk(0, false));
+        helper.assertTrue(Trip.Kind.onWalk(1, false).containsAll(Trip.Kind.onWalk(0, false)) && !Trip.Kind.onWalk(1, false).contains(Trip.Kind.KING), "the second walk has " + Trip.Kind.onWalk(1, false));
+        List<Trip.Kind> third = Trip.Kind.onWalk(2, false);
+        helper.assertTrue(third.subList(0, 5).equals(Trip.Kind.onWalk(1, false)) && third.subList(5, 7).equals(List.of(Trip.Kind.KING, Trip.Kind.MEADOW)), "the third walk has " + third);
+        List<Trip.Kind> fourth = Trip.Kind.onWalk(3, false);
+        helper.assertTrue(fourth.subList(0, 7).equals(third) && fourth.subList(7, 10).equals(List.of(Trip.Kind.CELLAR, Trip.Kind.DRAWING, Trip.Kind.ARCHER)), "the fourth walk has " + fourth);
+        helper.assertTrue(Trip.Kind.onWalk(3, true).getFirst() == Trip.Kind.EMBERS, "who has read the book does not meet the stranger next");
         helper.succeed();
     }
 

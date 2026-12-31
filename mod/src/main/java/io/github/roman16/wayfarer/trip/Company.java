@@ -19,9 +19,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
 public final class Company {
-    static final String FIRST = "voice.first";
+    public static final String FIRST = "voice.first";
     private static final String ALONE = "voice.alone";
     private static final String DEAD = "voice.dead";
+    private static final String FOURTH = "voice.fourth";
     private static final String GREETING = "voice.fire";
     private static final int HER_BLOCKS = 32;
     private static final String LOOK = "voice.look";
@@ -44,18 +45,27 @@ public final class Company {
         }
         List<Region> regions = Regions.all(server);
         Optional<Region> given = regions.stream().filter(region -> region.gift() && !trip.said(gift(region))).findFirst();
-        if (given.isPresent()) {
+        boolean listening = server.getPlayerList().getPlayers().stream().anyMatch(Talks::hears);
+        if (given.isPresent() && !listening) {
             Region region = given.get();
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.NARRATOR, "gift.wayfarer." + region.id()).then(() -> trip.say(gift(region))));
             return;
         }
-        if (Singers.moment(server) || Speech.moment(server.overworld()) || server.getPlayerList().getPlayers().stream().anyMatch(Talks::hears)) {
+        if (listening || Singers.moment(server) || Speech.moment(server.overworld())) {
             return;
         }
         boolean taken = regions.stream().anyMatch(Region::gift);
         if (!trip.said(FIRST) && (taken || regions.stream().anyMatch(region -> region.shard() == Region.Shard.LEFT))) {
             Talk talk = Talk.everywhere(Voice.WAYFARER, server);
             Talks.start((taken ? talk.say(Voice.WAYFARER, "voice.wayfarer.one").say(Voice.WAYFARER, "voice.wayfarer.gasp") : talk.say(Voice.WAYFARER, "voice.wayfarer.left")).then(() -> trip.say(FIRST)));
+            return;
+        }
+        if (!trip.said(FOURTH) && regions.stream().filter(Region::gift).count() > 3) {
+            Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.four").then(() -> {
+                trip.say(SECOND);
+                trip.say(THIRD);
+                trip.say(FOURTH);
+            }));
             return;
         }
         if (!trip.said(THIRD) && regions.stream().filter(Region::gift).count() > 2) {

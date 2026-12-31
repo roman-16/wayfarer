@@ -4,8 +4,8 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.trip.Campfires;
+import io.github.roman16.wayfarer.trip.Dark;
 import io.github.roman16.wayfarer.trip.Land;
-import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -15,9 +15,6 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,16 +64,6 @@ public final class Belly {
 
     private record Exit(BlockPos at, int from) {}
 
-    public record Dark(int ticks) implements CustomPacketPayload {
-        public static final Type<Dark> TYPE = new Type<>(Wayfarer.id("dark"));
-        public static final StreamCodec<ByteBuf, Dark> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Dark::ticks, Dark::new);
-
-        @Override
-        public Type<Dark> type() {
-            return TYPE;
-        }
-    }
-
     static Optional<ServerLevel> level(MinecraftServer server) {
         return Optional.ofNullable(server.getLevel(Inside.LEVEL));
     }
@@ -95,7 +82,7 @@ public final class Belly {
         for (ServerPlayer player : players) {
             if (goingIn.putIfAbsent(player.getUUID(), level.getServer().getTickCount() + DARK_TICKS) == null) {
                 player.stopRiding();
-                PacketDistributor.sendToPlayer(player, new Dark(DARK_TICKS));
+                PacketDistributor.sendToPlayer(player, new Dark(DARK_TICKS, true));
                 level.playSound(null, player.blockPosition(), Things.WORM_SWALLOWS.get(), SoundSource.HOSTILE, 2, 1);
             }
         }
@@ -103,7 +90,7 @@ public final class Belly {
 
     static void spitOut(ServerPlayer player) {
         if (goingOut.putIfAbsent(player.getUUID(), new Exit(outside(player.server), player.server.getTickCount() + DARK_TICKS)) == null) {
-            PacketDistributor.sendToPlayer(player, new Dark(DARK_TICKS));
+            PacketDistributor.sendToPlayer(player, new Dark(DARK_TICKS, true));
         }
     }
 

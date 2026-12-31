@@ -190,23 +190,48 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ### R4 The jungle
 
-- **The people.** The Jungle Folk live scattered in the trees and come together for one night a year. Then the temple is opened, drums play, and whoever gets through it wins what is inside. They sit on the steps, cheer and bet. Being big for one night only, they are found by neither the dragon nor the void.
-- **The temple** is full of locks and traps. Each trap shows once, harmlessly, what it does before it gets serious. Whoever falls into one lands back outside to loud laughter. Whoever digs through a wall is whistled at, and it counts.
-- **The captain.** A captain of the riders hangs in a net in the temple. His people have left him there two days ago. The player can leave him or go on with him, and some doors open more easily for two. He keeps his word and does not steal the shard, and tells why he serves a dragon: he believes that it protects everyone.
+- **The people.** The Jungle Folk live scattered in the trees and come together for one night a year. Then the temple is opened, drums play, and whoever gets through it wins what is inside. They sit on the steps, cheer and bet. For this night everyone wears an animal mask they have carved themselves: toucan, jaguar, frog, parrot, monkey, sloth. Whoever talks to the player pushes theirs up. Being big for one night only, they are found by neither the dragon nor the void.
+
+  ```text
+  <Frog> I bet on you. Don't look at me like that, I bet that you'd fall.
+  ```
+
+- **The temple** is painted anew for every festival: red walls, green heads, yellow hats. A pyramid stands in the middle with the crowd on its steps, the rooms run around its foot, open to the sky so that everyone can watch, and the shard glows yellow at the top, as its beam does. At the front stand two giant stone heads. The mouth of the left one is the way in, and the right one spits out whoever falls, into a mud puddle.
+- **The course** has four rooms, each with one idea of its own, and takes about a quarter of an hour. Each trap shows once, harmlessly, what it does before it gets serious. Whoever falls lands back outside to loud laughter. Whoever digs through a wall is whistled at, and it counts.
+
+  | Room | What it asks |
+  |---|---|
+  | The cracked floor | Some slabs break away. They can be heard before they are stepped on |
+  | The stone heads | While the drums play their eyes are closed. When the drums stop they open them and blow back whoever still moves |
+  | The ropes | Swinging over a deep pit, which is also what this shard teaches (`travel.md`, T6) |
+  | The last room | All three at once, and the whole crowd sings along |
+
+  ```text
+  <Jungle Folk> He looked at it! He looked right at it, and then he stepped on it!
+  ```
+
+- **The captain.** A captain of the riders hangs in a net in the temple. His people have left him there two days ago. The player can leave him or go on with him, and some doors open more easily for two. He keeps his word and does not steal the shard, and tells why he serves a dragon: he believes that it protects everyone. His people left him because he told them to open a cellar with children in it (`travel.md`, T13).
 
   ```text
   <Captain> I know the first half. You look like you'll manage the second.
   ```
 
-- **The decision.** Without a prize there is no festival, so whoever takes the shard puts something they have come to love in its place, such as the knight's longsword, their horse or the dragon scale. Left where it is, it stays the prize.
+- **The decision.** Without a prize there is no festival, so whoever takes the shard puts something dear to them in its place. The Jungle Folk have watched what the player reaches for and name the three things they have used most, a horse among them. The player chooses which of the three stays. Whoever cannot part with any leaves the shard, and it stays the prize.
 
   ```text
+  <Jungle Folk> This one. That one. Or him over there, the one eating our flowers. One of them stays.
   <Jungle Folk> It has to hurt a little. Otherwise nobody will want to win it.
   ```
 
-- **Edge cases:** the festival is on whenever the player comes, and its night stands only over the temple's ground, while outside the days pass as everywhere; who leaves the game inside comes back to the same room; a player alone can open every door without the captain; a team goes in together, whoever falls can try again, and all agree on the one thing they give.
+- **The captain brings it back.** He goes to the festival the year after and wins it. Whoever took him out of the net gets it from his hand at the side gate of the castle (R8), without having heard a word about it until then. Whoever left him hanging never sees it again.
 
-**Why:** Beside an empty town and a drowning village the game needs an evening that is fun. A crowd that laughs at a fall and whistles at a tunnel makes failing and cheating part of the party. A captain who keeps his word shows that the riders have a reason long before the player hears it from the dragon. A price the player names themselves hurts more than any the game could set.
+  ```text
+  <Captain> I went back the year after. They made me swing on the ropes. In front of everybody.
+  ```
+
+- **Edge cases:** the festival is on whenever the player comes, and its night stands only over the temple's ground, while outside the days pass as everywhere; who leaves the game inside comes back to the same room; a player alone can open every door without the captain; a team goes in together, whoever falls can try again, by walking into the left mouth, which swallows them and puts them before the room they had reached; whoever keeps falling in the same room gets help from the crowd, after three falls flowers on the slabs that hold, a shout before the drums stop and more rings, after six a plank bridge over the pit; in a team the three things are picked from everybody's, and all agree on the one they give; what is given comes back as it was, its enchantments and a horse's name included; a horse that has died or a thing that is lost by then is not named, and neither are tents and backpacks, since what is in them would go too; whoever is not ready can ask again as often as they like; once the shard is taken, the festival goes on until everybody has left, and after that the temple is empty and only the child is still there; a shard left behind leaves the festival as it is.
+
+**Why:** Beside an empty town and a drowning village the game needs an evening that is fun. A crowd that laughs at a fall and whistles at a tunnel makes failing and cheating part of the party. A captain who keeps his word shows that the riders have a reason long before the player hears it from the dragon. A price chosen among things the player really uses hurts more than any the game could set, and everyone has three such things, whatever they own. One who loses something dear for good stays angry long after, so a kindness done on the way brings it back when it is least expected. Four short rooms with one idea each are learned quickly and are as funny to watch as to play. Bright paint and masks look like a festival and like nothing else on the island, where grey ruins are many.
 
 ### R5 The mountains
 
@@ -282,7 +307,7 @@ The land around each of the eight shards: who lived there, who the player meets,
   ```
 
 - **The town stands in the middle of the island,** close to where the game begins (`world.md`, W5). From the first day its gates are open: the team trades there and gets to know its people.
-- **The way to the crown** is the player's own: win him over, steal the crown at night, or challenge him to a duel. Whoever the player has helped helps now: the captain from the jungle opens a side gate, and the man in grey has told how the guards change. Without them it is harder and still possible.
+- **The way to the crown** is the player's own: win him over, steal the crown at night, or challenge him to a duel. Whoever the player has helped helps now: the captain from the jungle opens a side gate and gives back what they left in the temple (R4), and the man in grey has told how the guards change. Without them it is harder and still possible.
 - **The decision.**
   - *Left:* the deal stands, and the town sleeps soundly. The dragon says what it thinks of that, warmly to a player who has treated it well and in few words to any other.
   - *Taken:* the lord has nothing left to bargain with, and the dragon decides about the town. The player can ask it. If they have treated it well (`story.md`, S16), it listens and goes on guarding them. If not, the people have to leave, and the player sees them on the roads with their carts.
@@ -293,7 +318,6 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ## Open
 
-- **R12 More of the jungle.** Which locks and traps, what counts as dear enough and what happens when the player owns nothing that is, and where the captain is met again.
 - **R13 More of the mountains.** What the player reads to her, what the books say about the eye and the dragon, and who else may come to live with her.
 - **R14 More of the snow.** What the player lights the old fires with, who of the Frost Folk they get to know, and whether they tell them who the thief was.
 - **R15 More of the burned town.** Whether the dragon spares the houses while it is above the tower, what the player can win for the people by talking to it, and who among them they get to know.

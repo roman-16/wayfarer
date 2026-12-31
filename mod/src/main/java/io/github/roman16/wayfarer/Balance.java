@@ -9,11 +9,13 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-public record Balance(Beam beam, Coast coast, Dragon dragon, Graphics graphics, Harpoon harpoon, Horse horse, King king, Knight knight, Layout layout, Mask mask, Meadow meadow, Riders riders, Sky sky, Spawns spawns, Talk talk, Town town, Trip trip, Wolf wolf,
+public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Graphics graphics, Guards guards, Harpoon harpoon, Horse horse, King king, Knight knight, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Riders riders, Rope rope, Sky sky, Spawns spawns, Talk talk, Temple temple, Town town, Trip trip, Wolf wolf,
         World world, Worm worm) {
     private static final Balance LOADED = read();
 
-    public record Beam(int coastColour, int compassDegrees, int compassFarBlocks, int dawnTicks, int desertColour, int duskTicks, int fadeTicks, int forestColour, int hazeBlocks, int hazeBlocksUnshaded, int nearBlocks,
+    public record Archer(int drawTicks, float knife, int health, int healthPerPlayer, float shot, int seesBlocks) {}
+
+    public record Beam(int coastColour, int compassDegrees, int compassFarBlocks, int dawnTicks, int desertColour, int duskTicks, int fadeTicks, int forestColour, int hazeBlocks, int hazeBlocksUnshaded, int jungleColour, int nearBlocks,
             int thin, int top) {}
 
     public record Coast(int cliffBlocks, int fallSeconds, int rodTicks) {}
@@ -23,6 +25,8 @@ public record Balance(Beam beam, Coast coast, Dragon dragon, Graphics graphics, 
 
     public record Graphics(List<Integer> farViewChunks, List<String> farViewDetail, List<String> farViewThreads, List<String> heldLight, List<String> profiles,
             List<Integer> renderChunks, List<Integer> simulationChunks) {}
+
+    public record Guards(double hearsRunning, double hearsWalking, double quick, double seesByDay, double seesByNight, double seesSneaking) {}
 
     public record Harpoon(double damage, float hookDamage, double pull, double reachBlocks, int restTicks) {}
 
@@ -40,13 +44,19 @@ public record Balance(Beam beam, Coast coast, Dragon dragon, Graphics graphics, 
 
     public record Meadow(int radius, int silentBlocks) {}
 
+    public record MusicBox(int calmBlocks, int playTicks, int restTicks) {}
+
     public record Riders(int count, float damage, int emeralds, int fromBlocks, int health) {}
+
+    public record Rope(double fastest, double flies, double keeps, double pumps, double reachBlocks, double reels) {}
 
     public record Sky(int cloudHeight, float moonFull, float moonNew, float moonPartial) {}
 
     public record Spawns(int creatureCap) {}
 
     public record Talk(int answerLockTicks, int charactersPerSecond, int fireBlocks, int leastTicks, int reachBlocks, int startBlocks, int walkTicks) {}
+
+    public record Temple(int helpFalls, int nightBlocks) {}
 
     public record Town(List<Integer> floorSeconds, int giftLight, int herLampTicks, int herMomentTicks, int lampBlocksPerLevel, int lampHung, int lampLeast, int lampMost, int lampsOutTicks, int regionBlocks,
             int shadedLightMore, int shardLight, int silenceTicks, int silentBlocks, double treeLampsFar, double treeLampsNear, int wellTicksPerBlock) {}
@@ -78,10 +88,12 @@ public record Balance(Beam beam, Coast coast, Dragon dragon, Graphics graphics, 
     }
 
     private static Balance load(Config toml) {
+        Config archer = toml.get("archer");
         Config beam = toml.get("beam");
         Config coast = toml.get("coast");
         Config dragon = toml.get("dragon");
         Config graphics = toml.get("graphics");
+        Config guards = toml.get("guards");
         Config harpoon = toml.get("harpoon");
         Config horse = toml.get("horse");
         Config king = toml.get("king");
@@ -89,17 +101,21 @@ public record Balance(Beam beam, Coast coast, Dragon dragon, Graphics graphics, 
         Config layout = toml.get("layout");
         Config mask = toml.get("mask");
         Config meadow = toml.get("meadow");
+        Config musicBox = toml.get("music_box");
         Config riders = toml.get("riders");
+        Config rope = toml.get("rope");
         Config sky = toml.get("sky");
         Config talk = toml.get("talk");
+        Config temple = toml.get("temple");
         Config town = toml.get("town");
         Config trip = toml.get("trip");
         Config wolf = toml.get("wolf");
         Config world = toml.get("world");
         Config worm = toml.get("worm");
         return new Balance(
+                new Archer(archer.getInt("draw_ticks"), archer.getInt("knife"), archer.getInt("health"), archer.getInt("health_per_player"), archer.getInt("shot"), archer.getInt("sees_blocks")),
                 new Beam(beam.getInt("coast_colour"), beam.getInt("compass_degrees"), beam.getInt("compass_far_blocks"), beam.getInt("dawn_ticks"), beam.getInt("desert_colour"), beam.getInt("dusk_ticks"),
-                        beam.getInt("fade_ticks"), beam.getInt("forest_colour"), beam.getInt("haze_blocks"), beam.getInt("haze_blocks_unshaded"), beam.getInt("near_blocks"), beam.getInt("thin"),
+                        beam.getInt("fade_ticks"), beam.getInt("forest_colour"), beam.getInt("haze_blocks"), beam.getInt("haze_blocks_unshaded"), beam.getInt("jungle_colour"), beam.getInt("near_blocks"), beam.getInt("thin"),
                         beam.getInt("top")),
                 new Coast(coast.getInt("cliff_blocks"), coast.getInt("fall_seconds"), coast.getInt("rod_ticks")),
                 new Dragon(dragon.getInt("after_blocks"), dragon.getInt("burn_damage"), dragon.getInt("burn_seconds"), dragon.getInt("dive_height"),
@@ -107,6 +123,7 @@ public record Balance(Beam beam, Coast coast, Dragon dragon, Graphics graphics, 
                         dragon.getInt("scorches"), dragon.getInt("sees_blocks"), number(dragon, "speed"), dragon.getInt("until_tick"), dragon.getInt("warning_seconds")),
                 new Graphics(graphics.get("far_view_chunks"), graphics.get("far_view_detail"), graphics.get("far_view_threads"), graphics.get("held_light"),
                         graphics.get("profiles"), graphics.get("render_chunks"), graphics.get("simulation_chunks")),
+                new Guards(number(guards, "hears_running"), number(guards, "hears_walking"), number(guards, "quick"), number(guards, "sees_by_day"), number(guards, "sees_by_night"), number(guards, "sees_sneaking")),
                 new Harpoon(number(harpoon, "damage"), harpoon.getInt("hook_damage"), number(harpoon, "pull"), number(harpoon, "reach_blocks"), harpoon.getInt("rest_ticks")),
                 new Horse(number(horse, "health"), number(horse, "jump"), number(horse, "speed")),
                 new King(king.getInt("damage_land"), king.getInt("damage_water"), king.getInt("health"), king.getInt("health_per_player"), king.getInt("home_blocks"), number(king, "hook_blocks"), king.getInt("notice_blocks"),
@@ -119,11 +136,14 @@ public record Balance(Beam beam, Coast coast, Dragon dragon, Graphics graphics, 
                         layout.getInt("inner_from"), layout.getInt("inner_wide"), layout.getInt("outer_from"), layout.getInt("outer_wide"), layout.getInt("region_blocks"), number(layout, "tilt"), number(layout, "tilt_share")),
                 new Mask(mask.getInt("fear_ticks"), mask.getInt("reach_blocks"), mask.getInt("rest_ticks")),
                 new Meadow(meadow.getInt("radius"), meadow.getInt("silent_blocks")),
+                new MusicBox(musicBox.getInt("calm_blocks"), musicBox.getInt("play_ticks"), musicBox.getInt("rest_ticks")),
                 new Riders(riders.getInt("count"), riders.getInt("damage"), riders.getInt("emeralds"), riders.getInt("from_blocks"), riders.getInt("health")),
+                new Rope(number(rope, "fastest"), number(rope, "flies"), number(rope, "keeps"), number(rope, "pumps"), number(rope, "reach_blocks"), number(rope, "reels")),
                 new Sky(sky.getInt("cloud_height"), (float) number(sky, "moon_full"), (float) number(sky, "moon_new"), (float) number(sky, "moon_partial")),
                 new Spawns(toml.getInt("spawns.creature_cap")),
                 new Talk(talk.getInt("answer_lock_ticks"), talk.getInt("characters_per_second"), talk.getInt("fire_blocks"), talk.getInt("least_ticks"), talk.getInt("reach_blocks"),
                         talk.getInt("start_blocks"), talk.getInt("walk_ticks")),
+                new Temple(temple.getInt("help_falls"), temple.getInt("night_blocks")),
                 new Town(town.get("floor_seconds"), town.getInt("gift_light"), town.getInt("her_lamp_ticks"), town.getInt("her_moment_ticks"), town.getInt("lamp_blocks_per_level"), town.getInt("lamp_hung"),
                         town.getInt("lamp_least"), town.getInt("lamp_most"), town.getInt("lamps_out_ticks"), town.getInt("region_blocks"), town.getInt("shaded_light_more"), town.getInt("shard_light"), town.getInt("silence_ticks"), town.getInt("silent_blocks"),
                         number(town, "tree_lamps_far"), number(town, "tree_lamps_near"), town.getInt("well_ticks_per_block")),

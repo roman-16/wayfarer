@@ -2,11 +2,11 @@ package io.github.roman16.wayfarer.coast;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
-import io.github.roman16.wayfarer.coast.Sketch.Frame;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.trip.Land;
+import io.github.roman16.wayfarer.trip.Sketch.Frame;
 import io.github.roman16.wayfarer.trip.Trip;
 import io.github.roman16.wayfarer.trip.Works;
 import java.util.ArrayList;
@@ -82,7 +82,7 @@ final class Folk {
         }
     }
 
-    private record Stuck(Vec3 at, int since) {}
+    private record Stuck(Vec3 goal, double left, int since) {}
 
     static long time(ServerLevel level) {
         return Math.floorMod(level.getDayTime(), (long) Level.TICKS_PER_DAY);
@@ -268,8 +268,9 @@ final class Folk {
         Vec3 to = hop(level, hollow, person.position(), spot.at());
         Stuck last = stuck.get(person.getUUID());
         int now = level.getServer().getTickCount();
-        if (last == null || last.at().distanceTo(person.position()) > 1) {
-            stuck.put(person.getUUID(), new Stuck(person.position(), now));
+        double left = person.position().distanceTo(spot.at());
+        if (last == null || !last.goal().equals(spot.at()) || left < last.left() - 1) {
+            stuck.put(person.getUUID(), new Stuck(spot.at(), left, now));
         } else if (now - last.since() > STUCK_TICKS) {
             stuck.remove(person.getUUID());
             person.teleportTo(to.x, to.y, to.z);

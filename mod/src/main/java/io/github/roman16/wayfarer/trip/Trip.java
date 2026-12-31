@@ -50,15 +50,20 @@ public final class Trip extends SavedData {
         STAGE,
         RAVEN,
         KING,
-        MEADOW;
+        MEADOW,
+        ARCHER,
+        CELLAR,
+        DRAWING,
+        EMBERS;
 
         private static final List<Kind> FIRST = List.of(TOWER, BRIDGE, GRAVE);
-        private static final List<Kind> LATER = List.of(STAGE, RAVEN);
-        private static final List<Kind> LATEST = List.of(KING, MEADOW);
+        private static final List<Kind> SECOND = List.of(STAGE, RAVEN);
+        private static final List<Kind> THIRD = List.of(KING, MEADOW);
+        private static final List<Kind> FOURTH = List.of(CELLAR, DRAWING, ARCHER);
+        private static final List<List<Kind>> WALKS = List.of(FIRST, SECOND, THIRD, FOURTH);
 
-        static List<Kind> onWalk(int walk) {
-            Stream<Kind> known = Stream.concat(FIRST.stream(), walk > 0 ? LATER.stream() : Stream.empty());
-            return Stream.concat(known, walk > 1 ? LATEST.stream() : Stream.empty()).toList();
+        static List<Kind> onWalk(int walk, boolean read) {
+            return Stream.concat(read ? Stream.of(EMBERS) : Stream.empty(), WALKS.stream().limit(walk + 1L).flatMap(List::stream)).toList();
         }
     }
 

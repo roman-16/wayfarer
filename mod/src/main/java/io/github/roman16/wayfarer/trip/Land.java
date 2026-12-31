@@ -15,7 +15,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
-import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -24,9 +23,11 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 
 public final class Land {
     static final List<TagKey<Biome>> OPEN = List.of(Tags.Biomes.IS_BADLANDS, Tags.Biomes.IS_PLAINS, Tags.Biomes.IS_SAVANNA, Tags.Biomes.IS_SPARSE_VEGETATION);
+    static final List<TagKey<Biome>> WOODED = List.of(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE, BiomeTags.IS_TAIGA, Tags.Biomes.IS_DENSE_VEGETATION, Tags.Biomes.IS_SWAMP);
     private static final int CELL = 8;
     private static final int BIOME_HEIGHT = 64;
 
@@ -86,6 +87,11 @@ public final class Land {
     public boolean open(int x, int z) {
         Holder<Biome> biome = biome(x, z);
         return OPEN.stream().anyMatch(biome::is);
+    }
+
+    public boolean wooded(int x, int z) {
+        Holder<Biome> biome = biome(x, z);
+        return WOODED.stream().anyMatch(biome::is);
     }
 
     public boolean sea(int x, int z) {

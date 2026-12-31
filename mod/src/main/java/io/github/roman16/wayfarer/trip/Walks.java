@@ -5,11 +5,14 @@ import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.coast.Hollow;
 import io.github.roman16.wayfarer.desert.Desert;
+import io.github.roman16.wayfarer.jungle.Jungle;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
 import io.github.roman16.wayfarer.walk.LostHorse;
+import io.github.roman16.wayfarer.walk.MusicBoxItem;
 import io.github.roman16.wayfarer.walk.OldWolf;
+import io.github.roman16.wayfarer.walk.TreeArcher;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -47,6 +50,9 @@ final class Walks {
     private Walks() {}
 
     private enum Remark {
+        ARROW("arrow"),
+        BOX("box"),
+        DRUMS("drums"),
         HOOVES("hooves"),
         WOLF("wolf"),
         HOUSES("houses"),
@@ -106,6 +112,9 @@ final class Walks {
         boolean calm = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(LISTENS_BLOCKS / 2.0), mob -> mob instanceof Enemy).isEmpty();
         boolean under = !level.canSeeSky(at);
         return switch (remark) {
+            case ARROW -> !level.getEntitiesOfClass(TreeArcher.class, player.getBoundingBox().inflate(Balance.get().archer().seesBlocks()), archer -> archer.stance() == TreeArcher.Stance.DRAWS).isEmpty();
+            case BOX -> MusicBoxItem.plays(player);
+            case DRUMS -> Jungle.of(level.getServer()).hears(player.position()) && !Jungle.of(level.getServer()).done();
             case DUNES -> Desert.of(level.getServer()).holds(player.getX(), player.getZ(), 1) && !Desert.of(level.getServer()).done();
             case FELL -> trip.said("fell");
             case FIGHT, FIGHT_AGAIN -> fought.containsKey(player.getUUID()) && calm && (remark == Remark.FIGHT || trip.said("walk.fight"));

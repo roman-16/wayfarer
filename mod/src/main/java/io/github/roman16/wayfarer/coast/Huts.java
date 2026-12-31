@@ -1,7 +1,8 @@
 package io.github.roman16.wayfarer.coast;
 
-import io.github.roman16.wayfarer.coast.Sketch.Frame;
 import io.github.roman16.wayfarer.trip.Land;
+import io.github.roman16.wayfarer.trip.Sketch;
+import io.github.roman16.wayfarer.trip.Sketch.Frame;
 import io.github.roman16.wayfarer.trip.Works;
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -64,7 +64,7 @@ public final class BeamLights {
             FarBeams.forget();
             return;
         }
-        float strength = Beams.strength(minecraft.level);
+        float strength = Beams.strength(minecraft.level, FestivalNight.outside(minecraft.level));
         Vec3 eye = minecraft.gameRenderer.getMainCamera().getPosition();
         List<FarBeams.Box> boxes = new ArrayList<>();
         for (Beams.Beam beam : beams) {
@@ -81,7 +81,7 @@ public final class BeamLights {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || !stands(minecraft)) {
             return;
         }
-        float strength = Beams.strength(minecraft.level);
+        float strength = Beams.strength(minecraft.level, FestivalNight.outside(minecraft.level));
         Vec3 eye = event.getCamera().getPosition();
         for (Beams.Beam beam : beams) {
             if (strength <= 0 || away(eye, beam) > Balance.get().beam().nearBlocks()) {

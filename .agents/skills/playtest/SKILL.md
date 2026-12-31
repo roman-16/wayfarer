@@ -14,7 +14,7 @@ The `finish` skill comes first, so this list keeps only what play alone shows. P
 | Area | Check |
 |---|---|
 | First minute | Create New World is vanilla's; you stand on a hill at dusk beside a burning fire and a dying man who speaks to you, with the kit in the hotbar; no mod greets you in chat, gives you anything of its own or pops up a toast |
-| The trip | `design/travel.md` T8 from the fire to the shard at a player's own pace: which of the three beams you pick and why, the compass, each place on the way; whether you stop somewhere because you want to |
+| The trip | `design/travel.md` T8 from the fire to the shard at a player's own pace: which of the four beams you pick and why, the compass, each place on the way; whether you stop somewhere because you want to |
 | The forest | `design/regions.md` R1 on foot with one lamp: whether the lamp leads you through the alleys, whether you look into the houses, how dark it is with your screen, and whether the old woman's answer stays with you |
 | The escape | Take the shard, which `/wayfarer trip town 6` puts you beside: whether two minutes of running are exciting or annoying, whether you find the way, and whether birds, wind and music fall silent and come back |
 | The worm | `design/regions.md` R2 from the edge of the dunes: `/wayfarer trip desert`, then on foot to the Singers and out on the sand; whether the shaking ground makes you nervous, whether you understand why it threw or swallowed you, whether the breath inside is exciting or annoying, and how its voice, the drum and the singing sound |
@@ -22,6 +22,9 @@ The `finish` skill comes first, so this list keeps only what play alone shows. P
 | The village by the sea | `design/regions.md` R3 from the cliff: `/wayfarer trip coast`, then on foot down the path; whether the wall of water makes you look up, whether you like these people, whether you think of moving them without being told, and whether the wall, the falling sea and Bertha sound right |
 | The move | Four houses on the cliff, alone or with friends: whether half an hour of building is fun or work, and whether Grandpa's sentences are enough to finish a house |
 | The third trip | `design/travel.md` T12 with two shards done: whether you follow the horse and find out whose it was, whether you see that running beats the king, and whether the meadow unsettles you without a word |
+| The festival | `design/regions.md` R4 from the edge of the jungle: `/wayfarer trip temple`, then through the four rooms on your own feet; whether falling is funny or annoying, whether you see how each trap works without being told, whether the drums give you time to stop, whether the three things they name are dear to you, and how the crowd sounds |
+| The rope | In the temple's third room, and with the shard out in the country: whether you get the hang of swinging within a few falls, and whether you use it afterwards to cross a gorge or get up a cliff |
+| The fourth trip | `design/travel.md` T13 with three shards done: whether you get the children out unseen, whether you find the book and know the stranger again, whether you work out where the arrows come from, and how the music box sounds |
 | The walk | Half an hour in one direction: the land keeps changing, something worth a detour shows on the horizon, and open country lies between two places |
 | The shore | Bays, sounds and islets, never a round edge; past it open sea to the horizon with nothing hanging over it |
 | Far view | The land goes on to the horizon with no seam between the near and the far land, on a server as alone |

@@ -1,3 +1,11 @@
+[archer]
+draw_ticks = 32
+health = 48
+health_per_player = 32
+knife = 4
+sees_blocks = 48
+shot = 7
+
 [beam]
 coast_colour = 0xB98CFF
 compass_degrees = 12
@@ -9,6 +17,7 @@ fade_ticks = 160
 forest_colour = 0x5CE08A
 haze_blocks = 1536
 haze_blocks_unshaded = 768
+jungle_colour = 0xFFD84A
 near_blocks = 96
 thin = 256
 top = 4096
@@ -41,6 +50,14 @@ held_light = ["fastest", "fast", "fancy", "fancy"]
 profiles = ["LOW", "MEDIUM", "HIGH", "ULTRA"]
 render_chunks = [6, 10, 12, 16]
 simulation_chunks = [6, 10, 12, 12]
+
+[guards]
+hears_running = 12
+hears_walking = 5
+quick = 0.25
+sees_by_day = 24
+sees_by_night = 14
+sees_sneaking = 5
 
 [harpoon]
 damage = 8
@@ -109,12 +126,25 @@ rest_ticks = 1200
 radius = 6
 silent_blocks = 32
 
+[music_box]
+calm_blocks = 16
+play_ticks = 600
+rest_ticks = 1200
+
 [riders]
 count = 3
 damage = 3
 emeralds = 8
 from_blocks = 64
 health = 16
+
+[rope]
+fastest = 1.75
+flies = 0.984375
+keeps = 0.99609375
+pumps = 0.0234375
+reach_blocks = 32
+reels = 0.3125
 
 [sky]
 cloud_height = 384
@@ -133,6 +163,10 @@ least_ticks = 48
 reach_blocks = 24
 start_blocks = 8
 walk_ticks = 12000
+
+[temple]
+help_falls = 3
+night_blocks = 48
 
 [town]
 floor_seconds = [20, 24, 16, 18, 24, 32]

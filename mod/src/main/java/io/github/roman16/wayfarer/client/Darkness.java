@@ -18,9 +18,11 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Wayfarer.MODID, value = Dist.CLIENT)
 public final class Darkness {
     private static final int BLACK = 0xFF000000;
+    private static final int BLINKS_TICKS = 4;
     private static final int HOLDS_TICKS = 24;
     private static final int LIFTS_TICKS = 30;
     private static final int LONGEST_TICKS = 160;
+    private static boolean elsewhere;
     private static ResourceKey<Level> from;
     private static int falls;
     private static int held;
@@ -33,13 +35,18 @@ public final class Darkness {
         return falls > 0;
     }
 
-    public static void fall(int ticks) {
+    public static void fall(int ticks, boolean away) {
         Minecraft minecraft = Minecraft.getInstance();
+        elsewhere = away;
         from = minecraft.level == null ? null : minecraft.level.dimension();
         falls = ticks;
         held = 0;
         lifts = 0;
         passed = 0;
+    }
+
+    private static int lifting() {
+        return elsewhere ? LIFTS_TICKS : BLINKS_TICKS * 2;
     }
 
     @SubscribeEvent
@@ -49,12 +56,12 @@ public final class Darkness {
             return;
         }
         passed++;
-        boolean arrived = minecraft.level != null && minecraft.level.dimension() != from && minecraft.screen == null;
+        boolean arrived = minecraft.level != null && (elsewhere ? minecraft.level.dimension() != from : passed >= falls) && minecraft.screen == null;
         held += arrived ? 1 : 0;
-        if (held > HOLDS_TICKS || passed > LONGEST_TICKS) {
+        if (held > (elsewhere ? HOLDS_TICKS : 0) || passed > LONGEST_TICKS) {
             lifts++;
         }
-        if (lifts > LIFTS_TICKS) {
+        if (lifts > lifting()) {
             falls = 0;
         }
     }
@@ -64,7 +71,7 @@ public final class Darkness {
             return;
         }
         float partial = delta.getGameTimeDeltaPartialTick(true);
-        float dark = lifts > 0 ? 1 - (lifts + partial) / LIFTS_TICKS : (passed + partial) / falls;
+        float dark = lifts > 0 ? 1 - (lifts + partial) / lifting() : (passed + partial) / falls;
         graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (int) (Mth.clamp(dark, 0, 1) * 255) << 24);
     }
 

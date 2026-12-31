@@ -7,6 +7,8 @@ import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
+import io.github.roman16.wayfarer.jungle.Jungle;
+import io.github.roman16.wayfarer.jungle.Paths;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.town.Drafts;
@@ -64,6 +66,7 @@ public final class Stage {
     public final Coast coast = new Coast();
     public final Desert desert = new Desert();
     public final Forest forest = new Forest();
+    public final Jungle jungle = new Jungle();
     public final Trip trip = new Trip();
 
     public Stage(GameTestHelper helper, int time) {
@@ -73,9 +76,12 @@ public final class Stage {
         Talks.silence();
         Drafts.forget();
         Evenings.stopped(null);
+        Guards.forget();
+        Runaways.forget();
         Scenes.stopped(null);
         Cliffs.forget();
         Sands.forget();
+        Paths.forget();
         Players.stopped(null);
         Walks.stopped(null);
         List<Entity> left = new ArrayList<>();
@@ -94,6 +100,7 @@ public final class Stage {
         level.getServer().overworld().getDataStorage().set(Coast.NAME, coast);
         level.getServer().overworld().getDataStorage().set(Desert.NAME, desert);
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
+        level.getServer().overworld().getDataStorage().set(Jungle.NAME, jungle);
         trip.begin(middle.above());
         trip.evening(Trip.Evening.BURIED);
         forest.settle(new Town.Site(middle.offset(APART * 4, 0, 0), Direction.NORTH));
@@ -180,7 +187,7 @@ public final class Stage {
         return player;
     }
 
-    private Trip.Station hill() {
+    Trip.Station hill() {
         lifted = HILL;
         for (BlockPos at : BlockPos.betweenClosed(middle.offset(-HILL_WIDE, 1, -HILL_WIDE), middle.offset(HILL_WIDE, HILL, HILL_WIDE))) {
             level.setBlock(at, (at.getY() == middle.getY() + HILL ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Works.FLAGS);

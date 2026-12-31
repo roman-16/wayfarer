@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "wayfarer:block/rope_ring",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "wayfarer:block/rope_ring"
+    },
+    "facing=south": {
+      "model": "wayfarer:block/rope_ring",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wayfarer:block/rope_ring",
+      "y": 270
+    }
+  }
+}
