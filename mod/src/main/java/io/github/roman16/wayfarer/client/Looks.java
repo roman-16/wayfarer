@@ -10,6 +10,7 @@ import io.github.roman16.wayfarer.walk.HerBowItem;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.GlobalPos;
@@ -92,11 +93,23 @@ final class Looks {
         event.registerEntityRenderer(Things.ROPE.get(), RopeRenderer::new);
         event.registerEntityRenderer(Things.SAND_WORM.get(), SandWormRenderer::new);
         event.registerEntityRenderer(Things.SCORCH.get(), ScorchRenderer::new);
+        event.registerEntityRenderer(Things.STONE_GIANT.get(), StoneGiantRenderer::new);
         event.registerEntityRenderer(Things.TREE_ARCHER.get(), TreeArcherRenderer::new);
+        event.registerBlockEntityRenderer(Things.WIND_FLAG_CLOTH.get(), WindFlagRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void cloaks(EntityRenderersEvent.AddLayers event) {
+        event.getSkins().forEach(skin -> {
+            if (event.getSkin(skin) instanceof PlayerRenderer player) {
+                player.addLayer(new CloakLayer(player));
+            }
+        });
     }
 
     @SubscribeEvent
     static void layers(RegisterGuiLayersEvent event) {
+        event.registerBelowAll(Wayfarer.id("telescope"), Stargazing::render);
         event.registerAbove(VanillaGuiLayers.SUBTITLE_OVERLAY, Wayfarer.id("subtitles"), Subtitles::render);
         event.registerBelow(Wayfarer.id("subtitles"), Wayfarer.id("darkness"), Darkness::render);
     }

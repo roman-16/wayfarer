@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "wayfarer:block/scratched_stone",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "wayfarer:block/scratched_stone"
+    },
+    "facing=south": {
+      "model": "wayfarer:block/scratched_stone",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wayfarer:block/scratched_stone",
+      "y": 270
+    }
+  }
+}

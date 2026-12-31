@@ -16,6 +16,9 @@ import io.github.roman16.wayfarer.jungle.Price;
 import io.github.roman16.wayfarer.jungle.Rope;
 import io.github.roman16.wayfarer.jungle.RopeItem;
 import io.github.roman16.wayfarer.jungle.RopeRingBlock;
+import io.github.roman16.wayfarer.mountain.Librarian;
+import io.github.roman16.wayfarer.mountain.TelescopeBlock;
+import io.github.roman16.wayfarer.mountain.WindFlagBlock;
 import io.github.roman16.wayfarer.people.Knight;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Rider;
@@ -38,6 +41,7 @@ import io.github.roman16.wayfarer.trip.Shards;
 import io.github.roman16.wayfarer.trip.SmallStoneBlock;
 import io.github.roman16.wayfarer.walk.DragonMaskItem;
 import io.github.roman16.wayfarer.walk.DrownedKing;
+import io.github.roman16.wayfarer.walk.GiantsHammerItem;
 import io.github.roman16.wayfarer.walk.HarpoonItem;
 import io.github.roman16.wayfarer.walk.HerBowItem;
 import io.github.roman16.wayfarer.walk.Hook;
@@ -46,10 +50,15 @@ import io.github.roman16.wayfarer.walk.MusicBoxItem;
 import io.github.roman16.wayfarer.walk.OldWolf;
 import io.github.roman16.wayfarer.walk.Raven;
 import io.github.roman16.wayfarer.walk.RidersCoatItem;
+import io.github.roman16.wayfarer.walk.ScratchedStoneBlock;
+import io.github.roman16.wayfarer.walk.SealItem;
+import io.github.roman16.wayfarer.walk.StoneGiant;
 import io.github.roman16.wayfarer.walk.TreeArcher;
+import io.github.roman16.wayfarer.walk.WendsCloakItem;
 import io.github.roman16.wayfarer.walk.WolfFangItem;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -77,6 +86,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -97,12 +107,14 @@ public final class Things {
     private static final float LAMP_STRENGTH = 0.5f;
     private static final int COAT_DEFENCE = 4;
     private static final int COAT_ENCHANTMENT = 9;
+    private static final int CLOAK_DEFENCE = 3;
     private static final int FAR_CHUNKS = 32;
     private static final int NEAR_CHUNKS = 10;
     private static final int VEIN_LIGHT = 12;
     private static final SoundType SILENT = new DeferredSoundType(0, 1, () -> SoundEvents.STONE_BREAK, () -> SoundEvents.STONE_STEP, () -> SoundEvents.STONE_PLACE, () -> SoundEvents.STONE_HIT, () -> SoundEvents.STONE_FALL);
 
     private static final DeferredRegister<ArmorMaterial> ARMOR = DeferredRegister.create(Registries.ARMOR_MATERIAL, Wayfarer.MODID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Wayfarer.MODID);
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Wayfarer.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Wayfarer.MODID);
     private static final DeferredRegister<MapCodec<? extends ChunkGenerator>> GENERATORS = DeferredRegister.create(Registries.CHUNK_GENERATOR, Wayfarer.MODID);
@@ -220,6 +232,28 @@ public final class Things {
     public static final DeferredItem<MusicBoxItem> MUSIC_BOX = ITEMS.registerItem("music_box", MusicBoxItem::new);
     public static final DeferredHolder<EntityType<?>, EntityType<TreeArcher>> TREE_ARCHER = ENTITIES.register("tree_archer",
             () -> EntityType.Builder.of(TreeArcher::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("tree_archer"));
+    public static final DeferredItem<GiantsHammerItem> GIANTS_HAMMER = ITEMS.registerItem("giants_hammer", GiantsHammerItem::new);
+    public static final DeferredItem<Item> HER_BOOK = ITEMS.registerItem("her_book", properties -> new Item(properties) {
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("item.wayfarer.her_book.read").withStyle(ChatFormatting.GRAY));
+        }
+    }, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredBlock<ShardBlock> MOUNTAINS_SHARD = BLOCKS.registerBlock("mountains_shard", properties -> new ShardBlock(properties, () -> Balance.get().beam().mountainsColour(), Librarian::touch), shard());
+    public static final DeferredItem<ShardItem> MOUNTAINS_SHARD_IN_HAND = ITEMS.registerItem("mountains_shard", ShardItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredBlock<ScratchedStoneBlock> SCRATCHED_STONE = BLOCKS.registerBlock("scratched_stone", ScratchedStoneBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
+    public static final DeferredItem<BlockItem> SCRATCHED_STONE_ITEM = ITEMS.registerSimpleBlockItem(SCRATCHED_STONE);
+    public static final DeferredItem<SealItem> SEAL = ITEMS.registerItem("seal", SealItem::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<StoneGiant>> STONE_GIANT = ENTITIES.register("stone_giant",
+            () -> EntityType.Builder.of(StoneGiant::new, MobCategory.MISC).sized(3.4f, 8.6f).eyeHeight(7.4f).fireImmune().clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("stone_giant"));
+    public static final DeferredBlock<TelescopeBlock> TELESCOPE = BLOCKS.registerBlock("telescope", TelescopeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(LAMP_STRENGTH).sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredItem<BlockItem> TELESCOPE_ITEM = ITEMS.registerSimpleBlockItem(TELESCOPE);
+    public static final DeferredItem<WendsCloakItem> WENDS_CLOAK = ITEMS.registerItem("wends_cloak", WendsCloakItem::new);
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> WENDS_CLOTH = ARMOR.register("wend", () -> new ArmorMaterial(Map.of(ArmorItem.Type.CHESTPLATE, CLOAK_DEFENCE), COAT_ENCHANTMENT, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(Wayfarer.id("wend"))), 0, 0));
+    public static final DeferredBlock<WindFlagBlock> WIND_FLAG = BLOCKS.registerBlock("wind_flag", WindFlagBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(LAMP_STRENGTH).noCollission().noOcclusion().sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WindFlagBlock.Cloth>> WIND_FLAG_CLOTH = BLOCK_ENTITIES.register("wind_flag", () -> new BlockEntityType<>(WindFlagBlock.Cloth::new, Set.of(WIND_FLAG.get()), null));
+    public static final DeferredItem<BlockItem> WIND_FLAG_ITEM = ITEMS.registerSimpleBlockItem(WIND_FLAG);
     public static final DeferredHolder<SoundEvent, SoundEvent> BOW_CREAKS = sound("bow_creaks");
     public static final DeferredHolder<SoundEvent, SoundEvent> CLAPS = sound("claps");
     public static final DeferredHolder<SoundEvent, SoundEvent> CROWD_CHEERS = sound("crowd_cheers");
@@ -227,6 +261,13 @@ public final class Things {
     public static final DeferredHolder<SoundEvent, SoundEvent> CROWD_SINGS = sound("crowd_sings");
     public static final DeferredHolder<SoundEvent, SoundEvent> CROWD_WHISTLES = sound("crowd_whistles");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRUM_BEATS = sound("drum_beats");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_FALLS = sound("giant_falls");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_HITS = sound("giant_hits");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_HURTS = sound("giant_hurts");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_LIFTS = sound("giant_lifts");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_SCRATCHED = sound("giant_scratched");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_STEPS = sound("giant_steps");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_WAKES = sound("giant_wakes");
     public static final DeferredHolder<SoundEvent, SoundEvent> HEADS_WAKE = sound("heads_wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> HEAD_BLOWS = sound("head_blows");
     public static final DeferredHolder<SoundEvent, SoundEvent> HEAD_SPITS = sound("head_spits");
@@ -241,6 +282,8 @@ public final class Things {
     public static final DeferredHolder<SoundEvent, SoundEvent> SINGERS_LOW = sound("singers_low");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLAB_CRACKS = sound("slab_cracks");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLAB_FALLS = sound("slab_falls");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WIND_BLOWS = sound("wind_blows");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WIND_RISES = sound("wind_rises");
     public static final DeferredHolder<SoundEvent, SoundEvent> WOLF_GROWLS = sound("wolf_growls");
     public static final DeferredHolder<SoundEvent, SoundEvent> WORM_BREATHES_IN = sound("worm_breathes_in");
     public static final DeferredHolder<SoundEvent, SoundEvent> WORM_BREATHES_OUT = sound("worm_breathes_out");
@@ -277,6 +320,7 @@ public final class Things {
     static void register(IEventBus bus) {
         ARMOR.register(bus);
         BLOCKS.register(bus);
+        BLOCK_ENTITIES.register(bus);
         COMPONENTS.register(bus);
         ENTITIES.register(bus);
         FEATURES.register(bus);
@@ -297,6 +341,7 @@ public final class Things {
         event.put(PERSON.get(), Person.attributes().build());
         event.put(RAVEN.get(), Raven.attributes().build());
         event.put(RIDER.get(), Rider.attributes().build());
+        event.put(STONE_GIANT.get(), StoneGiant.attributes().build());
         event.put(TREE_ARCHER.get(), TreeArcher.attributes().build());
     }
 
@@ -308,22 +353,29 @@ public final class Things {
             event.accept(HARPOON);
             event.accept(HALF_STONE_ITEM);
             event.accept(HER_BOW);
+            event.accept(GIANTS_HAMMER);
             event.accept(RIDERS_COAT);
+            event.accept(WENDS_CLOAK);
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(DIGGERS_LAMP_ITEM);
             event.accept(FESTIVAL_DRUM_ITEM);
             event.accept(NET_ITEM);
             event.accept(ROPE_RING_ITEM);
             event.accept(SNARE_ITEM);
+            event.accept(TELESCOPE_ITEM);
+            event.accept(WIND_FLAG_ITEM);
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(SMALL_STONE_ITEM);
+            event.accept(SCRATCHED_STONE_ITEM);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FATHERS_PICKAXE);
             event.accept(DRAGON_MASK);
             event.accept(DRUM_ITEM);
             event.accept(BERTHA_BUCKET);
             event.accept(HER_ROD);
+            event.accept(HER_BOOK);
             event.accept(MUSIC_BOX);
+            event.accept(SEAL);
             event.accept(ROPE_IN_HAND);
         }
     }

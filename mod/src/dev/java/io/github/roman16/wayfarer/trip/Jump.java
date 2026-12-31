@@ -8,6 +8,7 @@ import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.jungle.Paths;
+import io.github.roman16.wayfarer.mountain.Ridges;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
 import io.github.roman16.wayfarer.walk.DrownedKing;
@@ -75,7 +76,13 @@ public final class Jump {
         trip.then(Commands.literal("temple").executes(context -> Paths.temple(context.getSource(), context.getSource().getPlayerOrException())));
         trip.then(Commands.literal("room").then(Commands.argument("room", IntegerArgumentType.integer(1, 5))
                 .executes(context -> Paths.room(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "room")))));
-        trip.then(Commands.literal("rebuild").executes(context -> Paths.again(context.getSource())));
+        trip.then(Commands.literal("rebuild").executes(context -> Paths.again(context.getSource()))
+                .then(Commands.literal("library").executes(context -> Ridges.again(context.getSource()))));
+        trip.then(Commands.literal("library").executes(context -> Ridges.library(context.getSource(), context.getSource().getPlayerOrException()))
+                .then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer())
+                        .executes(context -> Ridges.inside(context.getSource(), context.getSource().getPlayerOrException(), new BlockPos(IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "y"), IntegerArgumentType.getInteger(context, "z"))))))));
+        trip.then(Commands.literal("up").then(Commands.argument("blocks", IntegerArgumentType.integer(0)).executes(context -> Ridges.way(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "blocks")))));
+        trip.then(Commands.literal("cave").then(Commands.argument("cave", IntegerArgumentType.integer(1, 2)).executes(context -> Ridges.cave(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "cave")))));
         trip.then(Commands.literal("spot").then(Commands.argument("room", IntegerArgumentType.integer(1, 4)).then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
                 .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> Paths.spot(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "room"),
                         new BlockPos(IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "y"), IntegerArgumentType.getInteger(context, "z")))))))));
@@ -103,7 +110,7 @@ public final class Jump {
             for (Trip.Kind kind : Trip.Kind.values()) {
                 state.station(kind).ifPresent(station -> line.append(", ").append(kind).append(' ').append(station.at().toShortString()).append(station.raised() ? "" : " not yet"));
             }
-            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).append(", ").append(Cliffs.where(context.getSource().getServer())).append(", ").append(Paths.where(context.getSource().getServer())).toString());
+            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).append(", ").append(Cliffs.where(context.getSource().getServer())).append(", ").append(Paths.where(context.getSource().getServer())).append(", ").append(Ridges.where(context.getSource().getServer())).toString());
         }));
         return trip;
     }

@@ -6,7 +6,7 @@ How a player finds their way across the island, and what a trip is made of.
 
 ### T1 Beams at night
 
-- Over every open shard stands a beam of light that reaches the sky (`story.md`, S2). It shows only while it is night, from any distance and with every graphics setting. Each has a colour of its own: the forest's is green, the desert's blue, the coast's violet, the jungle's yellow. Red is kept for the burned town.
+- Over every open shard stands a beam of light that reaches the sky (`story.md`, S2). It shows only while it is night, from any distance and with every graphics setting. Each has a colour of its own: the forest's is green, the desert's blue, the coast's violet, the jungle's yellow, the mountains' orange. Red is kept for the burned town and white for the snow.
 - Rain hides the beams. The first night of a world is always clear.
 - By day there is no beam. The player has seen where it stood, against a hill or a river, and walks by what they remember.
 - **A trip:** in the evening the team pitches its tent on a hill, sees the beams and picks one; in the morning it walks. From one beam to the next is about 10 to 20 minutes on foot, so most trips include a night, and with it another look.
@@ -67,7 +67,7 @@ How a player finds their way across the island, and what a trip is made of.
   | Desert | Running without getting hungry |
   | Coast | Breathing under water |
   | Jungle | Swinging across gorges, with a rope that holds on every tree and every rock |
-  | Mountains | Gliding |
+  | Mountains | Gliding: jump again in the air and hold it |
   | Snow | Crossing ice and deep snow quickly |
   | Burned town | The call: struck like a bell, it lets friends come to the player's fire from any distance, and brings a player alone back to their last fire |
   | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
@@ -80,6 +80,8 @@ How a player finds their way across the island, and what a trip is made of.
   ```
 
 - **Edge cases of the rope:** it catches on blocks and never on the sky, on water or on creatures; it catches whoever is falling, and whoever lets go at the wrong moment falls as after any jump; when the block it holds on is broken, or the player is hurt so badly that they die, sits down on something or leaves the game, it comes loose; whoever loses theirs gets another from the child; a shard left behind leaves a rope that holds only in the temple; friends see each other's ropes.
+- **Gliding** works anywhere once the shard is taken. The player presses jump again in the air and holds it, and the cloak spreads. They float forward calmly, about four blocks for every block they sink, and steer by looking; let go, they drop. It never climbs, needs no item, and landing from a glide does not hurt. High in the mountains the gusts carry a glider off course.
+- **Edge cases of gliding:** it starts from any jump, fall or swing on the rope with more than a block and a half of air below; it ends in water, on the ground, against a wall, on a horse and with vanilla's elytra worn, which works as it always does; whoever lets go too high falls as after any fall; a shard left behind teaches nobody to glide; friends see each other's cloaks spread.
 - **Edge cases:** no region needs another shard's gift, since any order must work; a gift belongs to the whole team, whoever took the shard; a shard left behind gives nothing; a friend who is called chooses whether to come.
 
 **Why:** The sixth trip is another experience than the first because the player moves differently, and two worlds played in different orders differ too. A tool learned in the temple does the same everywhere afterwards, and a rope that needs something real to hold on makes the player look at trees and rocks.
@@ -95,7 +97,7 @@ How a player finds their way across the island, and what a trip is made of.
 
 The trip to whichever beam a player walks to first. It passes when a player stops somewhere because they want to, not because they have to.
 
-- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk four beams rise in different directions (`world.md`, W5): a green one over a forest, a blue one over a desert, a violet one over the sea and a yellow one over a jungle. Two lines on the screen say so and name the compass. He speaks of eight lights, and only these four stand until the other regions are built.
+- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk five beams rise in different directions (`world.md`, W5): a green one over a forest, a blue one over a desert, a violet one over the sea, a yellow one over a jungle and an orange one in the mountains. Two lines on the screen say so and name the compass. He speaks of eight lights, and only these five stand until the other regions are built.
   - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
 - **The stranger** sits by the player's fire during the first night, once he has buried the Wayfarer, and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
   - He is gone in the morning. Attacked, he runs.
@@ -179,6 +181,31 @@ Three things of its own again. What was missed on the walks before still comes.
 - **Edge cases:** if the player who leads the children dies, leaves the game or walks far away, the children wait in the cellar again; if every guard is dead they are free as soon as they are outside; the book can be read where it lies or taken along, and both count; the stranger's question can be put off to another evening, and he is met only by those who have read; the archer is healed and back in her first tree for whoever ran away or left the game; the coat, the bow and the music box exist once.
 
 **Why:** So far every strong enemy came to the player, and this one has to be reached. It is the first time that being quiet decides something, and who has seen what riders do to children meets their captain in the temple differently (`regions.md`, R4). The drawing belongs to the children of the same town. A man who was kind on the first evening and sold the player for it makes the riders reach back to the very beginning.
+
+### T14 The fifth trip
+
+Three things of its own again. What was missed on the walks before still comes.
+
+- **The old friend** is an old Wayfarer who knew the dead man of the first evening. He has lost his fire and no longer sees the lights, and he would like to see them once more. The player lights his cold fire for him, he counts the beams that still stand, and they walk until it gets light. On the way he tells six small stories, asks how the dead man died, and twice the voice gives itself away a little. At dawn the dead man's real name, Wend, and his old cloak stay.
+
+  ```text
+  <Old friend> He never made a joke. Not once in thirty years.
+  <The Wayfarer> I'd never say that. I mean...
+  ```
+
+- **The name** gives the player something to ask the voice about at the fire. It has never mentioned a name by itself.
+
+  ```text
+  1  What's your name?
+  <The Wayfarer> ... You go first.
+  ```
+
+- **The old cloak** lets whoever wears it or holds it sleep at any burning campfire, without a bed and without a tent, and the night passes for the whole team.
+- **The stone giant** lies by the way as an overgrown ruin with a chest in it. When the chest is opened, the ruin stands up. It is slow, and its blows break walls. From the ground a sword only scratches it, so the player climbs what is still standing, where it comes close and can be hit, and steps aside before the blow. Whoever lands on its back holds on for a few seconds and hits its neck until it shakes them off; the rope helps. Its hammer stays, which throws everything around the enemy it hits back.
+- **The old agreement** is a weathered stone in the grass with a claw mark as its signature: *No more than a hundred chimneys. Then it leaves us in peace.* A seal stays, for which villages trust the player and ask a quarter less.
+- **Edge cases:** by day the old friend asks the player to come back at night; whoever puts him off, walks far away, dies or leaves the game finds him by his fire again the next evening, and he goes on with the stories he has not told; nobody sleeps in the cloak by day or with monsters near, and whoever sleeps wakes when the fire goes out; the giant cannot be hurt in its sleep, an arrow does half of what a sword does, and it has more health the more players come; whoever runs far enough is let go, it lies down again and heals, and what it broke stays broken; the cloak, the hammer and the seal exist once.
+
+**Why:** The truth about the voice comes in the burned town, whose beam rises after five shards, so the strongest hint belongs on the walk before it. The giant is the first enemy as big as a house and the first the player wakes up themselves. Who has read the agreement knows what the mayor's chimneys mean, when they meet him on the walk after this one (`encounters.md`, E1).
 
 ## Open
 

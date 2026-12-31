@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "wayfarer:block/scratched_stone",
+    "side": "minecraft:block/stone",
+    "top": "minecraft:block/stone"
+  }
+}

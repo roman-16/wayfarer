@@ -69,6 +69,8 @@ public final class WalkTests {
         helper.assertTrue(third.subList(0, 5).equals(Trip.Kind.onWalk(1, false)) && third.subList(5, 7).equals(List.of(Trip.Kind.KING, Trip.Kind.MEADOW)), "the third walk has " + third);
         List<Trip.Kind> fourth = Trip.Kind.onWalk(3, false);
         helper.assertTrue(fourth.subList(0, 7).equals(third) && fourth.subList(7, 10).equals(List.of(Trip.Kind.CELLAR, Trip.Kind.DRAWING, Trip.Kind.ARCHER)), "the fourth walk has " + fourth);
+        List<Trip.Kind> fifth = Trip.Kind.onWalk(4, false);
+        helper.assertTrue(fifth.subList(0, 10).equals(fourth) && fifth.subList(10, 13).equals(List.of(Trip.Kind.AGREEMENT, Trip.Kind.GIANT, Trip.Kind.FRIEND)), "the fifth walk has " + fifth);
         helper.assertTrue(Trip.Kind.onWalk(3, true).getFirst() == Trip.Kind.EMBERS, "who has read the book does not meet the stranger next");
         helper.succeed();
     }

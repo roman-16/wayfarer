@@ -46,7 +46,7 @@ public final class Embers {
         return fire;
     }
 
-    static boolean his(ServerLevel level, Person stranger) {
+    public static boolean his(ServerLevel level, Person stranger) {
         return Trip.of(level.getServer()).station(Trip.Kind.EMBERS).filter(station -> station.raised() && stranger.blockPosition().closerThan(station.at(), LOOK_BLOCKS)).isPresent();
     }
 

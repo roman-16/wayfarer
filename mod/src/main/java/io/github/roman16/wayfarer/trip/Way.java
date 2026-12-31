@@ -152,11 +152,14 @@ final class Way {
         BlockPos at = station.at();
         switch (kind) {
             case TOWER -> Tower.raise(level, station);
+            case AGREEMENT -> at = Agreement.raise(level, station);
             case ARCHER -> at = Treetops.raise(level, station);
             case BRIDGE -> Bridge.raise(level, station);
             case CELLAR -> at = Cellar.raise(level, station);
             case DRAWING -> at = Ruin.raise(level, station);
             case EMBERS -> at = Embers.raise(level, station);
+            case FRIEND -> at = Nightwalk.raise(level, station);
+            case GIANT -> at = GiantRuin.raise(level, station);
             case GRAVE -> Grave.raise(level, station);
             case KING -> at = Ford.raise(level, station);
             case MEADOW -> at = Meadow.raise(level, station);
@@ -272,9 +275,9 @@ final class Way {
         return switch (kind) {
             case ARCHER -> flat(land, from, way, ahead, STEP, SLOPING).stream().filter(station -> land.wooded(station.at().getX(), station.at().getZ())).toList();
             case CELLAR -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.wooded(station.at().getX(), station.at().getZ()))).toList();
-            case DRAWING, EMBERS, RAVEN, TOWER -> flat(land, from, way, ahead, STEP);
+            case AGREEMENT, DRAWING, EMBERS, FRIEND, RAVEN, TOWER -> flat(land, from, way, ahead, STEP);
             case STAGE -> flat(land, from, way, ahead, CREEK_HALF);
-            case MEADOW -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
+            case GIANT, MEADOW -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
             case BRIDGE, KING -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
             case GRAVE -> hills(land, from, way, ahead);
         };

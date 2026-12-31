@@ -18,6 +18,7 @@ forest_colour = 0x5CE08A
 haze_blocks = 1536
 haze_blocks_unshaded = 768
 jungle_colour = 0xFFD84A
+mountains_colour = 0xFF8A2B
 near_blocks = 96
 thin = 256
 top = 4096
@@ -42,6 +43,17 @@ sees_blocks = 48
 speed = 1.25
 warning_seconds = 4
 
+[giant]
+health = 96
+health_per_player = 64
+home_blocks = 32
+slam = 10
+stomp = 6
+
+[glide]
+fast = 0.375
+sinks = 0.09375
+
 [graphics]
 far_view_chunks = [128, 128, 256, 512]
 far_view_detail = ["LOW", "MEDIUM", "MEDIUM", "HIGH"]
@@ -58,6 +70,11 @@ quick = 0.25
 sees_by_day = 24
 sees_by_night = 14
 sees_sneaking = 5
+
+[hammer]
+damage = 10
+throws_back = 1.5
+wide = 3
 
 [harpoon]
 damage = 8
@@ -205,6 +222,14 @@ kit = [
 ]
 out_of_sight_blocks = 128
 stronger_per_shard = 0.125
+
+[wind]
+calm_ticks = 96
+flutter_ticks = 48
+gust_ticks = 48
+pushes_in_air = 0.03125
+pushes_on_ground = 0.1875
+sneaking = 0.1875
 
 [wolf]
 bite = 6

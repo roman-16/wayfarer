@@ -9,6 +9,7 @@ import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
 import io.github.roman16.wayfarer.jungle.Jungle;
 import io.github.roman16.wayfarer.jungle.Paths;
+import io.github.roman16.wayfarer.mountain.Mountains;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.town.Drafts;
@@ -67,6 +68,7 @@ public final class Stage {
     public final Desert desert = new Desert();
     public final Forest forest = new Forest();
     public final Jungle jungle = new Jungle();
+    public final Mountains mountains = new Mountains();
     public final Trip trip = new Trip();
 
     public Stage(GameTestHelper helper, int time) {
@@ -77,6 +79,7 @@ public final class Stage {
         Drafts.forget();
         Evenings.stopped(null);
         Guards.forget();
+        Nightwalk.forget();
         Runaways.forget();
         Scenes.stopped(null);
         Cliffs.forget();
@@ -101,6 +104,7 @@ public final class Stage {
         level.getServer().overworld().getDataStorage().set(Desert.NAME, desert);
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
         level.getServer().overworld().getDataStorage().set(Jungle.NAME, jungle);
+        level.getServer().overworld().getDataStorage().set(Mountains.NAME, mountains);
         trip.begin(middle.above());
         trip.evening(Trip.Evening.BURIED);
         forest.settle(new Town.Site(middle.offset(APART * 4, 0, 0), Direction.NORTH));
@@ -119,6 +123,9 @@ public final class Stage {
                 later.remove(task);
                 task.what.run();
             }
+        }
+        if (helper.getTick() >= helper.testInfo.getTimeoutTicks() - 1) {
+            helper.fail("it never came to its end: " + players.stream().map(player -> player.getScoreboardName() + " at " + player.blockPosition().subtract(middle).toShortString() + " heard " + heard(player) + " and was offered " + offered(player)).toList());
         }
     }
 

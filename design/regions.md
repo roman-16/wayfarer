@@ -235,20 +235,38 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ### R5 The mountains
 
-- **The librarian** lives alone in a library on the peak. She has collected everything ever written about the island and has gone blind. The player reads to her and tells her what they see.
+- **The library** is an observatory on the peak: a round tower of stone with a green copper dome and a big telescope looking out of it. It can be seen from far away by day too, and its shard glows orange, as its beam does.
+- **The librarian** lives alone in it. She has collected everything ever written about the island and has gone blind. The player reads to her and tells her what they see.
+- **Being her eyes.** She asks about three things: what is outside, what stands on the last page, and at the end what she looks like herself. She used to look at the stars from here. Now the player looks through her telescope for her, over the real land, then picks what to say. The true answer is always about their own world: the weather and the hour, the beams that still stand, what became of the village at the coast. They can lie to her, and she notices some of it. After the third she lends them a book.
 
   ```text
+  <Librarian> What's out there?
+  1  It's beautiful.
+  2  Snow on the ridge. Two lights in the south. Someone has a fire lit in the valley.
   <Librarian> Don't say "beautiful". Say what's there.
   ```
 
 - At the end the half-blind dragon asks the same of a player who may become its eyes (`story.md`, S8). Up here they have learned how that ending works, without knowing it.
-- **Among the books** are reports of places that went missing, and of the last page only half is there (`story.md`, S19).
-- **The way up** is hard because of the wind. On the ridges gusts sweep the player off their feet. Old flags along the path flutter first, and then there are a few seconds to get behind a rock. Caves along the way are places to camp, and the island grows smaller below. The mountain's shard lets the player glide down (`travel.md`, T6).
-- **The decision.** The green shimmer of the shard is the only thing she can still see.
+- **Among the books** are reports of places that went missing (`story.md`, S19). Of the last page only half is there, and it is about this library: it has eleven rooms, and the player counts ten and a door. The wind has howled the whole way up, and before that door it is quiet. Behind it lies half a room, cut clean, with half a desk, and then nothing. She does not know. The player tells her or keeps it to themselves.
+
+  ```text
+  <Librarian> Leave that door shut. It's been so draughty since spring.
+  ```
+
+- **The way up** is hard because of the wind. On the ridges gusts sweep the player off their feet. Old flags along the path flutter first, and then there are a few seconds to get behind a rock. It blows only high up, stronger towards the peak. Anything solid on the side it comes from keeps it off, the player's own blocks too, and who sneaks is hardly moved. Two caves along the way are places to camp, and the island grows smaller below. The mountain's shard lets the player glide down (`travel.md`, T6).
+- **The decision.** The orange glow of the shard, like the last embers in a stove, is the only thing she can still see.
   - *Taken:* it is dark around her for good.
   - *Left:* she keeps her light.
-  - *Someone found for her:* the player brings someone who will read to her and has nowhere to go, such as the man in grey from the tower or the old woman from the forest, and then takes the shard. The game never offers it as an answer.
-- **Edge cases:** who digs up through the mountain gets there too; whoever is blown off dies or lives as after any fall; who has met nobody yet can leave, find someone and come back, and she waits; someone who is dead or was given to the riders cannot come, and the old woman comes only once the forest's shard is decided; whoever goes to her stays with her, and their old place is empty.
+  - *Someone found for her:* she lends the player a book to take along, since books want to be read. Handed to someone who has nowhere to go, they leaf through it, ask whose it is and pack their things, and when the player comes back there are two of them by the stove. Then the shard can be taken. The game never offers it as an answer.
+
+    ```text
+    <Man in grey> Who reads to her now?
+    ```
+
+- **Who can come:** the man in grey from the tower, who hides from the riders in the lower cave on the way up; the old woman, once her town is gone and she has asked the player about it; and the stranger of the first evening, who can write and always needs supper, once the player has confronted him and not sent him away (`travel.md`, T13).
+  - As long as her lamp burns the old woman refuses. If she was lied to, the book makes her understand.
+  - They set out at once and sit by the stove when the player comes back later. The two speak about each other then.
+- **Edge cases:** who digs up through the mountain gets there too; whoever is blown off dies or lives as after any fall; who has met nobody yet can leave, find someone and come back, and she waits; someone who is dead or was given to the riders cannot come, and then the lower cave is empty; whoever goes to her stays with her, and their old place is empty; whoever loses the book gets another from her; looking through the telescope ends when the player sneaks or is hurt; whoever steps out behind the draughty door dies as after a fall, and their things lie at the edge.
 
 **Why:** Being somebody's eyes for an hour makes the gentlest ending something the player already knows how to do. Wind that can be read turns a climb into play and keeps the view in it. Two lonely people who find each other through the player tie places together that no road connects.
 
@@ -318,7 +336,7 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ## Open
 
-- **R13 More of the mountains.** What the player reads to her, what the books say about the eye and the dragon, and who else may come to live with her.
+- **R13 More of the mountains.** What else stands in the books.
 - **R14 More of the snow.** What the player lights the old fires with, who of the Frost Folk they get to know, and whether they tell them who the thief was.
 - **R15 More of the burned town.** Whether the dragon spares the houses while it is above the tower, what the player can win for the people by talking to it, and who among them they get to know.
 - **R16 More of the castle.** Who in the town the player gets to know over the whole game, what they see of the dragon that guards it every night (`story.md`, S15) as long as they do not know about the deal, what each of the three ways asks of the player, what becomes of the lord and his riders without the crown, and whether the dragon burns the empty town.

@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.trip;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.mountain.Mountains;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talk;
@@ -200,7 +201,7 @@ public final class OldWoman {
         if (forest.told() != Forest.Told.TRUTH) {
             return;
         }
-        boolean burns = burns(level, forest);
+        boolean burns = burns(level, forest) && Mountains.of(level.getServer()).guest().filter(Person.Who.OLD_WOMAN::equals).isEmpty();
         BlockState torch = Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, home.facing().getCounterClockWise());
         BlockState now = level.getBlockState(at);
         if (burns && !now.is(Blocks.WALL_TORCH)) {

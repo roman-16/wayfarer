@@ -3,7 +3,10 @@ package io.github.roman16.wayfarer.people;
 import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.jungle.Revels;
+import io.github.roman16.wayfarer.mountain.Guests;
+import io.github.roman16.wayfarer.mountain.Librarian;
 import io.github.roman16.wayfarer.trip.Evenings;
+import io.github.roman16.wayfarer.trip.Nightwalk;
 import io.github.roman16.wayfarer.trip.OldWoman;
 import io.github.roman16.wayfarer.trip.Players;
 import io.github.roman16.wayfarer.trip.Runaways;
@@ -83,10 +86,12 @@ public final class Person extends PathfinderMob {
         GUEST_SHEPHERD,
         KNIGHT_PLAYER,
         LEADING_LADY,
+        LIBRARIAN,
         MEASURER,
         MIDDLE_ONE,
         NET_MENDER,
         OLDER_TWIN,
+        OLD_FRIEND,
         OLD_SINGER,
         OLD_SLOTH,
         OLD_WOMAN,
@@ -194,7 +199,7 @@ public final class Person extends PathfinderMob {
     }
 
     private boolean untouchable() {
-        return who() == Who.OLD_WOMAN || who() == Who.WAYFARER || who().fishes() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
+        return who() == Who.LIBRARIAN || who() == Who.OLD_FRIEND || who() == Who.OLD_WOMAN || who() == Who.WAYFARER || level() instanceof ServerLevel level && Guests.hosted(level, this) || who().fishes() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
     }
 
     public void watch(Player player) {
@@ -237,11 +242,13 @@ public final class Person extends PathfinderMob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor && !leaving) {
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor && !leaving && !Guests.greets(this, visitor)) {
             switch (who()) {
                 case CAPTAIN, FROG, OLD_SLOTH, ROPE_CHILD, WATCHER -> Revels.greet(this, visitor);
                 case DESERTER, STRANGER -> Scenes.greet(this, visitor);
                 case ELDEST, MIDDLE_ONE, YOUNGEST -> Runaways.greet(this, visitor);
+                case LIBRARIAN -> Librarian.greet(this, visitor);
+                case OLD_FRIEND -> Nightwalk.greet(this, visitor);
                 case OLD_WOMAN -> OldWoman.greet(this, visitor);
                 case WAYFARER -> Evenings.offered(this, visitor);
                 case BOATBUILDER, CHILD, COOK, FISHERMAN, FISHERWOMAN, MEASURER, NET_MENDER, OLDER_TWIN, YOUNGER_TWIN -> Speech.greet(this, visitor);
@@ -273,7 +280,7 @@ public final class Person extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (who() == Who.STRANGER && source.getEntity() instanceof Player player) {
+        if (who() == Who.STRANGER && source.getEntity() instanceof Player player && !untouchable()) {
             if (!level().isClientSide() && !leaving) {
                 leave(position().subtract(player.position()), true);
             }

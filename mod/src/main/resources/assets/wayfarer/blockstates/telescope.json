@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "wayfarer:block/telescope",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "wayfarer:block/telescope"
+    },
+    "facing=south": {
+      "model": "wayfarer:block/telescope",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wayfarer:block/telescope",
+      "y": 270
+    }
+  }
+}

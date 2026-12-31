@@ -201,7 +201,7 @@ public final class Coast extends Region {
         setDirty();
     }
 
-    boolean taken() {
+    public boolean taken() {
         return shard() == Shard.TAKEN;
     }
 

@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer;
 import io.github.roman16.wayfarer.client.BeamLights;
 import io.github.roman16.wayfarer.client.CrowdMood;
 import io.github.roman16.wayfarer.client.Darkness;
+import io.github.roman16.wayfarer.client.Gliders;
 import io.github.roman16.wayfarer.client.Subtitles;
 import io.github.roman16.wayfarer.client.Trembling;
 import io.github.roman16.wayfarer.coast.Coast;
@@ -10,6 +11,8 @@ import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Wound;
 import io.github.roman16.wayfarer.jungle.Crowd;
 import io.github.roman16.wayfarer.jungle.Jungle;
+import io.github.roman16.wayfarer.mountain.Gliding;
+import io.github.roman16.wayfarer.mountain.Mountains;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.trip.Beams;
@@ -33,11 +36,14 @@ final class Wires {
         wires.playToClient(Forest.Seen.TYPE, Forest.Seen.STREAM_CODEC, (seen, context) -> Forest.know(seen));
         wires.playToClient(Crowd.Feels.TYPE, Crowd.Feels.STREAM_CODEC, (feels, context) -> CrowdMood.feel(feels.mood(), feels.ticks()));
         wires.playToClient(Jungle.Seen.TYPE, Jungle.Seen.STREAM_CODEC, (seen, context) -> Jungle.know(seen));
+        wires.playToClient(Gliding.Shown.TYPE, Gliding.Shown.STREAM_CODEC, (shown, context) -> Gliders.show(shown));
+        wires.playToClient(Mountains.Seen.TYPE, Mountains.Seen.STREAM_CODEC, (seen, context) -> Mountains.know(seen));
         wires.playToClient(Meadow.Seen.TYPE, Meadow.Seen.STREAM_CODEC, (seen, context) -> Meadow.know(seen.hole()));
         wires.playToClient(Talks.Heard.TYPE, Talks.Heard.STREAM_CODEC, (heard, context) -> Subtitles.hear(heard));
         wires.playToClient(Talks.Offered.TYPE, Talks.Offered.STREAM_CODEC, (offered, context) -> Subtitles.offer(offered.answers()));
         wires.playToClient(Wound.Shake.TYPE, Wound.Shake.STREAM_CODEC, (shake, context) -> Trembling.shake(shake.strength(), shake.ticks()));
         wires.playToServer(DragonMaskItem.Roar.TYPE, DragonMaskItem.Roar.STREAM_CODEC, DragonMaskItem::roar);
+        wires.playToServer(Gliding.Glides.TYPE, Gliding.Glides.STREAM_CODEC, Gliding::heard);
         wires.playToServer(Talks.Pick.TYPE, Talks.Pick.STREAM_CODEC, Talks::picked);
     }
 }

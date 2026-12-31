@@ -129,6 +129,83 @@
       }
     ]
   },
+  "giant_falls": {
+    "subtitle": "subtitles.wayfarer.giant_falls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.death",
+        "type": "event",
+        "pitch": 0.45,
+        "volume": 1
+      }
+    ]
+  },
+  "giant_hits": {
+    "subtitle": "subtitles.wayfarer.giant_hits",
+    "sounds": [
+      {
+        "name": "minecraft:item.mace.smash_ground_heavy",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.9
+      }
+    ]
+  },
+  "giant_hurts": {
+    "subtitle": "subtitles.wayfarer.giant_hurts",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.damage",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "giant_lifts": {
+    "subtitle": "subtitles.wayfarer.giant_lifts",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.45,
+        "volume": 0.9
+      }
+    ]
+  },
+  "giant_scratched": {
+    "subtitle": "subtitles.wayfarer.giant_scratched",
+    "sounds": [
+      {
+        "name": "minecraft:item.shield.block",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "giant_steps": {
+    "subtitle": "subtitles.wayfarer.giant_steps",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.step",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "giant_wakes": {
+    "subtitle": "subtitles.wayfarer.giant_wakes",
+    "sounds": [
+      {
+        "name": "minecraft:item.mace.smash_ground_heavy",
+        "type": "event",
+        "pitch": 0.45,
+        "volume": 1
+      }
+    ]
+  },
   "head_blows": {
     "subtitle": "subtitles.wayfarer.head_blows",
     "sounds": [
@@ -320,6 +397,28 @@
         "name": "minecraft:entity.generic.big_fall",
         "type": "event",
         "pitch": 0.7
+      }
+    ]
+  },
+  "wind_blows": {
+    "subtitle": "subtitles.wayfarer.wind_blows",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.slide",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "wind_rises": {
+    "subtitle": "subtitles.wayfarer.wind_rises",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.flap",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9
       }
     ]
   },

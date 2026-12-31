@@ -6,6 +6,7 @@ import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.trip.Compasses;
 import io.github.roman16.wayfarer.trip.Land;
+import io.github.roman16.wayfarer.trip.Masons;
 import io.github.roman16.wayfarer.trip.Sketch.Frame;
 import io.github.roman16.wayfarer.trip.Works;
 import io.netty.buffer.ByteBuf;
@@ -153,7 +154,7 @@ public final class Crowd {
             }
             return;
         }
-        Builders.hold(level, grounds);
+        Masons.hold(level, grounds.base(), Builders.REACH);
         if (!Land.loaded(level, grounds.base(), CALM_BLOCKS) || !level.areEntitiesLoaded(ChunkPos.asLong(grounds.base()))) {
             return;
         }

@@ -22,10 +22,12 @@ public final class Company {
     public static final String FIRST = "voice.first";
     private static final String ALONE = "voice.alone";
     private static final String DEAD = "voice.dead";
+    private static final String FIFTH = "voice.fifth";
     private static final String FOURTH = "voice.fourth";
     private static final String GREETING = "voice.fire";
     private static final int HER_BLOCKS = 32;
     private static final String LOOK = "voice.look";
+    private static final String NAME = "voice.name";
     private static final String SECOND = "voice.second";
     private static final String SEEN = "voice.seen";
     private static final String SENTENCE = "voice.sentence";
@@ -58,6 +60,10 @@ public final class Company {
         if (!trip.said(FIRST) && (taken || regions.stream().anyMatch(region -> region.shard() == Region.Shard.LEFT))) {
             Talk talk = Talk.everywhere(Voice.WAYFARER, server);
             Talks.start((taken ? talk.say(Voice.WAYFARER, "voice.wayfarer.one").say(Voice.WAYFARER, "voice.wayfarer.gasp") : talk.say(Voice.WAYFARER, "voice.wayfarer.left")).then(() -> trip.say(FIRST)));
+            return;
+        }
+        if (!trip.said(FIFTH) && regions.stream().filter(Region::gift).count() > 4) {
+            Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.five").then(() -> List.of(SECOND, THIRD, FOURTH, FIFTH).forEach(trip::say)));
             return;
         }
         if (!trip.said(FOURTH) && regions.stream().filter(Region::gift).count() > 3) {
@@ -107,7 +113,7 @@ public final class Company {
 
     private static boolean asksMore(MinecraftServer server, Trip trip) {
         boolean later = Regions.done(server) > 1 && (!trip.said(ALONE) || !trip.said(TAKE) || !trip.said(SEEN));
-        return !trip.said(DEAD) || !trip.said(SENTENCE) || !trip.said(LOOK) || later || open(server).isPresent();
+        return !trip.said(DEAD) || trip.said(Nightwalk.NAMED) && !trip.said(NAME) || !trip.said(SENTENCE) || !trip.said(LOOK) || later || open(server).isPresent();
     }
 
     private static Talk ask(ServerLevel level, Trip trip, BlockPos fire, Talk talk) {
@@ -115,6 +121,13 @@ public final class Company {
         List<Answer> answers = new ArrayList<>();
         question(answers, level, trip, fire, talk, DEAD, "voice.wayfarer.ask.dead", "voice.wayfarer.talking");
         question(answers, level, trip, fire, talk, SENTENCE, "voice.wayfarer.ask.sentence", "voice.wayfarer.collect", "voice.wayfarer.before");
+        if (trip.said(Nightwalk.NAMED) && !trip.said(NAME)) {
+            answers.add(new Answer("voice.wayfarer.ask.name", () -> {
+                trip.say(NAME);
+                talk.say(Voice.WAYFARER, "voice.wayfarer.you_first").ask(new Answer("voice.wayfarer.ask.wend", () -> ask(level, trip, fire, talk.say(Voice.WAYFARER, "voice.wayfarer.right"))),
+                        new Answer("voice.wayfarer.ask.forget", () -> ask(level, trip, fire, talk.say(Voice.WAYFARER, "voice.wayfarer.names"))));
+            }));
+        }
         if (Regions.done(server) > 1) {
             question(answers, level, trip, fire, talk, ALONE, "voice.wayfarer.ask.alone", "voice.wayfarer.long");
             question(answers, level, trip, fire, talk, TAKE, "voice.wayfarer.ask.take", "voice.wayfarer.nicely");

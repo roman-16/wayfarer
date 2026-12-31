@@ -6,12 +6,16 @@ import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.coast.Hollow;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.jungle.Jungle;
+import io.github.roman16.wayfarer.mountain.Gliding;
+import io.github.roman16.wayfarer.mountain.Gusts;
+import io.github.roman16.wayfarer.mountain.Mountains;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
 import io.github.roman16.wayfarer.walk.LostHorse;
 import io.github.roman16.wayfarer.walk.MusicBoxItem;
 import io.github.roman16.wayfarer.walk.OldWolf;
+import io.github.roman16.wayfarer.walk.StoneGiant;
 import io.github.roman16.wayfarer.walk.TreeArcher;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -50,6 +54,9 @@ final class Walks {
     private Walks() {}
 
     private enum Remark {
+        GIANT("giant"),
+        GLIDE("glide"),
+        WIND("wind"),
         ARROW("arrow"),
         BOX("box"),
         DRUMS("drums"),
@@ -119,6 +126,8 @@ final class Walks {
             case FELL -> trip.said("fell");
             case FIGHT, FIGHT_AGAIN -> fought.containsKey(player.getUUID()) && calm && (remark == Remark.FIGHT || trip.said("walk.fight"));
             case FOREST -> level.getBiome(at).is(BiomeTags.IS_FOREST) && !under && time < 11000;
+            case GIANT -> !level.getEntitiesOfClass(StoneGiant.class, player.getBoundingBox().inflate(LISTENS_BLOCKS), giant -> giant.stance() != StoneGiant.Stance.SLEEPS).isEmpty();
+            case GLIDE -> Gliding.glides(player);
             case HIGH -> at.getY() > 150 && level.canSeeSky(at);
             case HOUSES -> Coast.of(level.getServer()).builds();
             case HOOVES -> !level.getEntitiesOfClass(LostHorse.class, player.getBoundingBox().inflate(LISTENS_BLOCKS), horse -> horse.mood() == LostHorse.Mood.SEEKS).isEmpty();
@@ -129,6 +138,7 @@ final class Walks {
             case SEA -> !Coast.of(level.getServer()).done() && Coast.of(level.getServer()).hollow().filter(hollow -> hollow.path(player.getX(), player.getZ()) && player.getY() < Hollow.SEA - 4).isPresent();
             case STILL -> still.getOrDefault(player.getUUID(), 0) == STILL_SECONDS;
             case WATER -> player.isInWater();
+            case WIND -> Mountains.of(level.getServer()).peak().filter(peak -> peak.windy(player.position()) > 0.5).isPresent() && level.canSeeSky(at.above()) && Gusts.blows(level.getGameTime()) > 0;
             case WOLF -> level.getEntitiesOfClass(OldWolf.class, player.getBoundingBox().inflate(LISTENS_BLOCKS)).stream().anyMatch(wolf -> !wolf.hasLineOfSight(player) || wolf.distanceTo(player) < 26);
         };
     }

@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.town;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.mountain.Library;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.trip.Meadow;
@@ -278,9 +279,9 @@ public final class Escape {
     }
 
     private static BlockPos find(ServerLevel level, BlockPos from) {
-        Optional<BlockPos> meadow = Meadow.edge(level, from);
-        if (meadow.isPresent()) {
-            return meadow.get();
+        Optional<BlockPos> other = Meadow.edge(level, from).or(() -> Library.edge(level, from));
+        if (other.isPresent()) {
+            return other.get();
         }
         Forest forest = Forest.of(level.getServer());
         Optional<Town.Way> way = forest.way();

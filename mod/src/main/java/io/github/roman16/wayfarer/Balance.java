@@ -9,13 +9,13 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Graphics graphics, Guards guards, Harpoon harpoon, Horse horse, King king, Knight knight, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Riders riders, Rope rope, Sky sky, Spawns spawns, Talk talk, Temple temple, Town town, Trip trip, Wolf wolf,
+public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Giant giant, Glide glide, Graphics graphics, Guards guards, Hammer hammer, Harpoon harpoon, Horse horse, King king, Knight knight, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Riders riders, Rope rope, Sky sky, Spawns spawns, Talk talk, Temple temple, Town town, Trip trip, Wind wind, Wolf wolf,
         World world, Worm worm) {
     private static final Balance LOADED = read();
 
     public record Archer(int drawTicks, float knife, int health, int healthPerPlayer, float shot, int seesBlocks) {}
 
-    public record Beam(int coastColour, int compassDegrees, int compassFarBlocks, int dawnTicks, int desertColour, int duskTicks, int fadeTicks, int forestColour, int hazeBlocks, int hazeBlocksUnshaded, int jungleColour, int nearBlocks,
+    public record Beam(int coastColour, int compassDegrees, int compassFarBlocks, int dawnTicks, int desertColour, int duskTicks, int fadeTicks, int forestColour, int hazeBlocks, int hazeBlocksUnshaded, int jungleColour, int mountainsColour, int nearBlocks,
             int thin, int top) {}
 
     public record Coast(int cliffBlocks, int fallSeconds, int rodTicks) {}
@@ -23,10 +23,16 @@ public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Grap
     public record Dragon(int afterBlocks, int burnDamage, int burnSeconds, int diveHeight, int flightBlocks, int flightHeight, int fromTick, int scorchRadius, int scorches,
             int seesBlocks, double speed, int untilTick, int warningSeconds) {}
 
+    public record Giant(int health, int healthPerPlayer, int homeBlocks, int slam, int stomp) {}
+
+    public record Glide(double fast, double sinks) {}
+
     public record Graphics(List<Integer> farViewChunks, List<String> farViewDetail, List<String> farViewThreads, List<String> heldLight, List<String> profiles,
             List<Integer> renderChunks, List<Integer> simulationChunks) {}
 
     public record Guards(double hearsRunning, double hearsWalking, double quick, double seesByDay, double seesByNight, double seesSneaking) {}
+
+    public record Hammer(double damage, double throwsBack, double wide) {}
 
     public record Harpoon(double damage, float hookDamage, double pull, double reachBlocks, int restTicks) {}
 
@@ -64,6 +70,8 @@ public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Grap
     public record Trip(int asideDegrees, int beginTick, int campfireBlocks, int campfireSeconds, int firstBlocks,
             List<String> kit, int outOfSightBlocks, double strongerPerShard) {}
 
+    public record Wind(int calmTicks, int flutterTicks, int gustTicks, double pushesInAir, double pushesOnGround, double sneaking) {}
+
     public record Wolf(int bite, int fangDamage, int health, int healthPerPlayer) {}
 
     public record World(int acrossBlocks, double detailShare, int detailWavelengthBlocks, double dryShare, int edgeBlocks, double highest, double innerShare,
@@ -92,8 +100,11 @@ public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Grap
         Config beam = toml.get("beam");
         Config coast = toml.get("coast");
         Config dragon = toml.get("dragon");
+        Config giant = toml.get("giant");
+        Config glide = toml.get("glide");
         Config graphics = toml.get("graphics");
         Config guards = toml.get("guards");
+        Config hammer = toml.get("hammer");
         Config harpoon = toml.get("harpoon");
         Config horse = toml.get("horse");
         Config king = toml.get("king");
@@ -109,21 +120,25 @@ public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Grap
         Config temple = toml.get("temple");
         Config town = toml.get("town");
         Config trip = toml.get("trip");
+        Config wind = toml.get("wind");
         Config wolf = toml.get("wolf");
         Config world = toml.get("world");
         Config worm = toml.get("worm");
         return new Balance(
                 new Archer(archer.getInt("draw_ticks"), archer.getInt("knife"), archer.getInt("health"), archer.getInt("health_per_player"), archer.getInt("shot"), archer.getInt("sees_blocks")),
                 new Beam(beam.getInt("coast_colour"), beam.getInt("compass_degrees"), beam.getInt("compass_far_blocks"), beam.getInt("dawn_ticks"), beam.getInt("desert_colour"), beam.getInt("dusk_ticks"),
-                        beam.getInt("fade_ticks"), beam.getInt("forest_colour"), beam.getInt("haze_blocks"), beam.getInt("haze_blocks_unshaded"), beam.getInt("jungle_colour"), beam.getInt("near_blocks"), beam.getInt("thin"),
+                        beam.getInt("fade_ticks"), beam.getInt("forest_colour"), beam.getInt("haze_blocks"), beam.getInt("haze_blocks_unshaded"), beam.getInt("jungle_colour"), beam.getInt("mountains_colour"), beam.getInt("near_blocks"), beam.getInt("thin"),
                         beam.getInt("top")),
                 new Coast(coast.getInt("cliff_blocks"), coast.getInt("fall_seconds"), coast.getInt("rod_ticks")),
                 new Dragon(dragon.getInt("after_blocks"), dragon.getInt("burn_damage"), dragon.getInt("burn_seconds"), dragon.getInt("dive_height"),
                         dragon.getInt("flight_blocks"), dragon.getInt("flight_height"), dragon.getInt("from_tick"), dragon.getInt("scorch_radius"),
                         dragon.getInt("scorches"), dragon.getInt("sees_blocks"), number(dragon, "speed"), dragon.getInt("until_tick"), dragon.getInt("warning_seconds")),
+                new Giant(giant.getInt("health"), giant.getInt("health_per_player"), giant.getInt("home_blocks"), giant.getInt("slam"), giant.getInt("stomp")),
+                new Glide(number(glide, "fast"), number(glide, "sinks")),
                 new Graphics(graphics.get("far_view_chunks"), graphics.get("far_view_detail"), graphics.get("far_view_threads"), graphics.get("held_light"),
                         graphics.get("profiles"), graphics.get("render_chunks"), graphics.get("simulation_chunks")),
                 new Guards(number(guards, "hears_running"), number(guards, "hears_walking"), number(guards, "quick"), number(guards, "sees_by_day"), number(guards, "sees_by_night"), number(guards, "sees_sneaking")),
+                new Hammer(number(hammer, "damage"), number(hammer, "throws_back"), number(hammer, "wide")),
                 new Harpoon(number(harpoon, "damage"), harpoon.getInt("hook_damage"), number(harpoon, "pull"), number(harpoon, "reach_blocks"), harpoon.getInt("rest_ticks")),
                 new Horse(number(horse, "health"), number(horse, "jump"), number(horse, "speed")),
                 new King(king.getInt("damage_land"), king.getInt("damage_water"), king.getInt("health"), king.getInt("health_per_player"), king.getInt("home_blocks"), number(king, "hook_blocks"), king.getInt("notice_blocks"),
@@ -150,6 +165,7 @@ public record Balance(Archer archer, Beam beam, Coast coast, Dragon dragon, Grap
                 new Trip(trip.getInt("aside_degrees"), trip.getInt("begin_tick"),
                         trip.getInt("campfire_blocks"), trip.getInt("campfire_seconds"), trip.getInt("first_blocks"), trip.get("kit"),
                         trip.getInt("out_of_sight_blocks"), number(trip, "stronger_per_shard")),
+                new Wind(wind.getInt("calm_ticks"), wind.getInt("flutter_ticks"), wind.getInt("gust_ticks"), number(wind, "pushes_in_air"), number(wind, "pushes_on_ground"), number(wind, "sneaking")),
                 new Wolf(wolf.getInt("bite"), wolf.getInt("fang_damage"), wolf.getInt("health"), wolf.getInt("health_per_player")),
                 new World(world.getInt("across_blocks"), number(world, "detail_share"), world.getInt("detail_wavelength_blocks"), number(world, "dry_share"),
                         world.getInt("edge_blocks"), number(world, "highest"), number(world, "inner_share"), number(world, "land_continentalness"),

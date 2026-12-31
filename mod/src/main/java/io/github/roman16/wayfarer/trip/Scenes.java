@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Scenes {
+    public static final String SAVED = "deserter.saved";
     static final String THEIR_HORSE = "wayfarer.their_horse";
     private static final double BOLT_PACE = 1.8;
     private static final int BEHIND_BLOCKS = 2;
@@ -344,6 +345,7 @@ public final class Scenes {
             nearest(level, person.position(), Balance.get().talk().reachBlocks())
                     .ifPresent(player -> Tower.horse(level, station.at()).ifPresent(horse -> Tower.hand(horse, player)));
             trip.hunt(Trip.Hunt.OVER);
+            trip.say(SAVED);
         }).say(Voice.DESERTER, "deserter.wayfarer.roads").then(() -> person.leave(away, false)));
     }
 

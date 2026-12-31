@@ -164,7 +164,10 @@ public final class Runaways {
 
     private static Talk ask(Trip trip, Talk talk, ServerPlayer player) {
         List<Answer> answers = new ArrayList<>();
-        answers.add(new Answer("eldest.wayfarer.ask.come", () -> talk.say(Voice.ELDEST, "eldest.wayfarer.quiet").say(Voice.YOUNGEST, "youngest.wayfarer.quiet").then(() -> leader = player.getUUID())));
+        answers.add(new Answer("eldest.wayfarer.ask.come", () -> {
+            leader = player.getUUID();
+            talk.say(Voice.ELDEST, "eldest.wayfarer.quiet").say(Voice.YOUNGEST, "youngest.wayfarer.quiet");
+        }));
         if (!trip.said("cellar.why")) {
             answers.add(new Answer("eldest.wayfarer.ask.why", () -> {
                 trip.say("cellar.why");

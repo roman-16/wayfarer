@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.jungle;
 
 import io.github.roman16.wayfarer.talk.Talks;
+import io.github.roman16.wayfarer.trip.Masons;
 import io.github.roman16.wayfarer.trip.Stage;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,8 +25,9 @@ final class Glade {
         this.level = stage.level;
         this.grounds = new Grounds(stage.middle.above(HIGH), front);
         jungle.settle(grounds);
-        Builders.begin(level, grounds);
-        Builders.raise(level, jungle, grounds, Integer.MAX_VALUE);
+        Masons masons = new Masons();
+        masons.begin(level, Builders.work(jungle, grounds));
+        masons.raise(level, Integer.MAX_VALUE);
     }
 
     Glade(GameTestHelper helper) {

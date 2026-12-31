@@ -143,7 +143,7 @@ public final class Ruin {
         }));
     }
 
-    private static boolean looks(ServerPlayer player, Vec3 at) {
+    static boolean looks(ServerPlayer player, Vec3 at) {
         return player.getLookAngle().dot(at.subtract(player.getEyePosition()).normalize()) > 0.8;
     }
 }
