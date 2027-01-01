@@ -68,14 +68,38 @@ final class Cottages {
 
     private record Look(Block wall, Block post, Block tiles, Block slab, Block ridge, Block door, Block shutter) {}
 
+    static void ground(ServerLevel level, Cottage cottage) {
+        Frame frame = cottage.frame();
+        int reach = Math.max(cottage.wide(), cottage.deep()) + 4;
+        for (int right = -reach; right <= reach; right++) {
+            for (int out = -reach; out <= reach; out++) {
+                BlockPos column = frame.at(right, 0, out);
+                BlockPos ground = Land.ground(level, column.getX(), column.getZ());
+                int beyond = Math.max(0, Math.max(Math.abs(right) - cottage.wide() - 2, Math.abs(out) - cottage.deep() - 2));
+                int target = Math.clamp(ground.getY(), frame.origin().getY() - beyond, frame.origin().getY() + beyond);
+                for (int y = Math.max(ground.getY(), target) + 3; y > target; y--) {
+                    Works.set(level, column.atY(y), Blocks.AIR);
+                }
+                for (int y = ground.getY(); y < target; y++) {
+                    Works.set(level, column.atY(y), Blocks.DIRT);
+                }
+                Works.set(level, column.atY(target), Blocks.GRASS_BLOCK);
+            }
+        }
+    }
+
     static void build(ServerLevel level, Cottage cottage) {
+        stand(level, cottage);
+        number(level, cottage);
+    }
+
+    static void stand(ServerLevel level, Cottage cottage) {
         Sketch sketch = new Sketch();
         shell(sketch, cottage);
         roof(sketch, cottage);
         outside(sketch, cottage);
         inside(sketch, cottage);
         sketch.raise(level, Integer.MAX_VALUE);
-        number(level, cottage);
     }
 
     private static BlockState beam(Block log, Direction.Axis axis) {

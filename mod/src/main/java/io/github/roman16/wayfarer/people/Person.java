@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.people;
 
 import io.github.roman16.wayfarer.burned.Townspeople;
+import io.github.roman16.wayfarer.castle.Courtiers;
 import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.jungle.Revels;
@@ -9,6 +10,7 @@ import io.github.roman16.wayfarer.mountain.Librarian;
 import io.github.roman16.wayfarer.snow.Tales;
 import io.github.roman16.wayfarer.trip.Counting;
 import io.github.roman16.wayfarer.trip.Evenings;
+import io.github.roman16.wayfarer.trip.Fever;
 import io.github.roman16.wayfarer.trip.Nightwalk;
 import io.github.roman16.wayfarer.trip.OldWoman;
 import io.github.roman16.wayfarer.trip.Players;
@@ -32,6 +34,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -51,6 +54,8 @@ public final class Person extends PathfinderMob {
     private static final EntityDataAccessor<String> POSTURE = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> WHO = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
     public static final float SMALL = 0.72f;
+    private static final double BACK = 0.34;
+    private static final double HANGS = 1;
     private static final double LEAVE_PACE = 1.1;
     private static final double RUN_PACE = 1.5;
     private static final int LEAVE_BLOCKS = 16;
@@ -66,14 +71,17 @@ public final class Person extends PathfinderMob {
     public enum Posture {
         DEAD,
         DYING,
+        NAPPING,
         SITTING,
         STANDING
     }
 
     public enum Who {
+        BAKER,
         BARD,
         BELL_RINGER,
         BOATBUILDER,
+        CANDLE_WOMAN,
         CANVAS_MAN,
         CAPTAIN,
         CARPENTER,
@@ -82,44 +90,58 @@ public final class Person extends PathfinderMob {
         COUNTING_MAN,
         DESERTER,
         DRUMMER,
+        DYER,
         ELDEST,
         EMBROIDERER,
         FATHER,
+        FIDDLER,
         FISHERMAN,
         FISHERWOMAN,
         FLAG_CHILD,
         FLOUR_WOMAN,
+        FLOWER_GIRL,
         FROG,
         GARDENER,
+        GATEKEEPER,
         GIRL,
         GUEST_BAKER,
         GUEST_FARMER,
         GUEST_GRANDMOTHER,
         GUEST_MILLER,
         GUEST_SHEPHERD,
+        HEALER,
+        INNKEEPER,
         KNIGHT_PLAYER,
         LEADING_LADY,
         LIBRARIAN,
+        LORD,
         MAYOR,
         MEASURER,
         MERCHANT,
         MIDDLE_ONE,
+        MOTHER,
         NEIGHBOUR,
         NET_MENDER,
+        NEW_BAKER,
+        NEW_LORD,
         OLDER_TWIN,
         OLD_FRIEND,
         OLD_SINGER,
         OLD_SLOTH,
         OLD_WOMAN,
+        PAGE,
         QUILT_WOMAN,
+        ROOFER,
         ROPE_CHILD,
         SEAMSTRESS,
         SEEKER,
+        SICK_CHILD,
         SICK_PLAYER,
         SINGER,
         SNOW_BOY,
         SNOW_GIRL,
         SOUP_WOMAN,
+        STEWARD,
         STRANGER,
         WATCHER,
         WAYFARER,
@@ -128,6 +150,8 @@ public final class Person extends PathfinderMob {
         YOUNGEST;
 
         private static final Set<Who> BURNED_OUT = EnumSet.of(BELL_RINGER, CANVAS_MAN, CARPENTER, FLAG_CHILD, FLOUR_WOMAN, QUILT_WOMAN, SEAMSTRESS);
+        private static final Set<Who> COURTIERS = EnumSet.of(BAKER, CANDLE_WOMAN, DYER, FIDDLER, FLOWER_GIRL, GATEKEEPER, INNKEEPER, LORD, NEW_BAKER, NEW_LORD, PAGE, ROOFER, STEWARD);
+        private static final Set<Who> FEVERED = EnumSet.of(HEALER, MOTHER, SICK_CHILD);
         private static final Set<Who> FISHERS = EnumSet.of(BOATBUILDER, CHILD, COOK, FISHERMAN, FISHERWOMAN, MEASURER, NET_MENDER, OLDER_TWIN, YOUNGER_TWIN);
         private static final Set<Who> FROST_FOLK = EnumSet.of(EMBROIDERER, GARDENER, SEEKER, SNOW_BOY, SNOW_GIRL, SOUP_WOMAN, WOODCUTTER);
         private static final Set<Who> PLAYERS = EnumSet.of(BARD, KNIGHT_PLAYER, LEADING_LADY, SICK_PLAYER);
@@ -135,11 +159,19 @@ public final class Person extends PathfinderMob {
         private static final Set<Who> SINGERS = EnumSet.of(DRUMMER, FATHER, GIRL, OLD_SINGER, SINGER);
 
         public boolean child() {
-            return this == CHILD || this == FLAG_CHILD || this == GIRL || this == ROPE_CHILD || this == SNOW_BOY || this == SNOW_GIRL || runsAway();
+            return this == CHILD || this == FLAG_CHILD || this == FLOWER_GIRL || this == GIRL || this == PAGE || this == ROPE_CHILD || this == SICK_CHILD || this == SNOW_BOY || this == SNOW_GIRL || runsAway();
+        }
+
+        public boolean courts() {
+            return COURTIERS.contains(this);
         }
 
         public boolean embroiders() {
             return FROST_FOLK.contains(this);
+        }
+
+        public boolean fevered() {
+            return FEVERED.contains(this);
         }
 
         public boolean fishes() {
@@ -232,7 +264,7 @@ public final class Person extends PathfinderMob {
     }
 
     private boolean untouchable() {
-        return who() == Who.COUNTING_MAN || who() == Who.LIBRARIAN || who() == Who.MAYOR || who() == Who.MERCHANT || who() == Who.NEIGHBOUR || who() == Who.OLD_FRIEND || who() == Who.OLD_WOMAN || who() == Who.WAYFARER || level() instanceof ServerLevel level && Guests.hosted(level, this) || who().embroiders() || who().fishes() || who().rebuilds() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
+        return who() == Who.COUNTING_MAN || who() == Who.LIBRARIAN || who() == Who.MAYOR || who() == Who.MERCHANT || who() == Who.NEIGHBOUR || who() == Who.OLD_FRIEND || who() == Who.OLD_WOMAN || who() == Who.WAYFARER || level() instanceof ServerLevel level && Guests.hosted(level, this) || who().courts() || who().embroiders() || who().fevered() || who().fishes() || who().rebuilds() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
     }
 
     public void watch(Player player) {
@@ -284,11 +316,13 @@ public final class Person extends PathfinderMob {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor && !leaving && !Guests.greets(this, visitor)) {
             switch (who()) {
                 case BELL_RINGER, CANVAS_MAN, CARPENTER, FLAG_CHILD, FLOUR_WOMAN, QUILT_WOMAN, SEAMSTRESS -> Townspeople.greet(this, visitor);
+                case BAKER, CANDLE_WOMAN, DYER, FIDDLER, FLOWER_GIRL, GATEKEEPER, INNKEEPER, LORD, NEW_BAKER, NEW_LORD, PAGE, ROOFER, STEWARD -> Courtiers.greet(this, visitor);
                 case CAPTAIN, FROG, OLD_SLOTH, ROPE_CHILD, WATCHER -> Revels.greet(this, visitor);
                 case COUNTING_MAN, NEIGHBOUR -> Counting.greet(this, visitor);
                 case DESERTER, STRANGER -> Scenes.greet(this, visitor);
                 case ELDEST, MIDDLE_ONE, YOUNGEST -> Runaways.greet(this, visitor);
                 case EMBROIDERER, GARDENER, SEEKER, SNOW_BOY, SNOW_GIRL, SOUP_WOMAN, WOODCUTTER -> Tales.greet(this, visitor);
+                case HEALER, MOTHER, SICK_CHILD -> Fever.greet(this, visitor);
                 case LIBRARIAN -> Librarian.greet(this, visitor);
                 case MAYOR -> Mayor.greet(this, visitor);
                 case MERCHANT -> Merchant.greet(this, visitor);
@@ -314,6 +348,24 @@ public final class Person extends PathfinderMob {
         super.onSyncedDataUpdated(data);
         if (WHO.equals(data)) {
             refreshDimensions();
+        }
+    }
+
+    @Override
+    public Vec3 getVehicleAttachmentPoint(Entity carrier) {
+        if (!(carrier instanceof Player player)) {
+            return super.getVehicleAttachmentPoint(carrier);
+        }
+        return Vec3.directionFromRotation(0, player.yBodyRot).scale(BACK).add(0, HANGS, 0);
+    }
+
+    @Override
+    public void rideTick() {
+        super.rideTick();
+        if (getVehicle() instanceof Player player) {
+            setYRot(player.yBodyRot);
+            setYBodyRot(player.yBodyRot);
+            setYHeadRot(player.yBodyRot);
         }
     }
 

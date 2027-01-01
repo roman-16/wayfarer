@@ -2,7 +2,7 @@
 
 A Minecraft modpack of wide open country, for Minecraft 1.21.1 on NeoForge, for one to four players. One big island with every climate, wild nature, weather and seasons, a village or a ruin now and then, and a tent and a backpack to walk it with.
 
-The published version, 1.1.0, is the earlier Wayfarer, a story of about twelve hours. This repository holds the country the next one is built on, the first trips across it, and seven of its eight regions.
+The published version, 1.1.0, is the earlier Wayfarer, a story of about twelve hours. This repository holds the country the next one is built on, the eight trips across it and all eight regions. The last evening and its endings are still missing.
 
 The same pack runs in singleplayer and on a dedicated server: every rule ships inside the Wayfarer mod or the pack's configs.
 
@@ -54,6 +54,7 @@ Running a server means you accept the [Minecraft EULA](https://aka.ms/MinecraftE
 | `just devserver` | Runs the dev server in the foreground |
 | `just exaroton <server>` | Builds the server pack and puts it on the exaroton server, uploading only what changed; needs `EXAROTON_API_TOKEN` in `.env`, laid out as in `.env.example` |
 | `just gametest` | Runs the mod's game tests headless |
+| `just imports` | Completes and sorts the imports of the changed Java files |
 | `just lint` | Compiles, formats and lints everything |
 | `just pack` | Exports the Prism instance, the hosted pack, the jar and the server pack into `dist/` |
 | `just play` | Opens the pack in a dev client on a fresh world |

@@ -114,7 +114,7 @@ public final class Works {
         }
     }
 
-    static boolean hollow(BlockState state) {
+    public static boolean hollow(BlockState state) {
         return state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || !state.getFluidState().isEmpty();
     }
 

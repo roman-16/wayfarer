@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wayfarer:block/tin_crown",
+        "y": 0
+      }
+    ]
+  }
+}

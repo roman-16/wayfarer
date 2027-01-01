@@ -4,10 +4,9 @@ import java.util.stream.IntStream;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.property.Properties;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public final class ShardItem extends Item {
+public class ShardItem extends Item {
     public ShardItem(Properties properties) {
         super(properties);
     }
@@ -17,7 +16,7 @@ public final class ShardItem extends Item {
         return false;
     }
 
-    public boolean in(ItemStack stack) {
+    public final boolean in(ItemStack stack) {
         if (stack.is(this)) {
             return true;
         }

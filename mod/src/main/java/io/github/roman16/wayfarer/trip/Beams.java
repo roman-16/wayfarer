@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Balance;
+import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.region.Regions;
@@ -16,6 +17,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -65,12 +67,20 @@ public final class Beams {
         return strength(level, level.getDayTime());
     }
 
+    public static boolean glass(Player player) {
+        return player.isHolding(Things.BEAM_GLASS_ITEM.get());
+    }
+
     public static float strength(Level level, long dayTime) {
+        return strength(level, dayTime, false);
+    }
+
+    public static float strength(Level level, long dayTime, boolean glass) {
         Balance.Beam balance = Balance.get().beam();
         long time = Math.floorMod(dayTime, (long) Level.TICKS_PER_DAY);
         float rising = (time - balance.duskTicks()) / (float) balance.fadeTicks();
         float setting = (balance.dawnTicks() - time) / (float) balance.fadeTicks();
-        return Mth.clamp(Math.min(rising, setting), 0, 1) * (1 - level.getRainLevel(1));
+        return Mth.clamp(Math.min(rising, setting), 0, 1) * (glass ? 1 : 1 - level.getRainLevel(1));
     }
 
     static void show(MinecraftServer server) {

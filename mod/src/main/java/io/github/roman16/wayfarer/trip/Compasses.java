@@ -67,7 +67,7 @@ public final class Compasses {
 
     static Optional<Bearing> sight(ServerPlayer player, List<Beams.Beam> beams) {
         Level level = player.level();
-        if (level.dimension() != Level.OVERWORLD || Beams.strength(level) < IN_SIGHT) {
+        if (level.dimension() != Level.OVERWORLD || Beams.strength(level, level.getDayTime(), Beams.glass(player)) < IN_SIGHT) {
             return Optional.empty();
         }
         return beams.stream().map(beam -> new Bearing(beam.id(), beam.colour(), yaw(player.position(), Vec3.atCenterOf(beam.at()))))
@@ -120,7 +120,7 @@ public final class Compasses {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             Bearing bearing = stack.get(Things.BEARING.get());
-            if (bearing != null && open.stream().noneMatch(beam -> beam.id().equals(bearing.beam()))) {
+            if (bearing != null && open.stream().noneMatch(beam -> beam.id().equals(bearing.beam())) && !(bearing.beam().equals(Fever.HEALER) && Fever.leads(player.server))) {
                 stack.remove(Things.BEARING.get());
             }
         }

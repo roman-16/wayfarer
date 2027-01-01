@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,lit=false,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest"
+    },
+    "facing=north,lit=false,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert"
+    },
+    "facing=north,lit=false,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast"
+    },
+    "facing=north,lit=false,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle"
+    },
+    "facing=north,lit=false,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains"
+    },
+    "facing=north,lit=false,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow"
+    },
+    "facing=north,lit=false,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town"
+    },
+    "facing=north,lit=false,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle"
+    },
+    "facing=north,lit=true,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest_lit"
+    },
+    "facing=north,lit=true,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert_lit"
+    },
+    "facing=north,lit=true,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast_lit"
+    },
+    "facing=north,lit=true,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle_lit"
+    },
+    "facing=north,lit=true,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains_lit"
+    },
+    "facing=north,lit=true,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow_lit"
+    },
+    "facing=north,lit=true,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town_lit"
+    },
+    "facing=north,lit=true,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle_lit"
+    },
+    "facing=east,lit=false,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest",
+      "y": 90
+    },
+    "facing=east,lit=false,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert",
+      "y": 90
+    },
+    "facing=east,lit=false,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast",
+      "y": 90
+    },
+    "facing=east,lit=false,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle",
+      "y": 90
+    },
+    "facing=east,lit=false,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains",
+      "y": 90
+    },
+    "facing=east,lit=false,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow",
+      "y": 90
+    },
+    "facing=east,lit=false,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town",
+      "y": 90
+    },
+    "facing=east,lit=false,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle_lit",
+      "y": 90
+    },
+    "facing=south,lit=false,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest",
+      "y": 180
+    },
+    "facing=south,lit=false,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert",
+      "y": 180
+    },
+    "facing=south,lit=false,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast",
+      "y": 180
+    },
+    "facing=south,lit=false,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle",
+      "y": 180
+    },
+    "facing=south,lit=false,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains",
+      "y": 180
+    },
+    "facing=south,lit=false,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow",
+      "y": 180
+    },
+    "facing=south,lit=false,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town",
+      "y": 180
+    },
+    "facing=south,lit=false,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle_lit",
+      "y": 180
+    },
+    "facing=west,lit=false,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest",
+      "y": 270
+    },
+    "facing=west,lit=false,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert",
+      "y": 270
+    },
+    "facing=west,lit=false,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast",
+      "y": 270
+    },
+    "facing=west,lit=false,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle",
+      "y": 270
+    },
+    "facing=west,lit=false,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains",
+      "y": 270
+    },
+    "facing=west,lit=false,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow",
+      "y": 270
+    },
+    "facing=west,lit=false,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town",
+      "y": 270
+    },
+    "facing=west,lit=false,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=forest": {
+      "model": "wayfarer:block/rune_stone_forest_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=desert": {
+      "model": "wayfarer:block/rune_stone_desert_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=coast": {
+      "model": "wayfarer:block/rune_stone_coast_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=jungle": {
+      "model": "wayfarer:block/rune_stone_jungle_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=mountains": {
+      "model": "wayfarer:block/rune_stone_mountains_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=snow": {
+      "model": "wayfarer:block/rune_stone_snow_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=burned_town": {
+      "model": "wayfarer:block/rune_stone_burned_town_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,rune=castle": {
+      "model": "wayfarer:block/rune_stone_castle_lit",
+      "y": 270
+    }
+  }
+}

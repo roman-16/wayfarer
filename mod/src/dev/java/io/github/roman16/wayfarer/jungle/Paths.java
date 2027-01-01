@@ -5,6 +5,7 @@ import io.github.roman16.wayfarer.trip.Land;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,6 +77,11 @@ public final class Paths {
     public static String where(MinecraftServer server) {
         Jungle jungle = Jungle.of(server);
         return "temple " + jungle.grounds().map(grounds -> grounds.base().toShortString() + (jungle.made() ? "" : " not yet")).orElse("nowhere") + " shard " + jungle.shard() + " captain " + jungle.captain();
+    }
+
+    public static void helped(Jungle jungle, CompoundTag given) {
+        jungle.captain(Jungle.Captive.GONE);
+        jungle.put(given);
     }
 
     public static void forget() {

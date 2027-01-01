@@ -59,6 +59,7 @@ final class Way {
     private static final int SPAN = 256;
     private static final int STEP = 8;
     private static final int STREET_HALF = 40;
+    private static final int[] TURNS = {0, 40, -40, 80, -80, 120, -120};
     private static final int VILLAGE_HALF = 40;
     private static final int VILLAGE_LOADED = 112;
     private static final int VILLAGE_STEEP = 18;
@@ -161,12 +162,15 @@ final class Way {
             case ARCHER -> at = Treetops.raise(level, station);
             case BRIDGE -> Bridge.raise(level, station);
             case CELLAR -> at = Cellar.raise(level, station);
+            case CIRCLE -> at = StoneCircle.raise(level, station);
             case COUNT -> at = Doors.raise(level, station);
             case DRAWING -> at = Ruin.raise(level, station);
             case EMBERS -> at = Embers.raise(level, station);
+            case FEVER -> at = Sickroom.raiseHome(level, station);
             case FRIEND -> at = Nightwalk.raise(level, station);
             case GIANT -> at = GiantRuin.raise(level, station);
             case GRAVE -> Grave.raise(level, station);
+            case HEALER -> at = Sickroom.raiseHealers(level, station);
             case KING -> at = Ford.raise(level, station);
             case MEADOW -> at = Meadow.raise(level, station);
             case NEST -> at = Nest.raise(level, station);
@@ -292,7 +296,8 @@ final class Way {
             case ARCHER -> flat(land, from, way, ahead, STEP, SLOPING).stream().filter(station -> land.wooded(station.at().getX(), station.at().getZ())).toList();
             case CELLAR -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.wooded(station.at().getX(), station.at().getZ()))).toList();
             case AGREEMENT, DRAWING, EMBERS, FRIEND, RAVEN, TOWER -> flat(land, from, way, ahead, STEP);
-            case STAGE -> flat(land, from, way, ahead, CREEK_HALF);
+            case FEVER, HEALER, STAGE -> flat(land, from, way, ahead, CREEK_HALF);
+            case CIRCLE -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
             case GIANT, MEADOW -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
             case BRIDGE, KING -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
             case GRAVE -> hills(land, from, way, ahead);
@@ -301,6 +306,18 @@ final class Way {
             case NEST, SISTERS -> flat(land, from, way, ahead, CREEK_HALF, SLOPING);
             case VILLAGE -> flat(land, from, way, ahead + VILLAGE_HALF * 2, VILLAGE_HALF, VILLAGE_STEEP).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
         };
+    }
+
+    static CompletableFuture<List<Trip.Station>> lonely(ServerLevel level, BlockPos home, int far, List<BlockPos> tried) {
+        Trip trip = Trip.of(level.getServer());
+        List<BlockPos> beams = Regions.all(level.getServer()).stream().flatMap(region -> region.beam().stream()).toList();
+        List<BlockPos> built = Arrays.stream(Trip.Kind.values()).flatMap(each -> trip.station(each).stream()).map(Trip.Station::at).toList();
+        Vec3 from = Vec3.atCenterOf(home);
+        Optional<BlockPos> goal = Regions.all(level.getServer()).stream().filter(region -> region.lit(level.getDayTime())).flatMap(region -> region.beam().stream()).min(Comparator.comparingDouble(beam -> apart(beam, home)));
+        Vec3 away = flat(from.subtract(Vec3.atCenterOf(goal.orElse(trip.begin()))));
+        Land land = land(level);
+        return CompletableFuture.supplyAsync(() -> Arrays.stream(TURNS).boxed().flatMap(turn -> find(land, Trip.Kind.HEALER, from, away.yRot((float) Math.toRadians(turn)), far - SPAN / 2).stream())
+                .filter(station -> beams.stream().allMatch(beam -> apart(station.at(), beam) >= NEAR_GOAL) && built.stream().allMatch(other -> apart(station.at(), other) >= NEAR_GOAL / 2.0) && tried.stream().noneMatch(other -> apart(station.at(), other) < STEP)).limit(1).toList(), Util.backgroundExecutor());
     }
 
     private static Vec3 spot(Vec3 from, Vec3 way, int out, int degrees) {

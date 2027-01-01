@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.property.Properties;
 
 public final class EggBlock extends HorizontalDirectionalBlock {
     private static final MapCodec<EggBlock> CODEC = simpleCodec(EggBlock::new);

@@ -4,6 +4,10 @@ import com.mojang.serialization.MapCodec;
 import io.github.roman16.wayfarer.burned.FryingPanBlock;
 import io.github.roman16.wayfarer.burned.GreatBell;
 import io.github.roman16.wayfarer.burned.Luring;
+import io.github.roman16.wayfarer.castle.CrownBlock;
+import io.github.roman16.wayfarer.castle.CrownItem;
+import io.github.roman16.wayfarer.castle.Duelist;
+import io.github.roman16.wayfarer.castle.LordsCrownItem;
 import io.github.roman16.wayfarer.coast.Bertha;
 import io.github.roman16.wayfarer.coast.HerRodItem;
 import io.github.roman16.wayfarer.coast.NetBlock;
@@ -13,6 +17,7 @@ import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.desert.Rocks;
 import io.github.roman16.wayfarer.desert.SandWorm;
 import io.github.roman16.wayfarer.desert.Wound;
+import io.github.roman16.wayfarer.dragon.FlownDragon;
 import io.github.roman16.wayfarer.dragon.LuredDragon;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
@@ -47,6 +52,7 @@ import io.github.roman16.wayfarer.trip.EggBlock;
 import io.github.roman16.wayfarer.trip.HalfStoneBlock;
 import io.github.roman16.wayfarer.trip.LongswordItem;
 import io.github.roman16.wayfarer.trip.OldEggBlock;
+import io.github.roman16.wayfarer.trip.RuneStoneBlock;
 import io.github.roman16.wayfarer.trip.Shards;
 import io.github.roman16.wayfarer.trip.SmallStoneBlock;
 import io.github.roman16.wayfarer.trip.TautRopeBlock;
@@ -63,6 +69,8 @@ import io.github.roman16.wayfarer.walk.MusicBoxItem;
 import io.github.roman16.wayfarer.walk.OldLanceItem;
 import io.github.roman16.wayfarer.walk.OldWolf;
 import io.github.roman16.wayfarer.walk.Raven;
+import io.github.roman16.wayfarer.walk.RemedyItem;
+import io.github.roman16.wayfarer.walk.RemedyRecipe;
 import io.github.roman16.wayfarer.walk.RidersCoatItem;
 import io.github.roman16.wayfarer.walk.ScratchedStoneBlock;
 import io.github.roman16.wayfarer.walk.SealItem;
@@ -99,6 +107,8 @@ import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarpetBlock;
@@ -123,6 +133,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class Things {
+    private static final int RUNE_LIGHT = 4;
     private static final float EGG_STRENGTH = 3;
     private static final float LAMP_STRENGTH = 0.5f;
     private static final int COAT_DEFENCE = 4;
@@ -142,6 +153,7 @@ public final class Things {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Wayfarer.MODID);
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Wayfarer.MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Wayfarer.MODID);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Wayfarer.MODID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Wayfarer.MODID);
 
     public static final ResourceKey<DamageType> WORM_THROW = ResourceKey.create(Registries.DAMAGE_TYPE, Wayfarer.id("worm"));
@@ -202,6 +214,8 @@ public final class Things {
             () -> EntityType.Builder.<GreatBell>of(GreatBell::new, MobCategory.MISC).sized(2.8f, 3).fireImmune().noSave().clientTrackingRange(NEAR_CHUNKS).build("great_bell"));
     public static final DeferredBlock<ScratchedStoneBlock> HEIGHT_MARK = BLOCKS.registerBlock("height_mark", ScratchedStoneBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
     public static final DeferredItem<BlockItem> HEIGHT_MARK_ITEM = ITEMS.registerSimpleBlockItem(HEIGHT_MARK);
+    public static final DeferredHolder<EntityType<?>, EntityType<FlownDragon>> FLOWN_DRAGON = ENTITIES.register("flown_dragon",
+            () -> EntityType.Builder.<FlownDragon>of(FlownDragon::new, MobCategory.MISC).sized(5, 4).fireImmune().noSave().noSummon().clientTrackingRange(FAR_CHUNKS).updateInterval(1).build("flown_dragon"));
     public static final DeferredHolder<EntityType<?>, EntityType<LuredDragon>> LURED_DRAGON = ENTITIES.register("lured_dragon",
             () -> EntityType.Builder.<LuredDragon>of(LuredDragon::new, MobCategory.MISC).sized(5, 4).fireImmune().noSave().noSummon().clientTrackingRange(FAR_CHUNKS).updateInterval(1).build("lured_dragon"));
     public static final DeferredBlock<OldEggBlock> OLD_EGG = BLOCKS.registerBlock("old_egg", OldEggBlock::new, eggshell());
@@ -210,10 +224,28 @@ public final class Things {
     public static final DeferredItem<BlockItem> OPEN_EGG_ITEM = ITEMS.registerSimpleBlockItem(OPEN_EGG);
     public static final DeferredItem<ShellBowlItem> SHELL_BOWL = ITEMS.registerItem("shell_bowl", ShellBowlItem::new);
     public static final DeferredItem<ShortBladeItem> SHORT_BLADE = ITEMS.registerItem("short_blade", ShortBladeItem::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<Duelist>> DUELIST = ENTITIES.register("duelist",
+            () -> EntityType.Builder.of(Duelist::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("duelist"));
     public static final DeferredHolder<EntityType<?>, EntityType<Sister>> SISTER = ENTITIES.register("sister",
             () -> EntityType.Builder.of(Sister::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("sister"));
     public static final DeferredBlock<TautRopeBlock> TAUT_ROPE = BLOCKS.registerBlock("taut_rope", TautRopeBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, Float.MAX_VALUE).noCollission().noOcclusion().noLootTable().sound(SoundType.WOOL).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<LordsCrownItem> CASTLE_SHARD_IN_HAND = ITEMS.registerItem("castle_shard", LordsCrownItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredBlock<CrownBlock> TIN_CROWN = BLOCKS.registerBlock("tin_crown", CrownBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(LAMP_STRENGTH).sound(SoundType.LANTERN).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY));
+    public static final DeferredItem<CrownItem> TIN_CROWN_ITEM = ITEMS.registerItem("tin_crown", properties -> new CrownItem(TIN_CROWN.get(), properties.stacksTo(1)));
+    public static final DeferredBlock<HalfStoneBlock> BEAM_GLASS = BLOCKS.registerBlock("beam_glass", HalfStoneBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE).instabreak().sound(SoundType.GLASS).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static final DeferredItem<BlockItem> BEAM_GLASS_ITEM = ITEMS.registerItem("beam_glass", properties -> new BlockItem(BEAM_GLASS.get(), properties) {
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("item.wayfarer.beam_glass.rain").withStyle(ChatFormatting.GRAY));
+        }
+    }, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<RemedyItem> REMEDY = ITEMS.registerItem("remedy", RemedyItem::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RemedyRecipe>> REMEDY_RECIPE = RECIPES.register("remedy", () -> new SimpleCraftingRecipeSerializer<>(RemedyRecipe::new));
+    public static final DeferredBlock<RuneStoneBlock> RUNE_STONE = BLOCKS.registerBlock("rune_stone", RuneStoneBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).lightLevel(state -> state.getValue(RuneStoneBlock.LIT) ? RUNE_LIGHT : 0));
+    public static final DeferredItem<BlockItem> RUNE_STONE_ITEM = ITEMS.registerSimpleBlockItem(RUNE_STONE);
+    public static final DeferredBlock<Block> WORN_STONE = BLOCKS.registerBlock("worn_stone", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
+    public static final DeferredItem<BlockItem> WORN_STONE_ITEM = ITEMS.registerSimpleBlockItem(WORN_STONE);
     public static final DeferredItem<DragonMaskItem> DRAGON_MASK = ITEMS.registerItem("dragon_mask", DragonMaskItem::new);
     public static final DeferredBlock<DrumBlock> DRUM = BLOCKS.registerBlock("drum", DrumBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instabreak().sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY));
@@ -392,6 +424,7 @@ public final class Things {
         FEATURES.register(bus);
         GENERATORS.register(bus);
         ITEMS.register(bus);
+        RECIPES.register(bus);
         SOUNDS.register(bus);
         Town.register(bus);
         bus.addListener(Things::attributes);
@@ -402,6 +435,7 @@ public final class Things {
         event.put(BERTHA.get(), Bertha.attributes().build());
         event.put(BOAR_KING.get(), BoarKing.attributes().build());
         event.put(DROWNED_KING.get(), DrownedKing.attributes().build());
+        event.put(DUELIST.get(), Duelist.attributes().build());
         event.put(KNIGHT.get(), Knight.attributes().build());
         event.put(LOST_HORSE.get(), Horse.createBaseHorseAttributes().build());
         event.put(OLD_WOLF.get(), OldWolf.attributes().build());
@@ -435,6 +469,7 @@ public final class Things {
             event.accept(ROPE_RING_ITEM);
             event.accept(SNARE_ITEM);
             event.accept(TELESCOPE_ITEM);
+            event.accept(TIN_CROWN_ITEM);
             event.accept(WIND_FLAG_ITEM);
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(SMALL_STONE_ITEM);
@@ -442,18 +477,22 @@ public final class Things {
             event.accept(HEIGHT_MARK_ITEM);
             event.accept(FIREWEED_ITEM);
             event.accept(OLD_EGG_ITEM);
+            event.accept(RUNE_STONE_ITEM);
+            event.accept(WORN_STONE_ITEM);
             event.accept(OPEN_EGG_ITEM);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FATHERS_PICKAXE);
             event.accept(DRAGON_MASK);
             event.accept(DRUM_ITEM);
             event.accept(BERTHA_BUCKET);
+            event.accept(BEAM_GLASS_ITEM);
             event.accept(HER_ROD);
             event.accept(HER_BOOK);
             event.accept(MUSIC_BOX);
             event.accept(SEAL);
             event.accept(CALL_BELL);
             event.accept(COUNTING_LIST);
+            event.accept(REMEDY);
             event.accept(SHELL_BOWL);
             event.accept(ROPE_IN_HAND);
         }

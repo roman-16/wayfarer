@@ -380,6 +380,7 @@ public final class Luring {
         }
         Talks.stop(Voice.WAYFARER);
         Truth.of(level.getServer()).know();
+        Truth.of(level.getServer()).feels(-2);
         dragon.leave();
         voice(level, "struck");
     }

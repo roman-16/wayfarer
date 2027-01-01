@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.jungle;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.castle.SideGate;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.talk.Talk;
@@ -64,7 +65,7 @@ public final class Revels {
         ServerLevel level = player.serverLevel();
         Jungle jungle = Jungle.of(player.server);
         Optional<Grounds> grounds = jungle.grounds();
-        if (Talks.about(person) || grounds.isEmpty()) {
+        if (person.who() == Who.CAPTAIN && SideGate.greets(person, player) || Talks.about(person) || grounds.isEmpty()) {
             return;
         }
         Trip trip = Trip.of(player.server);

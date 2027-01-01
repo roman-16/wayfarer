@@ -3,6 +3,8 @@ package io.github.roman16.wayfarer.trip;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.burned.BurnedTown;
 import io.github.roman16.wayfarer.burned.Townspeople;
+import io.github.roman16.wayfarer.castle.Castle;
+import io.github.roman16.wayfarer.castle.Courtiers;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.mountain.Mountains;
@@ -37,7 +39,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.property.Properties;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class CountingListItem extends Item {
@@ -113,6 +114,9 @@ public final class CountingListItem extends Item {
         }
         if (who.filter(Who::runsAway).isPresent()) {
             return Townspeople.home(server) ? BurnedTown.of(server).place().map(Frame::origin) : Optional.empty();
+        }
+        if (who.filter(each -> Courtiers.yard(server, each)).isPresent()) {
+            return Castle.of(server).place().map(Frame::origin);
         }
         return who.filter(each -> Coast.of(server).adrift(each)).isPresent() ? Optional.empty() : last;
     }

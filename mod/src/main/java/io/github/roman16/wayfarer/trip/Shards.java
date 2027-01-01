@@ -44,6 +44,10 @@ public final class Shards {
 
     public static void grab(ServerLevel level, BlockPos at, Player by, Region region, ShardItem shard) {
         level.removeBlock(at, false);
+        gain(level, at, by, region, shard);
+    }
+
+    public static void gain(ServerLevel level, BlockPos at, Player by, Region region, ShardItem shard) {
         ItemStack held = by.getMainHandItem();
         by.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(shard));
         if (!held.isEmpty() && !by.getInventory().add(held)) {

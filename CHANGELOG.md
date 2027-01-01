@@ -24,6 +24,8 @@ Worlds from 1.x cannot be played on in this version.
 - On the way to the fifth: an old Wayfarer by a cold fire, a ruin that stands up when you open its chest, and a stone with an old agreement on it.
 - On the way to the sixth: a mayor who wants his village to grow and gives you a house for helping, a boar as big as a cart in his field, and an abandoned smithy with a diary.
 - On the way to the seventh: a man who counts the houses of his street every morning and is one short, two sisters who hold an old toll gate together, and a nest on top of a rock.
+- On the way to the last: a child with a fever who has to be carried to a healer a day's walk away, and a circle of eight stones with an empty place in the middle.
+- In the middle of the island, a big town on a hill of its own, to trade and sleep in from the first day. Every evening a dragon circles over it three times, and every evening somebody on the castle's tower seems to chase it away.
 - In the forest, an old woman by a mine and the town under it, six floors deep, whose people disappeared one night. Every flame goes out down there, and only the old lamps burn.
 - Take the shard and the town disappears below you, floor by floor, while you run; or leave it, and the lamps burn on.
 - In the desert, a giant worm that hears every step on the sand. What runs, it throws; what stands still, it swallows, and the shard is inside.
@@ -40,7 +42,9 @@ Worlds from 1.x cannot be played on in this version.
 - After three shards a white beam rises in the north, over a frozen lake. Somebody has left cold campfires there, and light melts the ice.
 - Near the lake the Frost Folk have been looking for what was stolen from them for twenty years. Bring it back or keep it, and tell them who it was or don't.
 - After five shards a red beam rises over a burned town. Its people are building it up again around the one thing that outlived the fire, a bell with the shard melted into it.
-- With the forest's shard it stays a little bright around you in the dark, with the desert's you run without getting hungry, with the coast's you breathe under water, with the jungle's your rope holds on every tree and rock, with the mountains' you glide: jump again in the air and hold it, with the snow's you slide: sneak while you run on snow or ice, and with the burned town's you have a small bell: right-click with it by a fire to call your friends there, or anywhere else to get back to your last fire, once a day.
+- After seven shards the last beam, a turquoise one, rises over the castle. The shard is in the lord's crown, and he invites you to supper. Talk him out of it at the table, take it off his head at night while guards walk the corridors, or knock it off in front of the whole town in the morning.
+- What becomes of the big town after that depends on you.
+- With the forest's shard it stays a little bright around you in the dark, with the desert's you run without getting hungry, with the coast's you breathe under water, with the jungle's your rope holds on every tree and rock, with the mountains' you glide: jump again in the air and hold it, with the snow's you slide: sneak while you run on snow or ice, with the burned town's you have a small bell: right-click with it by a fire to call your friends there, or anywhere else to get back to your last fire, once a day, and with the castle's you see the whole island from above for one night.
 - After the first shard a voice speaks to you now and then, and you can answer it at a campfire.
 - Every shard you carry makes enemies one eighth stronger.
 - Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.

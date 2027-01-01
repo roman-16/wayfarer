@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.property.Properties;
 
 public final class TautRopeBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(5, 0, 5, 11, 16, 11);

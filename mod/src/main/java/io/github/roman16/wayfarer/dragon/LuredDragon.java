@@ -44,6 +44,7 @@ public final class LuredDragon extends Entity {
     private static final int SNIFFS_TICKS = 70;
 
     private int actSince;
+    private double turned;
     private boolean sat;
     private Vec3 bell = Vec3.ZERO;
     private Vec3 from = Vec3.ZERO;
@@ -75,6 +76,10 @@ public final class LuredDragon extends Entity {
         dragon.moveTo(from.x, from.y, from.z, Compasses.yaw(from, bell), 0);
         level.addFreshEntity(dragon);
         return dragon;
+    }
+
+    public double rounds() {
+        return turned / 360;
     }
 
     public void awake(ServerLevel level) {
@@ -232,6 +237,9 @@ public final class LuredDragon extends Entity {
         float yaw = Mth.approachDegrees(getYRot(), Compasses.yaw(Vec3.ZERO, ahead), (float) TURNS);
         Vec3 flies = Vec3.directionFromRotation(0, yaw).scale(speed);
         moves(flies.add(0, Mth.clamp(bell.y + UP - getY(), -CLIMB, CLIMB), 0));
+        if (off.length() <= ROUND * 1.2) {
+            turned += Mth.degreesDifferenceAbs(Compasses.yaw(bell, position()), Compasses.yaw(bell, bell.add(off)));
+        }
     }
 
     private void moves(Vec3 by) {

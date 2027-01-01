@@ -6,6 +6,8 @@ import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.town.Flames;
 import io.github.roman16.wayfarer.trip.Compasses;
+import io.github.roman16.wayfarer.trip.RuneStoneBlock;
+import io.github.roman16.wayfarer.trip.StoneCircle;
 import io.github.roman16.wayfarer.walk.HerBowItem;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +36,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @EventBusSubscriber(modid = Wayfarer.MODID, value = Dist.CLIENT)
 final class Looks {
+    private static final int DARK_RUNE = 0x3E3F42;
     private static final int NEEDLE = 1;
     private static final int PLAIN = -1;
 
@@ -44,6 +47,9 @@ final class Looks {
         event.enqueueWork(() -> {
             ItemProperties.register(Items.COMPASS, ResourceLocation.withDefaultNamespace("angle"), new CompassItemPropertyFunction((level, stack, entity) -> {
                 Compasses.Bearing bearing = stack.get(Things.BEARING.get());
+                if (StoneCircle.inMiddle(entity)) {
+                    return null;
+                }
                 if (bearing != null) {
                     return GlobalPos.of(level.dimension(), bearing.ahead(entity.position()));
                 }
@@ -76,10 +82,16 @@ final class Looks {
     }
 
     @SubscribeEvent
+    static void runes(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, at, layer) -> state.getValue(RuneStoneBlock.LIT) ? RuneStoneBlock.colour(state) : DARK_RUNE, Things.RUNE_STONE.get());
+    }
+
+    @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Things.BERTHA.get(), BerthaRenderer::new);
         event.registerEntityRenderer(Things.BOAR_KING.get(), BoarKingRenderer::new);
         event.registerEntityRenderer(Things.DROWNED_KING.get(), DrownedKingRenderer::new);
+        event.registerEntityRenderer(Things.FLOWN_DRAGON.get(), FlownDragonRenderer::new);
         event.registerEntityRenderer(Things.GREAT_BELL.get(), GreatBellRenderer::new);
         event.registerEntityRenderer(Things.HOOK.get(), HookRenderer::new);
         event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);
@@ -88,7 +100,7 @@ final class Looks {
         event.registerEntityRenderer(Things.OLD_WOLF.get(), OldWolfRenderer::new);
         event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
         event.registerEntityRenderer(Things.PERSON.get(), context -> {
-            FolkRenderer<Person> folk = new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + MaskLayer.skin(person) + (person.isSleeping() ? "_asleep" : "") + ".png"), Person::posture, person -> person.who().child() ? Person.SMALL : 1);
+            FolkRenderer<Person> folk = new FolkRenderer<>(context, person -> Wayfarer.id("textures/entity/" + MaskLayer.skin(person) + (person.isSleeping() || person.posture() == Person.Posture.NAPPING ? "_asleep" : "") + ".png"), Person::posture, person -> person.who().child() ? Person.SMALL : 1);
             folk.addLayer(new MaskLayer(folk));
             return folk;
         });
@@ -97,6 +109,7 @@ final class Looks {
         event.registerEntityRenderer(Things.ROPE.get(), RopeRenderer::new);
         event.registerEntityRenderer(Things.SAND_WORM.get(), SandWormRenderer::new);
         event.registerEntityRenderer(Things.SCORCH.get(), ScorchRenderer::new);
+        event.registerEntityRenderer(Things.DUELIST.get(), DuelistRenderer::new);
         event.registerEntityRenderer(Things.SISTER.get(), SisterRenderer::new);
         event.registerEntityRenderer(Things.STONE_GIANT.get(), StoneGiantRenderer::new);
         event.registerEntityRenderer(Things.TREE_ARCHER.get(), TreeArcherRenderer::new);

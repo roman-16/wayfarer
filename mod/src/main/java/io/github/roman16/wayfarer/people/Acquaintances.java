@@ -54,6 +54,9 @@ public final class Acquaintances extends SavedData {
     }
 
     private static Optional<String> id(Entity entity) {
+        if (entity instanceof Person person && (person.who() == Who.NEW_BAKER || person.who() == Who.NEW_LORD)) {
+            return Optional.of((person.who() == Who.NEW_BAKER ? Who.LORD : Who.BAKER).id());
+        }
         if (entity instanceof Person person) {
             return person.who() == Who.WATCHER || person.who() == Who.WAYFARER || person.who().guest() ? Optional.empty() : Optional.of(person.who().id());
         }

@@ -15,7 +15,6 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Unbreakable;
-import net.neoforged.neoforge.common.property.Properties;
 
 public final class WolfFangItem extends Item {
     private static final int OPEN_AGAIN = 10;

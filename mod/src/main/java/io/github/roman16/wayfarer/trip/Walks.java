@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.castle.Vigil;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.coast.Hollow;
 import io.github.roman16.wayfarer.desert.Desert;
@@ -99,7 +100,7 @@ final class Walks {
         Trip trip = Trip.of(server);
         ServerLevel level = server.overworld();
         fought.values().removeIf(until -> until < server.getTickCount());
-        if (!trip.said(Company.FIRST)) {
+        if (!trip.said(Company.FIRST) || Vigil.silent(server)) {
             return;
         }
         for (ServerPlayer player : level.getPlayers(player -> player.isAlive() && !player.isSpectator())) {

@@ -19,6 +19,8 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class Trip extends SavedData {
@@ -62,7 +64,10 @@ public final class Trip extends SavedData {
         VILLAGE,
         COUNT,
         SISTERS,
-        NEST;
+        NEST,
+        FEVER,
+        CIRCLE,
+        HEALER;
 
         private static final List<Kind> FIRST = List.of(TOWER, BRIDGE, GRAVE);
         private static final List<Kind> SECOND = List.of(STAGE, RAVEN);
@@ -71,7 +76,8 @@ public final class Trip extends SavedData {
         private static final List<Kind> FIFTH = List.of(AGREEMENT, GIANT, FRIEND);
         private static final List<Kind> SIXTH = List.of(SMITHY, VILLAGE);
         private static final List<Kind> SEVENTH = List.of(COUNT, SISTERS, NEST);
-        private static final List<List<Kind>> WALKS = List.of(FIRST, SECOND, THIRD, FOURTH, FIFTH, SIXTH, SEVENTH);
+        private static final List<Kind> EIGHTH = List.of(FEVER, CIRCLE);
+        private static final List<List<Kind>> WALKS = List.of(FIRST, SECOND, THIRD, FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH);
 
         static List<Kind> onWalk(int walk, boolean read) {
             return Stream.concat(read ? Stream.of(EMBERS) : Stream.empty(), WALKS.stream().limit(walk + 1L).flatMap(List::stream)).toList();
@@ -236,6 +242,10 @@ public final class Trip extends SavedData {
     void fire(UUID player, BlockPos at) {
         fires.put(player, at.immutable());
         setDirty();
+    }
+
+    public List<BlockPos> homes(ServerLevel level) {
+        return Stream.concat(fires.values().stream(), level.getServer().getPlayerList().getPlayers().stream().filter(player -> player.getRespawnDimension() == Level.OVERWORLD).flatMap(player -> Optional.ofNullable(player.getRespawnPosition()).stream())).toList();
     }
 
     public void moveFires(Predicate<BlockPos> which, BlockPos to) {

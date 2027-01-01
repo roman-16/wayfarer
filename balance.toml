@@ -8,6 +8,7 @@ shot = 7
 
 [beam]
 burned_town_colour = 0xFF3B30
+castle_colour = 0x35D6CC
 coast_colour = 0xB98CFF
 compass_degrees = 12
 compass_far_blocks = 1048576
@@ -21,6 +22,7 @@ haze_blocks_unshaded = 768
 jungle_colour = 0xFFD84A
 mountains_colour = 0xFF8A2B
 near_blocks = 96
+rain_blocks = 192
 snow_colour = 0xF4F8FF
 thin = 256
 top = 4096
@@ -48,6 +50,15 @@ home_blocks = 32
 stuck_seconds = 5
 toss = 6
 
+[castle]
+change_seconds = 12
+changes_seconds = 60
+cut = 6
+nap_seconds = 40
+rest_ticks = 32
+turns = 8
+wanders = 0.09375
+
 [coast]
 cliff_blocks = 64
 fall_seconds = 48
@@ -72,6 +83,26 @@ scorches = 5
 sees_blocks = 48
 speed = 1.25
 warning_seconds = 4
+
+[fever]
+calm_blocks = 4
+calms = 0.0625
+healer_blocks = 2048
+heals = 12
+hit = 0.25
+rests = 0.015625
+runs = 0.03125
+walks = 0.00390625
+
+[flight]
+blur = 8
+blurs = 64
+dives = 0.5
+fast = 1.75
+least = 10
+seconds = 240
+slow = 0.5
+turns = 3
 
 [giant]
 health = 96

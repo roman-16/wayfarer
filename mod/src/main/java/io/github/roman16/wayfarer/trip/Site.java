@@ -50,9 +50,11 @@ public final class Site {
             case AGREEMENT, FRIEND -> refused(level, station.at(), GRAVE_BLOCKS, GRAVE_STEEP);
             case ARCHER -> refused(level, station.at(), TREES_BLOCKS, TREES_STEEP);
             case CELLAR -> refused(level, station.at(), CELLAR_BLOCKS, CELLAR_STEEP);
+            case CIRCLE -> refused(level, station.at(), MEADOW_BLOCKS, MEADOW_STEEP);
             case COUNT -> taken(level, station.at(), STREET_BLOCKS).or(() -> Doors.refuses(level, station));
             case DRAWING -> refused(level, station.at(), HUT_BLOCKS, HUT_STEEP);
             case EMBERS -> refused(level, station.at(), GRAVE_BLOCKS, GRAVE_STEEP);
+            case FEVER, HEALER -> refused(level, station.at(), TOLL_BLOCKS, TREES_STEEP);
             case GIANT -> refused(level, station.at(), GIANT_BLOCKS, GIANT_STEEP);
             case GRAVE -> refused(level, station.at(), GRAVE_BLOCKS, GRAVE_STEEP);
             case KING -> taken(level, station.at(), FORD_BLOCKS).or(() -> Bridge.fits(level, station) ? Optional.empty() : Optional.of("no stream fits there"));
@@ -74,7 +76,7 @@ public final class Site {
         return taken(level, at, blocks).or(() -> rough(level, at, steep));
     }
 
-    private static Optional<String> taken(ServerLevel level, BlockPos at, int blocks) {
+    public static Optional<String> taken(ServerLevel level, BlockPos at, int blocks) {
         for (LevelChunk chunk : chunks(level, at, blocks).toList()) {
             if (chunk.getInhabitedTime() > LIVED_TICKS) {
                 return Optional.of("players live there");

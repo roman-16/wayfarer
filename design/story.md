@@ -255,7 +255,7 @@ Each shard's land, people and way in are in `regions.md`.
 
 - No bar and no number shows it. Who asks about it, is honest and does not only tell it to be quiet notices that it changes: it asks the player things in turn, says "we" instead of "you", and warns of dangers.
 - Who mostly treats it badly hears it become polite and short. That can be turned around until the castle, where the player sees where they stand (`regions.md`, R8).
-- **Edge cases:** contradicting it, or leaving a shard with its people, does not count as bad, and it respects that; in a team it is one relationship, made of the answers of all.
+- **Edge cases:** contradicting it, or leaving a shard with its people, does not count as bad, and it respects that; in a team it is one relationship, made of the answers of all. Asking it things, giving it a name and translating for it faithfully count as good; telling it to be quiet, lying to it about houses, twisting its words and striking it count as bad. Whoever has done neither is listened to at the castle.
 
 **Why:** A display would give away before the burned town that this voice is special, and turn a friendship into collecting points. The gentlest ending must not belong to those who obey.
 

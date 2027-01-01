@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wayfarer:block/beam_glass"
+    },
+    "facing=east": {
+      "model": "wayfarer:block/beam_glass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wayfarer:block/beam_glass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wayfarer:block/beam_glass",
+      "y": 270
+    }
+  }
+}

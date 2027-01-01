@@ -213,8 +213,17 @@ public final class Jungle extends Region {
         setDirty();
     }
 
-    CompoundTag given() {
-        return given;
+    public Optional<CompoundTag> given() {
+        return Optional.of(given).filter(thing -> !thing.isEmpty());
+    }
+
+    public void returned() {
+        given = new CompoundTag();
+        setDirty();
+    }
+
+    public boolean freedCaptain() {
+        return captain != Captive.HANGS;
     }
 
     void put(CompoundTag thing) {

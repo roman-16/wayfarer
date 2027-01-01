@@ -70,7 +70,7 @@ How a player finds their way across the island, and what a trip is made of.
   | Mountains | Gliding: jump again in the air and hold it |
   | Snow | Sliding: sneak while running on snow or ice |
   | Burned town | The call: a small bell that brings friends to the player's fire, or the player back to their last one, once a day |
-  | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
+  | Castle | One night in which the player steers the dragon over the island and sees it through its eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
 
 - The forest's gift begins once the shard is out of the mine, so the way up stays dark, and the desert's once the worm sleeps.
 - **Sliding.** Sneaking while running on snow or ice, the player sits down and slides. Downhill they get faster and faster, across a frozen lake they go on for a long time, and over an edge they fly off, and can glide from there. Standing up brakes. Whoever has the snow's shard no longer sinks into deep snow either, and the cold cannot hurt them.
@@ -272,6 +272,34 @@ Three things of its own again. What was missed on the walks before still comes.
 **Why:** The walk may lie before the truth or after it, and each of the three reads differently on either side: the missing house is a riddle or something the dragon fears, and the nest is a find or somebody's. The fever and the stone circle come on the last walk, where the dragon surely walks along as itself and hears how the child breathes, and where the empty ninth place stands right before the ninth beam. After seven trips the player knows many people all over the island, so a list of them is worth most now.
 
 - **Edge cases:** who does not believe the man can come back to him on any other morning, and a wrong name costs nothing; the sisters let go of whoever runs far enough, go back to their gate, raise the portcullis and heal, and have more health the more players come; creative players are left alone; the list, the blades and the bowl exist once; a person on the list who has moved is found where they live now.
+
+### T17 The last trip
+
+Two things of its own, since the last strong enemy waits for the very end (`encounters.md`, E2). What was missed on the walks before still comes.
+
+- **The fever.** A child is ill, and the healer lives a day's walk away from the beam the player is walking to. They carry it on their back and hear it breathe at their ear. Running and being hit make the breath faster, standing by water or sitting at a fire calms it. The dragon hears it better than they do and helps. The child is so feverish that it hears the dragon too, the only one besides the player who ever does.
+
+  ```text
+  <The dragon> Slower. ... Yes. Like that.
+  <Child> Who's talking?
+  ```
+
+  The healer teaches the player the recipe of a strong remedy. If nobody carries the child, its mother does. Then the player finds the house empty and later meets them both at the healer's: the child lives and no longer hears well, and there is no remedy.
+
+  ```text
+  <Mother> Three days. I had to keep putting it down.
+  ```
+
+- **The stone circle** is eight tall stones with an empty ninth place in the middle. At night the stones glow faintly in the colours of the beams, and those of the shards that are done are dark. In the empty place the needle of the compass turns in circles: it points at whoever stands there. Nobody explains it. A piece of glass stays that shows the beams in the rain too.
+
+  ```text
+  <The dragon> Where are you standing? ... Say nothing. I know that place.
+  ```
+
+- **How it goes:** the mother turns the needle of the player's compass towards the healer, and when they stray the child says so and turns it again. Walking is fine and running is not for long: when the breath goes too fast the child slips off their back and has to sit for a while, sooner by a fire or water. Sneaking and right-clicking the ground sets it down at any time. The remedy is mixed from honey, glow berries and a dandelion, and only by whoever has been shown how.
+- **Edge cases:** the child waits for as long as nobody has said no. Whoever sets it down, dies or leaves the game finds it sitting where it was, and it gets no worse; a friend can carry on. Whoever rings the small bell takes the child along. Whoever says no finds the house empty the next day and both at the healer's three days later.
+
+**Why:** On the last walk the dragon surely walks along as itself, so it can hear how the child breathes and know the circle. Somebody who hears it too makes it real for a moment for somebody else. The needle has led the player all game, and the one time it cannot lead them on they remember when their own beam rises (`story.md`, S3).
 
 ## Open
 

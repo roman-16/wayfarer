@@ -277,7 +277,7 @@ public final class JungleTests {
         glade.stage.when(glade.jungle::taken, () -> glade.stage.after(5, () -> {
             helper.assertTrue(count(player, Items.IRON_SWORD) == 1 && count(player, Items.IRON_AXE) == 1, "the wrong thing is gone");
             helper.assertTrue(count(player, Things.JUNGLE_SHARD_IN_HAND.get()) == 1 && glade.jungle.gift(), "no shard and no gift");
-            ItemStack given = ItemStack.parse(glade.level.registryAccess(), Jungle.load(glade.jungle.save(new CompoundTag(), glade.level.registryAccess()), glade.level.registryAccess()).given().getCompound("item")).orElseThrow();
+            ItemStack given = ItemStack.parse(glade.level.registryAccess(), Jungle.load(glade.jungle.save(new CompoundTag(), glade.level.registryAccess()), glade.level.registryAccess()).given().orElseThrow().getCompound("item")).orElseThrow();
             helper.assertTrue(ItemStack.matches(given, sword()), "what comes back one day is " + given);
             glade.stage.when(() -> heard(player).contains("gift.wayfarer.jungle"), () -> {
                 helper.assertFalse(Folk.find(glade.level, glade.grounds, Who.OLD_SLOTH).filter(Talks::about).isPresent(), "the gift is told over his thanks");
@@ -300,7 +300,7 @@ public final class JungleTests {
         glade.answers(player, "Mango");
         glade.stage.when(glade.jungle::taken, () -> {
             helper.assertTrue(heard(player).contains("old_sloth.wayfarer.horse"), "they say nothing about the horse: " + heard(player));
-            helper.assertTrue(glade.jungle.given().getCompound("horse").toString().contains("Mango"), "its name is lost");
+            helper.assertTrue(glade.jungle.given().orElseThrow().getCompound("horse").toString().contains("Mango"), "its name is lost");
             helper.assertTrue(horse.isAlive() && !horse.isVehicle(), "it is gone at once");
             glade.stage.players.forEach(gone -> gone.setPos(glade.stage.at(300, 0)));
             glade.stage.when(horse::isRemoved, helper::succeed);

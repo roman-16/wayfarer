@@ -374,16 +374,53 @@ The land around each of the eight shards: who lived there, who the player meets,
   ```
 
 - **The town stands in the middle of the island,** close to where the game begins (`world.md`, W5). From the first day its gates are open: the team trades there and gets to know its people.
-- **The way to the crown** is the player's own: win him over, steal the crown at night, or challenge him to a duel. Whoever the player has helped helps now: the captain from the jungle opens a side gate and gives back what they left in the temple (R4), and the man in grey has told how the guards change. Without them it is harder and still possible.
+- **It climbs a hill of its own.** Five rings of houses lie one above the other, long stairs lead from the gate straight up, and a white castle stands on top. It is round and packed tight, and nobody builds outside the wall, since the dragon guards only what lies inside its three circles. So the houses have grown upwards. Their roofs are copper, fresh and red in the lowest ring, old and green at the top.
+- **Its people wear two colours,** one on each side, and every trade has a pair of its own.
+- **Every evening the dragon flies over it,** circles three times and leaves. The people close their shutters, and nobody burns. It is there to guard them, and nobody in the town knows that.
+- **The baker** is who the player gets to know. He looks like the lord. As long as the lord is out with his riders, the baker stands on the tower every evening with a tin crown and waves a sword until the dragon leaves, and the crowd below cheers for the lord who has chased it away. By day he sells bread and has flour on his collar.
+
+  ```text
+  <Baker> You didn't see me up there. And if you did, I was taller.
+  ```
+
+- **One night in the castle.** When the last beam rises, the lord is back. He has known of the player since the first evening, because the stranger at the fire sold them to his riders (`travel.md`, T13). He invites them to supper, pours the wine himself and tells them of his deal, and they stay the night. So the three ways to the crown follow one another, and where one fails the next is still open:
+  - *In the evening, at the table,* the lord and the dragon talk, for the first time since they made their deal, and the player translates, since only they hear it. What they pass on is up to them. Whoever translates well sees him take the crown off himself. Whoever twists it is found out, or frightens him.
+
+    ```text
+    <Lord> Ask it how I know it'll keep its word.
+    <The dragon> I've kept it every night. He waves at me. I never know what to do with that.
+    1  "It says it has kept it every night."
+    2  "It says stop waving."
+    3  "It says your town burns tomorrow."
+    ```
+
+  - *At night* he cannot sleep and wanders through the castle with the crown on his head. The beam stands over the crown, so the player sees through walls and ceilings where he is. When it stands still he has nodded off somewhere, and they have to get there before he walks on. The baker's tin crown can take the real one's place, and then nobody notices before breakfast. Guards walk the corridors and hear as the riders do (`travel.md`, T13). Who is caught is taken back to their room, and in the morning the lord only says that they could have asked.
+  - *In the morning* the player challenges him in the courtyard, with the town watching from the walls. It is not about his health but about the crown: every good hit makes it slip, he grabs for it with one hand, and in that moment he is open. The third time it falls, and whoever picks it up has it. From the front hardly anything gets past his shield.
+- **Whoever the player has helped helps now:** the captain from the jungle opens a side gate and gives back what they left in the temple (R4), and the man in grey has told how the guards change. Without them it is harder and still possible.
 - **The decision.**
   - *Left:* the deal stands, and the town sleeps soundly. The dragon says what it thinks of that, warmly to a player who has treated it well and in few words to any other.
-  - *Taken:* the lord has nothing left to bargain with, and the dragon decides about the town. The player can ask it. If they have treated it well (`story.md`, S16), it listens and goes on guarding them. If not, the people have to leave, and the player sees them on the roads with their carts.
-- So the player learns shortly before the end how the dragon feels about them, and whether they can become its eyes (`story.md`, S8).
-- **Edge cases:** before its beam rises the lord is out with his riders and the crown with him, so the town can be walked and traded in and nothing more; whoever is caught stealing can still talk or fight; who loses the duel wakes at their last campfire and can try another way; a friend from an earlier region who is dead or was let down does not come; in a team each player can try a way of their own, and the first who has the crown has it for all.
+  - *Taken, and the dragon listens:* the lord has nothing left to bargain with, and the player can ask the dragon to go on guarding the town. If they have treated it well (`story.md`, S18), it does, without a deal. The baker becomes the lord, whom the people have been cheering for all along, and the old lord stands in the bakery and sleeps through the night. The captain leads the riders, who ride ahead of the dragon from now on and get people out of their houses in time.
 
-**Why:** The deal explains in one sentence who the riders are, why one town may grow and why its beam comes last. The man who made it is not simply wrong, and all the others pay for it, which shows what giving the eye back would mean. The last region asks for everything the player has done, so the journey comes together before it ends. A dragon that can be asked makes the fourth ending visible before anyone has to choose it. A town the team has passed for ten hours is no stranger when its fate is decided.
+    ```text
+    <Lord> Nobody has ever thanked me for a town. They thank me for the rolls every morning.
+    ```
+
+  - *Taken, and it does not listen:* the people have to leave, and the player meets them on the roads with their carts. The dragon waits until the last cart is out, roars three times, and the empty town burns. Everybody stands on the hill and watches.
+- So the player learns shortly before the end how the dragon feels about them, and whether they can become its eyes (`story.md`, S8).
+- **What the people of the coast do:** the families whose village the sea has taken (R3) live in the yard by the gate and sell fish, since the team passes here all game.
+- **Small things that help whoever looks:** in the evening flour drifts down from the tower, and the baker can be asked about it the next day. He gives away four rolls a day. In his sleep the lord's hand goes up to his head, so something has to be there: the tin crown, or any helmet. The riders' coat (`travel.md`, T13) gets its wearer past the guards on the lower floors and not upstairs. Before the truth the voice never says a word while the dragon is overhead.
+- **Edge cases:**
+  - Before its beam rises the castle is shut: the lord is resting, so the town can be walked and traded in and nothing more.
+  - Whoever tells people about the baker is not believed.
+  - Whoever does not come to supper is asked again every evening. Whoever is caught at night, or still sneaks about when day breaks, wakes in their guest bed, and the duel is still open. Whoever dies or leaves the game is invited again the next evening.
+  - Who loses the duel wakes at their last campfire with everything they had and can try another way. Nobody dies in it.
+  - Whoever leaves him the crown can come back for it until the last evening.
+  - A friend from an earlier region who is dead or was let down does not come.
+  - In a team everybody sits at the table and the first answer counts, each player can try a way of their own, somebody can strike from behind while another keeps him busy, and the first who has the crown has it for all.
+  - Where somebody has a bed or their last campfire, the town looks for another place. What players built in it never burns.
+
+**Why:** The deal explains in one sentence who the riders are, why one town may grow and why its beam comes last. The man who made it is not simply wrong, and all the others pay for it, which shows what giving the eye back would mean. Two who have ruled the island together without ever speaking to each other need the one person who hears both, and translating for them is what becoming the dragon's eyes would be, tried once. A beam that has meant a far place all game becomes a thing to sneak by. A dragon that can be asked makes the fourth ending visible before anyone has to choose it. A town the team has passed for ten hours is no stranger when its fate is decided, and a lord the people cheer for without knowing him can be anybody, even a baker.
 
 ## Open
 
 - **R13 More of the mountains.** What else stands in the books.
-- **R16 More of the castle.** Who in the town the player gets to know over the whole game, what they see of the dragon that guards it every night (`story.md`, S15) as long as they do not know about the deal, what each of the three ways asks of the player, what becomes of the lord and his riders without the crown, and whether the dragon burns the empty town.

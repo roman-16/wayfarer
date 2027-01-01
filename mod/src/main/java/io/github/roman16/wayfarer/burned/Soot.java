@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 
-final class Soot {
+public final class Soot {
     private static final double PATCHES = 0.16;
     private static final double STREAKS = 0.35;
 
@@ -28,7 +28,7 @@ final class Soot {
         return (Works.mix(at, 10) - 5) * strong;
     }
 
-    static Block stone(BlockPos at, int up) {
+    public static Block stone(BlockPos at, int up) {
         double soot = noise(at, STREAKS) + up * 0.045 + speckle(at, 0.03);
         if (soot > 0.75) {
             return Works.mix(at, 5) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS;

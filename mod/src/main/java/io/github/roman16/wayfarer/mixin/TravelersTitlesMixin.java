@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.mixin;
 
 import io.github.roman16.wayfarer.client.Darkness;
 import io.github.roman16.wayfarer.desert.Inside;
+import io.github.roman16.wayfarer.gift.Flight;
 import io.github.roman16.wayfarer.town.Forest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class TravelersTitlesMixin {
     @Inject(method = "updateBiomeTitle", at = @At("HEAD"), cancellable = true)
     private void wayfarer$noTitleInTheDark(Level level, BlockPos at, Player player, boolean shown, CallbackInfo info) {
-        if (Darkness.fallen() || level.dimension() == Inside.LEVEL || level.dimension() == Level.OVERWORLD && Forest.known().dark(at)) {
+        if (Darkness.fallen() || Flight.flies(player) || level.dimension() == Inside.LEVEL || level.dimension() == Level.OVERWORLD && Forest.known().dark(at)) {
             info.cancel();
         }
     }

@@ -12,7 +12,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   |---|---|---|---|
   | The deserter | A man in grey hides in a tower from the riders (`travel.md`, T8) | Send them away, betray him or fight | His horse, and what he knows about the guards at the castle (`regions.md`, R8) |
   | The village that wants to grow | A proud mayor builds a wall, a market and a tower and asks for help, three times (`travel.md`, T15) | Help him, or talk him out of it. Who passes by later finds a happy village or a burned one | A small house of the player's own |
-  | The fever | An ill child has to be carried to a healer who lives a day's walk away from the beam the player is walking to. Running and fighting make it worse | Whether to turn round for it | The recipe of a strong remedy |
+  | The fever | An ill child has to be carried to a healer who lives a day's walk away from the beam the player is walking to. Running and fighting make it worse (`travel.md`, T17) | Whether to turn round for it | The recipe of a strong remedy |
   | The old friend | An old Wayfarer who knew the dying man of the first evening wants to see the beams once more, and the player walks through a night with him (`travel.md`, T14) | How much to ask | The dead man's name, and his old cloak, in which one can sleep at any fire |
   | The house in the dark forest | Children from the burned town are locked in the cellar of a riders' house, and the player gets them out at night | Only the children, or also the book upstairs, which names the stranger of the first evening (`travel.md`, T13) | A rider's coat that lets the player walk past riders |
   | The travelling players | They perform *The Knight and the Dragon* tonight, and their dragon is ill. The player plays it, and each friend gets a part | How to play it. The audience boos or claps | The dragon mask, which roars (`travel.md`, T11) |
@@ -62,7 +62,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | The child's drawing | A dragon above a burned house, and everybody in front of it: "It roared three times. Then we were all outside." (`travel.md`, T13) | It warns people before it burns | A music box: animals and monsters are calm while it plays |
   | The tip of the knife | A smith's diary: "It let us come very close. I think it trusted us." (`travel.md`, T15) | How it lost its eye | The broken tip, which hurts the dragon more than any weapon |
   | The empty nest | Old eggshells as big as barrels, high up on a rock (`travel.md`, T16) | It is the last one | A bowl of eggshell whose soup never runs out |
-  | The stone circle | Eight tall stones, and an empty ninth place in the middle | Something is missing, and the player understands what under their own beam (`story.md`, S3) | A piece of glass that shows the beams in the rain too |
+  | The stone circle | Eight tall stones, and an empty ninth place in the middle (`travel.md`, T17) | Something is missing, and the player understands what under their own beam (`story.md`, S3) | A piece of glass that shows the beams in the rain too |
   | The raven | It sits in an abandoned hut and repeats what it once heard: "It isn't hungry. It's looking for something." | The dragon has never eaten anyone | The raven comes along and caws when enemies are near (`travel.md`, T11) |
 
 - **Edge cases:** each thing exists once in a world, and anyone may carry it; who misses a secret misses nothing they need; the stone's silence counts in the desert, in the riders' house and at the castle (`regions.md`, R2 and R8).
@@ -71,5 +71,4 @@ What the player meets between the beams: eight side quests, eight strong enemies
 
 ## Open
 
-- **E4 More of the side quests.** What happens to a child nobody carries, and where in the castle the coat stops working.
 - **E5 More of the strong enemies.** What counts as something new against the reflection, and how strong each weapon is beside vanilla's (`vision.md`, V6).

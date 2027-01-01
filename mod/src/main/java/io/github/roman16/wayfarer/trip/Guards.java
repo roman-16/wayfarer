@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -136,7 +137,7 @@ public final class Guards {
             float most = 0;
             ServerPlayer noticed = null;
             for (ServerPlayer player : near) {
-                float notices = notices(level, guard, player);
+                float notices = notices(level, guard, guard.isSleeping(), player);
                 if (notices > most) {
                     most = notices;
                     noticed = player;
@@ -163,16 +164,16 @@ public final class Guards {
         }
     }
 
-    static float notices(ServerLevel level, Rider guard, ServerPlayer player) {
+    public static float notices(ServerLevel level, LivingEntity guard, boolean sleeps, ServerPlayer player) {
         double away = guard.distanceTo(player);
         boolean sees = guard.hasLineOfSight(player);
         Balance.Guards balance = Balance.get().guards();
         Vec3 to = player.position().subtract(guard.position()).multiply(1, 0, 1).normalize();
         double off = Math.toDegrees(Math.acos(Mth.clamp(to.dot(Vec3.directionFromRotation(0, guard.getYHeadRot())), -1, 1)));
         boolean day = Math.floorMod(level.getDayTime(), (long) Level.TICKS_PER_DAY) < DAY_ENDS;
-        double view = guard.isSleeping() || !sees || off > HALF_VIEW_DEGREES ? 0 : player.isCrouching() ? balance.seesSneaking() : day ? balance.seesByDay() : balance.seesByNight();
+        double view = sleeps || !sees || off > HALF_VIEW_DEGREES ? 0 : player.isCrouching() ? balance.seesSneaking() : day ? balance.seesByDay() : balance.seesByNight();
         double hearing = HalfStone.carried(player) || player.isCrouching() || !moves(player) ? 0 : player.isSprinting() ? balance.hearsRunning() : balance.hearsWalking();
-        hearing *= (guard.isSleeping() ? SLEEPS : 1) * (sees ? 1 : WALLS);
+        hearing *= (sleeps ? SLEEPS : 1) * (sees ? 1 : WALLS);
         double reach = Math.max(view, hearing);
         return away >= reach ? 0 : (float) (balance.quick() * (0.25 + 0.75 * (1 - away / reach)));
     }

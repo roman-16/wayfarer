@@ -13,6 +13,7 @@ public final class Truth extends SavedData {
     private static final Factory<Truth> FACTORY = new Factory<>(Truth::new, Truth::load);
 
     private boolean known;
+    private int regard;
     private Optional<Called> called = Optional.empty();
 
     public Truth() {}
@@ -35,6 +36,7 @@ public final class Truth extends SavedData {
     static Truth load(CompoundTag tag, HolderLookup.Provider registries) {
         Truth truth = new Truth();
         truth.known = tag.getBoolean("known");
+        truth.regard = tag.getInt("regard");
         truth.called = tag.contains("called") ? Optional.of(Called.valueOf(tag.getString("called"))) : Optional.empty();
         return truth;
     }
@@ -42,6 +44,7 @@ public final class Truth extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("known", known);
+        tag.putInt("regard", regard);
         called.ifPresent(name -> tag.putString("called", name.name()));
         return tag;
     }
@@ -53,6 +56,19 @@ public final class Truth extends SavedData {
     public void know() {
         known = true;
         setDirty();
+    }
+
+    public boolean listens() {
+        return regard >= 0;
+    }
+
+    public void feels(int more) {
+        regard += more;
+        setDirty();
+    }
+
+    public int regard() {
+        return regard;
     }
 
     public boolean called() {

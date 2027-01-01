@@ -9,13 +9,13 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar boar, Coast coast, Cold cold, Dragon dragon, Giant giant, Glide glide, Graphics graphics, Guards guards, Hammer hammer, Harpoon harpoon, Horse horse, King king, KnifeTip knifeTip, Knight knight, Lance lance, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Riders riders, Rope rope, Sisters sisters, Sky sky, Slide slide, Spawns spawns, Talk talk, Temple temple, Town town, Trip trip, Wind wind, Wolf wolf,
+public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar boar, Castle castle, Coast coast, Cold cold, Dragon dragon, Fever fever, Flight flight, Giant giant, Glide glide, Graphics graphics, Guards guards, Hammer hammer, Harpoon harpoon, Horse horse, King king, KnifeTip knifeTip, Knight knight, Lance lance, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Riders riders, Rope rope, Sisters sisters, Sky sky, Slide slide, Spawns spawns, Talk talk, Temple temple, Town town, Trip trip, Wind wind, Wolf wolf,
         World world, Worm worm) {
     private static final Balance LOADED = read();
 
     public record Archer(int drawTicks, float knife, int health, int healthPerPlayer, float shot, int seesBlocks) {}
 
-    public record Beam(int burnedTownColour, int coastColour, int compassDegrees, int compassFarBlocks, int dawnTicks, int desertColour, int duskTicks, int fadeTicks, int forestColour, int hazeBlocks, int hazeBlocksUnshaded, int jungleColour, int mountainsColour, int nearBlocks, int snowColour,
+    public record Beam(int burnedTownColour, int castleColour, int coastColour, int compassDegrees, int compassFarBlocks, int dawnTicks, int desertColour, int duskTicks, int fadeTicks, int forestColour, int hazeBlocks, int hazeBlocksUnshaded, int jungleColour, int mountainsColour, int nearBlocks, int rainBlocks, int snowColour,
             int thin, int top) {}
 
     public record Bell(int asksSeconds, double callsBlocks, double circleSpeed, double diveSpeed, int doubtsDays, int flash, int standsSeconds) {}
@@ -24,12 +24,18 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
 
     public record Boar(double charge, int health, int healthPerPlayer, int homeBlocks, int stuckSeconds, double toss) {}
 
+    public record Castle(int changeSeconds, int changesSeconds, int cut, int napSeconds, int restTicks, double turns, double wanders) {}
+
     public record Coast(int cliffBlocks, int fallSeconds, int rodTicks) {}
 
     public record Cold(int hurts, int seconds) {}
 
     public record Dragon(int afterBlocks, int burnDamage, int burnSeconds, int diveHeight, int flightBlocks, int flightHeight, int fromTick, int passesDays, int scorchRadius, int scorches,
             int seesBlocks, double speed, int untilTick, int warningSeconds) {}
+
+    public record Fever(int calmBlocks, double calms, int healerBlocks, int heals, double hit, double rests, double runs, double walks) {}
+
+    public record Flight(int blur, int blurs, double dives, double fast, int least, int seconds, double slow, int turns) {}
 
     public record Giant(int health, int healthPerPlayer, int homeBlocks, int slam, int stomp) {}
 
@@ -117,9 +123,12 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
         Config bell = toml.get("bell");
         Config blades = toml.get("blades");
         Config boar = toml.get("boar");
+        Config castle = toml.get("castle");
         Config coast = toml.get("coast");
         Config cold = toml.get("cold");
         Config dragon = toml.get("dragon");
+        Config fever = toml.get("fever");
+        Config flight = toml.get("flight");
         Config giant = toml.get("giant");
         Config glide = toml.get("glide");
         Config graphics = toml.get("graphics");
@@ -150,17 +159,20 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
         Config worm = toml.get("worm");
         return new Balance(
                 new Archer(archer.getInt("draw_ticks"), archer.getInt("knife"), archer.getInt("health"), archer.getInt("health_per_player"), archer.getInt("shot"), archer.getInt("sees_blocks")),
-                new Beam(beam.getInt("burned_town_colour"), beam.getInt("coast_colour"), beam.getInt("compass_degrees"), beam.getInt("compass_far_blocks"), beam.getInt("dawn_ticks"), beam.getInt("desert_colour"), beam.getInt("dusk_ticks"),
-                        beam.getInt("fade_ticks"), beam.getInt("forest_colour"), beam.getInt("haze_blocks"), beam.getInt("haze_blocks_unshaded"), beam.getInt("jungle_colour"), beam.getInt("mountains_colour"), beam.getInt("near_blocks"), beam.getInt("snow_colour"), beam.getInt("thin"),
+                new Beam(beam.getInt("burned_town_colour"), beam.getInt("castle_colour"), beam.getInt("coast_colour"), beam.getInt("compass_degrees"), beam.getInt("compass_far_blocks"), beam.getInt("dawn_ticks"), beam.getInt("desert_colour"), beam.getInt("dusk_ticks"),
+                        beam.getInt("fade_ticks"), beam.getInt("forest_colour"), beam.getInt("haze_blocks"), beam.getInt("haze_blocks_unshaded"), beam.getInt("jungle_colour"), beam.getInt("mountains_colour"), beam.getInt("near_blocks"), beam.getInt("rain_blocks"), beam.getInt("snow_colour"), beam.getInt("thin"),
                         beam.getInt("top")),
                 new Bell(bell.getInt("asks_seconds"), number(bell, "calls_blocks"), number(bell, "circle_speed"), number(bell, "dive_speed"), bell.getInt("doubts_days"), bell.getInt("flash"), bell.getInt("stands_seconds")),
                 new Blades(number(blades, "answer"), blades.getInt("damage"), blades.getInt("ready_ticks"), blades.getInt("rest_ticks")),
                 new Boar(number(boar, "charge"), boar.getInt("health"), boar.getInt("health_per_player"), boar.getInt("home_blocks"), boar.getInt("stuck_seconds"), number(boar, "toss")),
+                new Castle(castle.getInt("change_seconds"), castle.getInt("changes_seconds"), castle.getInt("cut"), castle.getInt("nap_seconds"), castle.getInt("rest_ticks"), number(castle, "turns"), number(castle, "wanders")),
                 new Coast(coast.getInt("cliff_blocks"), coast.getInt("fall_seconds"), coast.getInt("rod_ticks")),
                 new Cold(cold.getInt("hurts"), cold.getInt("seconds")),
                 new Dragon(dragon.getInt("after_blocks"), dragon.getInt("burn_damage"), dragon.getInt("burn_seconds"), dragon.getInt("dive_height"),
                         dragon.getInt("flight_blocks"), dragon.getInt("flight_height"), dragon.getInt("from_tick"), dragon.getInt("passes_days"), dragon.getInt("scorch_radius"),
                         dragon.getInt("scorches"), dragon.getInt("sees_blocks"), number(dragon, "speed"), dragon.getInt("until_tick"), dragon.getInt("warning_seconds")),
+                new Fever(fever.getInt("calm_blocks"), number(fever, "calms"), fever.getInt("healer_blocks"), fever.getInt("heals"), number(fever, "hit"), number(fever, "rests"), number(fever, "runs"), number(fever, "walks")),
+                new Flight(flight.getInt("blur"), flight.getInt("blurs"), number(flight, "dives"), number(flight, "fast"), flight.getInt("least"), flight.getInt("seconds"), number(flight, "slow"), flight.getInt("turns")),
                 new Giant(giant.getInt("health"), giant.getInt("health_per_player"), giant.getInt("home_blocks"), giant.getInt("slam"), giant.getInt("stomp")),
                 new Glide(number(glide, "fast"), number(glide, "sinks")),
                 new Graphics(graphics.get("far_view_chunks"), graphics.get("far_view_detail"), graphics.get("far_view_threads"), graphics.get("held_light"),

@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.coast;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.castle.Courtiers;
 import io.github.roman16.wayfarer.coast.Moving.Lack;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
@@ -65,7 +66,7 @@ public final class Speech {
     public static void greet(Person person, ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Coast coast = Coast.of(player.server);
-        if (Talks.about(person) || coast.falling() || coast.hollow().isEmpty()) {
+        if (!(person.who() == Who.CHILD && brings(player, coast)) && Courtiers.fishers(person, player) || Talks.about(person) || coast.falling() || coast.hollow().isEmpty()) {
             return;
         }
         Trip trip = Trip.of(player.server);

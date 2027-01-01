@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.castle.Castle;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.town.Forest;
 import java.util.HashMap;
@@ -68,12 +69,12 @@ public final class Campfires {
 
     public static Optional<BlockPos> near(ServerPlayer player) {
         int reach = Balance.get().trip().campfireBlocks();
-        return BlockPos.findClosestMatch(player.blockPosition(), reach, LEVELS, at -> CampfireBlock.isLitCampfire(player.level().getBlockState(at)));
+        return BlockPos.findClosestMatch(player.blockPosition(), reach, LEVELS, at -> CampfireBlock.isLitCampfire(player.level().getBlockState(at)) && !Castle.of(player.server).indoors(at));
     }
 
     private static void rest(ServerPlayer player, BlockPos fire) {
         Trip trip = Trip.of(player.server);
-        if (!Forest.of(player.server).seen().dark(fire) && !Coast.of(player.server).sinks(fire) && trip.fire(player.getUUID()).filter(fire::equals).isEmpty()) {
+        if (!Castle.of(player.server).indoors(fire) && !Forest.of(player.server).seen().dark(fire) && !Coast.of(player.server).sinks(fire) && trip.fire(player.getUUID()).filter(fire::equals).isEmpty()) {
             trip.fire(player.getUUID(), fire);
             player.displayClientMessage(Component.translatable("campfire.wayfarer.wake"), true);
         }

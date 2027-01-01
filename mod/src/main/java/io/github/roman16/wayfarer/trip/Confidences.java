@@ -4,8 +4,10 @@ import io.github.roman16.wayfarer.burned.BurnedTown;
 import io.github.roman16.wayfarer.burned.BurnedTown.Houses;
 import io.github.roman16.wayfarer.burned.Confession;
 import io.github.roman16.wayfarer.burned.Ringer;
+import io.github.roman16.wayfarer.castle.Baker;
 import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.dragon.Truth.Called;
+import io.github.roman16.wayfarer.gift.Flight;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
@@ -29,6 +31,7 @@ final class Confidences {
     private static final String LINE = "dragon.wayfarer.";
     private static final int AT_ONCE = 5;
     private static final int EVENINGS = 4;
+    private static final int FRIENDS = 8;
 
     private final BlockPos fire;
     private final ServerLevel level;
@@ -37,6 +40,7 @@ final class Confidences {
     private final BurnedTown town;
     private final Trip trip;
     private final Village village;
+    private boolean flies;
 
     private Confidences(ServerLevel level, BlockPos fire) {
         this.fire = fire;
@@ -57,6 +61,7 @@ final class Confidences {
             return;
         }
         Confidences confidences = new Confidences(level, fire);
+        confidences.flies = Flight.waits(player);
         confidences.speaks();
         Talks.start(confidences.talk);
     }
@@ -73,16 +78,23 @@ final class Confidences {
     private void speaks() {
         boolean greeted = trip.said("dragon.fire");
         trip.say("dragon.fire");
-        if (town.houses() == Houses.UNASKED) {
-            says(greeted ? "fire.again" : "fire");
+        if (flies) {
+            Flight.offers(talk, level, fire, this::rests);
+        } else if (town.houses() == Houses.UNASKED) {
+            says(greets(greeted));
             Confession.houses(talk, town, server, this::asks);
         } else if (town.doubts(server.overworld().getDayTime()) && !town.limit()) {
             doubts();
         } else if (questions().isEmpty()) {
             evening();
         } else {
-            says(greeted ? "fire.again" : "fire").asks();
+            says(greets(greeted)).asks();
         }
+    }
+
+    private String greets(boolean greeted) {
+        Truth truth = Truth.of(server);
+        return !truth.listens() ? "fire.cold" : greeted && truth.regard() >= FRIENDS ? "fire.friends" : greeted ? "fire.again" : "fire";
     }
 
     private void doubts() {
@@ -116,6 +128,7 @@ final class Confidences {
                 new Question("riders", true, () -> plain("riders")),
                 new Question("agreement", trip.said("agreement"), () -> plain("agreement")),
                 new Question("knife", trip.said(Smithy.TIP), () -> plain("knife")),
+                new Question("tower", trip.said(Baker.CAUGHT), () -> plain("tower")),
                 new Question("hear", true, () -> plain("hear"))).stream().filter(question -> question.fits() && !trip.said(ASKED + question.id())).toList();
     }
 
@@ -123,6 +136,7 @@ final class Confidences {
         List<Answer> answers = new ArrayList<>();
         questions().stream().limit(AT_ONCE).forEach(question -> answers.add(answer(question.id(), () -> {
             trip.say(ASKED + question.id());
+            Truth.of(server).feels(1);
             question.then().run();
         })));
         open().ifPresent(region -> answers.add(new Answer("voice.wayfarer.ask.leave." + region.id(), () -> talk.say(Voice.WAYFARER, "voice.wayfarer.yours").then(() -> Shards.leave(server, region)))));
@@ -149,6 +163,7 @@ final class Confidences {
         says("name");
         talk.ask(Arrays.stream(Called.values()).map(called -> answer("call." + called.id(), () -> {
             Truth.of(server).call(called);
+            Truth.of(server).feels(called == Called.NOTHING ? 0 : 1);
             says("called." + called.id()).asks();
         })).toArray(Answer[]::new));
     }

@@ -1,6 +1,8 @@
 package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.burned.Confession;
+import io.github.roman16.wayfarer.castle.Baker;
+import io.github.roman16.wayfarer.castle.Vigil;
 import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.dragon.Truth;
@@ -37,6 +39,7 @@ public final class Company {
     private static final String SIXTH = "voice.sixth";
     private static final String TAKE = "voice.take";
     private static final String THIRD = "voice.third";
+    private static final String WAVES = "voice.waves";
 
     private Company() {}
 
@@ -57,7 +60,7 @@ public final class Company {
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.NARRATOR, "gift.wayfarer." + region.id()).then(() -> trip.say(gift(region))));
             return;
         }
-        if (listening || Singers.moment(server) || Speech.moment(server.overworld())) {
+        if (listening || Singers.moment(server) || Speech.moment(server.overworld()) || Vigil.silent(server)) {
             return;
         }
         boolean taken = regions.stream().anyMatch(Region::gift);
@@ -104,7 +107,7 @@ public final class Company {
         ServerLevel level = player.serverLevel();
         Trip trip = Trip.of(player.server);
         Forest forest = Forest.of(player.server);
-        if (Talk.fights(player)) {
+        if (Talk.fights(player) || Vigil.silent(player.server)) {
             return;
         }
         if (Truth.of(player.server).known()) {
@@ -133,7 +136,7 @@ public final class Company {
 
     private static boolean asksMore(MinecraftServer server, Trip trip) {
         boolean later = Regions.done(server) > 1 && (!trip.said(ALONE) || !trip.said(TAKE) || !trip.said(SEEN));
-        return !trip.said(DEAD) || (trip.said(Nightwalk.NAMED) || trip.said(CALLED)) && !trip.said(NAME) || !trip.said(SENTENCE) || !trip.said(LOOK) || later || open(server).isPresent();
+        return !trip.said(DEAD) || (trip.said(Nightwalk.NAMED) || trip.said(CALLED)) && !trip.said(NAME) || trip.said(Baker.CAUGHT) && !trip.said(WAVES) || !trip.said(SENTENCE) || !trip.said(LOOK) || later || open(server).isPresent();
     }
 
     private static Talk ask(ServerLevel level, Trip trip, BlockPos fire, Talk talk) {
@@ -147,6 +150,9 @@ public final class Company {
                 talk.say(Voice.WAYFARER, "voice.wayfarer.you_first").ask(new Answer("voice.wayfarer.ask.wend", () -> ask(level, trip, fire, talk.say(Voice.WAYFARER, "voice.wayfarer.right"))),
                         new Answer("voice.wayfarer.ask.forget", () -> ask(level, trip, fire, talk.say(Voice.WAYFARER, "voice.wayfarer.names"))));
             }));
+        }
+        if (trip.said(Baker.CAUGHT)) {
+            question(answers, level, trip, fire, talk, WAVES, "voice.wayfarer.ask.waves", "voice.wayfarer.waves", "voice.wayfarer.waves.more");
         }
         if (Regions.done(server) > 1) {
             question(answers, level, trip, fire, talk, ALONE, "voice.wayfarer.ask.alone", "voice.wayfarer.long");
@@ -164,6 +170,7 @@ public final class Company {
         if (!trip.said(once)) {
             answers.add(new Answer(asks, () -> {
                 trip.say(once);
+                Truth.of(level.getServer()).feels(1);
                 for (String line : says) {
                     talk.say(Voice.WAYFARER, line);
                 }
@@ -173,7 +180,10 @@ public final class Company {
     }
 
     private static Answer quiet(ServerLevel level, Trip trip, BlockPos fire) {
-        return new Answer("voice.wayfarer.ask.quiet", () -> trip.quiet(fire, level.getGameTime(), Level.TICKS_PER_DAY / 2));
+        return new Answer("voice.wayfarer.ask.quiet", () -> {
+            Truth.of(level.getServer()).feels(-1);
+            trip.quiet(fire, level.getGameTime(), Level.TICKS_PER_DAY / 2);
+        });
     }
 
     private static Talk look(ServerLevel level, Trip trip, BlockPos fire, Talk talk) {

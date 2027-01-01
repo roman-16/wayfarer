@@ -77,6 +77,7 @@ public final class Confession {
             if (!trip.said("dragon." + question)) {
                 answers.add(answer(question, () -> {
                     trip.say("dragon." + question);
+                    Truth.of(server).feels(1);
                     says(question).says(question + ".more").asks();
                 }));
             }
@@ -104,11 +105,13 @@ public final class Confession {
                 }),
                 new Answer(LINE + "ask.three", () -> {
                     town.tell(Houses.THREE, now);
+                    Truth.of(server).feels(-1);
                     talk.say(Voice.DRAGON, LINE + "three");
                     then.run();
                 }),
                 new Answer(LINE + "ask.none", () -> {
                     town.tell(Houses.NONE, now);
+                    Truth.of(server).feels(-1);
                     talk.say(Voice.DRAGON, LINE + "none");
                     then.run();
                 }));

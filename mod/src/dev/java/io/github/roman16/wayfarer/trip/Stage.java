@@ -3,10 +3,14 @@ package io.github.roman16.wayfarer.trip;
 import io.github.roman16.wayfarer.Pretend;
 import io.github.roman16.wayfarer.burned.BurnedTown;
 import io.github.roman16.wayfarer.burned.Cinders;
+import io.github.roman16.wayfarer.castle.Castle;
+import io.github.roman16.wayfarer.castle.Heralds;
 import io.github.roman16.wayfarer.coast.Cliffs;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Sands;
+import io.github.roman16.wayfarer.dragon.FlownDragon;
+import io.github.roman16.wayfarer.dragon.LuredDragon;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
 import io.github.roman16.wayfarer.dragon.Truth;
@@ -74,11 +78,13 @@ public final class Stage {
     private final String run = Long.toString(System.nanoTime() % NAMES, Character.MAX_RADIX);
     public final Acquaintances acquaintances = new Acquaintances();
     public final BurnedTown burned = new BurnedTown();
+    public final Castle castle = new Castle();
     public final Coast coast = new Coast();
     public final Desert desert = new Desert();
     public final Forest forest = new Forest();
     public final Jungle jungle = new Jungle();
     public final Mountains mountains = new Mountains();
+    public final Patient patient = new Patient();
     public final Snow snow = new Snow();
     public final Trip trip = new Trip();
     public final Truth truth = new Truth();
@@ -92,11 +98,13 @@ public final class Stage {
         TollGate.forget();
         Drafts.forget();
         Evenings.stopped(null);
+        Fever.forget();
         Guards.forget();
         Nightwalk.forget();
         Runaways.forget();
         Scenes.stopped(null);
         Cinders.forget();
+        Heralds.forget();
         Cliffs.forget();
         Drifts.forget();
         Mayors.forget();
@@ -107,7 +115,7 @@ public final class Stage {
         List<Entity> left = new ArrayList<>();
         level.getEntities().getAll().forEach(left::add);
         left.forEach(entity -> {
-            if (entity instanceof Mob || entity instanceof ItemEntity || entity instanceof PassingDragon || entity instanceof Scorch) {
+            if (entity instanceof Mob || entity instanceof ItemEntity || entity instanceof PassingDragon || entity instanceof Scorch || entity instanceof LuredDragon || entity instanceof FlownDragon) {
                 entity.discard();
             }
         });
@@ -120,11 +128,13 @@ public final class Stage {
         level.getServer().overworld().getDataStorage().set(Trip.NAME, trip);
         level.getServer().overworld().getDataStorage().set(Acquaintances.NAME, acquaintances);
         level.getServer().overworld().getDataStorage().set(BurnedTown.NAME, burned);
+        level.getServer().overworld().getDataStorage().set(Castle.NAME, castle);
         level.getServer().overworld().getDataStorage().set(Coast.NAME, coast);
         level.getServer().overworld().getDataStorage().set(Desert.NAME, desert);
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
         level.getServer().overworld().getDataStorage().set(Jungle.NAME, jungle);
         level.getServer().overworld().getDataStorage().set(Mountains.NAME, mountains);
+        level.getServer().overworld().getDataStorage().set(Patient.NAME, patient);
         level.getServer().overworld().getDataStorage().set(Snow.NAME, snow);
         level.getServer().overworld().getDataStorage().set(Truth.NAME, truth);
         level.getServer().overworld().getDataStorage().set(Village.NAME, village);

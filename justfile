@@ -35,10 +35,17 @@ devserver mode="full":
 exaroton server="": pack
     python3 scripts/exaroton.py {{ server }}
 
-[doc("Run the mod's game tests headless with the pack's server mods, with their log in build/gametest.log; `just gametest snow` runs those whose batch or name matches")]
+[doc("Run the mod's game tests headless with the pack's server mods and say what failed, with their log in build/gametest.log; `just gametest snow` runs those whose batch or name matches")]
 gametest only="":
+    #!/usr/bin/env bash
+    set -uo pipefail
     python3 scripts/instance.py gametest build/gametest
-    cd mod && WAYFARER_TESTS="{{ only }}" ./gradlew --console=plain runGameTestServer
+    (cd mod && WAYFARER_TESTS="{{ only }}" ./gradlew --console=plain runGameTestServer) > build/gametest.log 2>&1
+    just tested
+
+[doc("Complete and sort the imports of the changed Java files; a name two types share is left to the compiler")]
+imports:
+    python3 scripts/imports.py
 
 [doc("Fix and format everything fixable, then lint with no findings allowed")]
 lint: compile
@@ -100,13 +107,16 @@ test: build
     booted=$?
     wait "$tests"
     tested=$?
-    if ! grep --extended-regexp --only-matching "All [0-9]+ required tests passed" build/gametest.log; then
-        tested=1
-        grep --extended-regexp "[0-9]+ required tests? failed|failed at|Failed to start the minecraft server" build/gametest.log
-        tail --lines 40 build/gametest.log
-    fi
+    just tested || tested=1
     (( booted || tested )) && exit 1
     python3 scripts/passed.py record {{ jar }}
+
+[private]
+tested:
+    #!/usr/bin/env bash
+    grep --extended-regexp --only-matching "All [0-9]+ required tests passed" build/gametest.log && exit 0
+    grep --extended-regexp "[0-9]+ required tests? failed|failed at|Failed to start the minecraft server" build/gametest.log || tail --lines 40 build/gametest.log
+    exit 1
 
 [doc("Move every mod, tool and dependency to its newest version, then prove the pack still holds")]
 update:

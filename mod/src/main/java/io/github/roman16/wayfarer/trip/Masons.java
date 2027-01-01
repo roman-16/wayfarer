@@ -31,6 +31,15 @@ public final class Masons {
         level.getChunkSource().addRegionTicket(TICKET, chunk, reach / CHUNK + 2, chunk);
     }
 
+    public boolean works() {
+        return sketch != null;
+    }
+
+    public static boolean near(ServerLevel level, BlockPos middle, int reach) {
+        int comes = level.getServer().getPlayerList().getViewDistance() * CHUNK + COMES_BLOCKS;
+        return level.players().stream().anyMatch(player -> Math.hypot(player.getX() - middle.getX(), player.getZ() - middle.getZ()) < comes) && Land.loaded(level, middle, reach);
+    }
+
     public void tick(ServerLevel level, List<Work> waiting) {
         MinecraftServer server = level.getServer();
         boolean looks = server.getTickCount() % EVERY_TICKS == 0;

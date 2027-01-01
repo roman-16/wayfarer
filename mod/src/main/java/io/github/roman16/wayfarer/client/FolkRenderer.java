@@ -6,8 +6,10 @@ import io.github.roman16.wayfarer.jungle.Crowd;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Posture;
 import java.util.function.Function;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -52,6 +54,7 @@ final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T,
             switch (now) {
                 case DEAD -> slumped();
                 case DYING -> failing(age);
+                case NAPPING -> nodding(age);
                 case SITTING, STANDING -> {}
             }
             if (entity instanceof Person person && person.who().masked()) {
@@ -97,6 +100,12 @@ final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T,
             rightLeg.setRotation(-1.45f, 0.2f, 0);
         }
 
+        private void nodding(float age) {
+            head.setRotation(0.75f + Mth.sin(age * 0.07f) * 0.06f, 0, 0.12f);
+            leftArm.setRotation(-0.75f, 0.45f, 0);
+            rightArm.setRotation(-0.75f, -0.45f, 0);
+        }
+
         private void failing(float age) {
             float breath = Mth.sin(age * 0.09f) * 0.04f;
             head.xRot = head.xRot * 0.5f + 0.3f + breath;
@@ -106,6 +115,13 @@ final class FolkRenderer<T extends PathfinderMob> extends HumanoidMobRenderer<T,
             leftLeg.setRotation(-1.5f, -0.3f, 0);
             rightLeg.setRotation(-1.2f, 0.25f, 0);
         }
+    }
+
+    @Override
+    public boolean shouldRender(T entity, Frustum frustum, double x, double y, double z) {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean behindUs = entity.getVehicle() != null && entity.getVehicle() == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
+        return !behindUs && super.shouldRender(entity, frustum, x, y, z);
     }
 
     @Override

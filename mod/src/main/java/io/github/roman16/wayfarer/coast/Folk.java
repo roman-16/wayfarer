@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.coast;
 
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.castle.Courtiers;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.people.Rounds;
@@ -44,6 +45,7 @@ final class Folk {
     static final int BED = 13800;
     private static final double MOUTH = Hollow.RADIUS * 0.9;
     private static final double RUN_PACE = 1.6;
+    private static final double UNSEEN_BLOCKS = 64;
     private static final double WALK_PACE = 0.95;
     private static final double WATCH_APART = 1.8;
     private static final double WATCH_BACK = 9;
@@ -88,8 +90,13 @@ final class Folk {
         all(level, hollow).forEach(person -> here.computeIfAbsent(person.who(), who -> new ArrayList<>()).add(person));
         for (Family family : Family.values()) {
             for (Who who : family.folk()) {
+                List<Person> folk = here.getOrDefault(who, List.of());
+                if (Courtiers.yard(server, who) && folk.stream().noneMatch(person -> level.getNearestPlayer(person, UNSEEN_BLOCKS) != null)) {
+                    folk.forEach(Rounds::gone);
+                    continue;
+                }
                 Spot spot = spot(level, coast, hollow, who);
-                step(level, coast, hollow, Rounds.only(level, here.getOrDefault(who, List.of()), spot, who), spot);
+                step(level, coast, hollow, Rounds.only(level, folk, spot, who), spot);
             }
         }
         catches(level, coast, hollow, here.getOrDefault(Who.FISHERWOMAN, List.of()));

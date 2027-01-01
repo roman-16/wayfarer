@@ -10,6 +10,7 @@ from pathlib import Path
 
 import drive
 import hotswap
+import scene
 from drive import Failure, crashes, running
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +90,17 @@ def wanted(arguments):
     }
 
 
+def refusal(log: Path) -> str | None:
+    """The line that says which part of a mod could not be loaded, after which the game never opens."""
+    lines = log.read_text(errors="replace").splitlines() if log.exists() else []
+    if not any("broken mod state" in line for line in lines):
+        return None
+    return next(
+        (line.split("]: ", 1)[-1] for line in lines if "Failed to register" in line or "ModLoadingException" in line),
+        "a mod is broken",
+    )
+
+
 def start(arguments):
     wish = wanted(arguments)
     fresh = bool(arguments.fresh or arguments.seed)
@@ -139,6 +151,8 @@ def start(arguments):
             while not (DRIVER / "ready").exists():
                 if (DRIVER / "failed.txt").exists():
                     raise Failure((DRIVER / "failed.txt").read_text())
+                if (broken := refusal(LAUNCH_LOG)) is not None:
+                    raise Failure(f"start failed: {broken}; see {LAUNCH_LOG}")
                 if crashes(CRASHES) - before:
                     raise Failure(f"start failed: the game crashed; see {sorted(crashes(CRASHES) - before)[-1]}")
                 if time.monotonic() > deadline:
@@ -159,25 +173,33 @@ def start(arguments):
     print(f"the client is running in {where} on {hidden} (opened in {time.monotonic() - started:.0f} s)")
 
 
-def run(arguments):
+def play(steps, timeout=RUN_SECONDS):
     if not running(GAME):
         raise Failure("run failed: no client runs; start one with `python3 scripts/client.py start`")
-    steps = arguments.steps or [line for line in sys.stdin.read().splitlines() if line.strip()]
     (DRIVER / "done.txt").unlink(missing_ok=True)
     (DRIVER / "commands.txt").write_text("\n".join(steps) + "\n")
-    deadline = time.monotonic() + arguments.timeout
+    deadline = time.monotonic() + timeout
     while not (DRIVER / "done.txt").exists():
         if not running(GAME):
             raise Failure(f"run failed: the game exited; see {LAUNCH_LOG}")
         if time.monotonic() > deadline:
-            raise Failure(f"run failed: the batch did not finish within {arguments.timeout} s")
+            raise Failure(f"run failed: the batch did not finish within {timeout} s")
         time.sleep(drive.CHECK_SECONDS)
-    failed = False
-    for line in (DRIVER / "done.txt").read_text().splitlines():
-        print(line)
-        failed |= '"error"' in line
-    if failed:
+    return [json.loads(line) for line in (DRIVER / "done.txt").read_text().splitlines()]
+
+
+def run(arguments):
+    steps = arguments.steps or [line for line in sys.stdin.read().splitlines() if line.strip()]
+    done = play(steps, arguments.timeout)
+    print("\n".join(json.dumps(line, ensure_ascii=False) for line in done))
+    if any("error" in line for line in done):
         sys.exit(1)
+
+
+def talk(arguments):
+    if arguments.who:
+        scene.beside(play, arguments.who)
+    scene.talk(play, arguments.answers)
 
 
 def swap(arguments):
@@ -204,9 +226,7 @@ def checkpoint(arguments):
     world = json.loads(LAUNCHED.read_text())["world"] if running(GAME) and LAUNCHED.exists() else ""
     if not world:
         raise Failure("checkpoint failed: no world is open")
-    arguments.steps = ["save"]
-    arguments.timeout = RUN_SECONDS
-    run(arguments)
+    play(["save"])
     target = CLIENT / "checkpoints" / arguments.name
     shutil.rmtree(target, ignore_errors=True)
     shutil.copytree(CLIENT / "saves" / world, target, ignore=shutil.ignore_patterns("session.lock"))
@@ -251,16 +271,26 @@ def main():
     restore_parser.add_argument(
         "--visible", action="store_true", help="draw on the user's screen instead of a hidden one"
     )
+    sheet_parser = commands.add_parser("sheet", help=f"join screenshots into one picture, {scene.SHEET}")
+    sheet_parser.add_argument("names", nargs="+", help="the names the shots were taken under")
+    sheet_parser.add_argument("--columns", type=int, default=2)
+    commands.add_parser("still", help="make the open world hold still for pictures: noon, no mobs, no weather, no HUD")
     commands.add_parser("stop", help="quit the client; returns once it has exited")
+    talk_parser = commands.add_parser("talk", help="play the talk on the screen to its end and print it")
+    talk_parser.add_argument("--with", dest="who", help="stand beside this person first and right-click them")
+    talk_parser.add_argument("answers", nargs="*", help="what to answer in turn, by number or by a part of its words")
     arguments = parser.parse_args()
     try:
         {
             "checkpoint": checkpoint,
             "restore": restore,
             "run": run,
+            "sheet": lambda wanted: scene.sheet(CLIENT / "screenshots", wanted.names, wanted.columns),
             "start": start,
+            "still": lambda wanted: scene.still(play),
             "stop": stop,
             "swap": swap,
+            "talk": talk,
         }[arguments.command](arguments)
     except Failure as failure:
         sys.exit(str(failure))
