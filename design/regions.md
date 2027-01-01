@@ -308,24 +308,62 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ### R7 The burned town
 
-- **The people.** Survivors are rebuilding the town. Twenty houses stand again, there are children, and every evening they ring the bell, the only thing that outlived the fire. The shard is melted into it, so the dragon feels every stroke.
-- **The way to the shard.** No smith's fire is hot enough for the bell, only the dragon's. The player climbs the burned tower and rings until the dragon is above them. Its fire melts the bell, and the shard falls out. They live through it under a stone arch or with the dragon scale (`travel.md`, T8).
-- **The truth** comes up there. The voice has told about the night of the fire, and with the dragon above the tower it gives itself away (`story.md`, S7).
+- **An island in a dead city.** It was a really big town. Whoever comes walks through black, empty streets for a while, between walls without roofs, and then there is light, hammering and the smell of wood: around the burned tower in the middle stand twenty new wooden houses, each leaning on a chimney that outlived the fire. Pink flowers grow where it burned and nowhere else.
+- **The people.** Survivors are rebuilding the town. Twenty houses stand again, there are children, and every evening they ring the bell, the only thing that outlived the fire. The shard is melted into it, so the dragon feels every stroke. The children from the riders' house (`travel.md`, T13) are at home here and know whoever freed them. Nobody died in the fire, but everything they owned burned, so they wear what they saved: the bell ringer a red curtain, a woman a tablecloth, a child the town's old flag.
+- **The bell ringer** is who the player gets to know. In the night of the fire he rang until the last person was outside, and he has been deaf ever since. He talks far too loud and reads from the lips of whoever speaks to him. He sees everything and hears nothing, and the voice hears everything and sees nothing: both tell of the same night, and only the player knows both halves.
+
+  ```text
+  <Bell ringer> I RANG, AND IT WAITED. NOBODY BELIEVES ME.
+  ```
+
+  He says the two things the player needs: that only the dragon's fire is hot enough for the bell, and that it did not see him under a stone arch. Once the dragon is honest, the player can ask it whether it waited that night, and bring him the answer.
+
+- **The way to the shard.** No smith's fire is hot enough for the bell, only the dragon's. The player climbs the burned tower and rings until the dragon is above them. It sees only what stands in the open, so they stay beside the bell until it dives at them and get under a stone arch at the last moment, or hold the dragon scale (`travel.md`, T8). The voice calls the moment itself, and is right every time. Its fire hits the bell. That takes three times: each time the bell gets softer and one more arch breaks. Then the shard falls out. Only the tower burns, and the houses below stay whole, since the dragon feels the bell and comes for it alone. It takes about five minutes.
+
+  ```text
+  <The Wayfarer> Stay by the bell. It has to see you. Wait...
+  <The Wayfarer> NOW! Under the arch!
+  ```
+
+  A rope in the hall of the tower rings the bell from below.
+- **The truth** comes up there. Between the dives the voice tells about the night of the fire, and with the dragon above the tower it gives itself away (`story.md`, S7).
 
   ```text
   <The Wayfarer> From above it looked so small.
   ```
 
-- **After it** the dragon is honest at once, and the talk is about the people below.
+  The fire goes out, and the dragon sits down on the edge of the tower, three steps from the player. It turns its head this way and that and cannot find them.
+
+  ```text
+  <The Wayfarer> ... Are you still there?
+  1  Yes.
+  2  It was you.
+  3  (Say nothing.)
+  ```
+
+  From its next sentence on the screen calls it *The dragon*.
+
+- **After it** the dragon is honest at once, and the talk is about the people below. It cannot see them, so it asks the player, and believes what it is told.
 
   ```text
   <The dragon> They're building again. You know what that means.
+  <The dragon> How many houses are there?
+  1  Twenty. And children.
+  2  Three. Hardly worth looking.
+  3  None. Only rubble.
   ```
 
-- **The decision.** Taken, the bell is gone, and the dragon finds the town less easily. Left, they ring on every evening, and it feels every stroke.
-- **Edge cases:** before its beam rises the survivors are still clearing rubble and the bell lies buried under the tower, so the player can look around and nothing more; a player who leaves the bell alone learns the truth all the same, in the same words, before they leave the town; who dies on the tower wakes at their last campfire, and the shard lies where the bell hung; in a team one can ring while the others wait below, and all hear the voice.
+  - *The truth:* it can overlook thirty. The player can tell the people, who put up a sign and keep to it.
+  - *A lie:* it flies past, until days later, at a fire, it asks about the hammering it hears. Nobody is scolded, and then it says thirty too.
 
-**Why:** The player calls the dragon themselves, with what they learned about it on their first trip, and in that moment finds out that they have talked to it all along. People who build again make the truth a question at once, instead of a memory of a fire long out.
+    ```text
+    <The dragon> I hear hammering. A lot of hammering, for three houses.
+    ```
+
+- **The decision.** Taken, the bell is gone, and the dragon finds the town less easily; the people hang up a frying pan and bang on that every evening. Left, they ring on every evening, and it feels every stroke.
+- **Edge cases:** before its beam rises the survivors live in tents between the ruins and are still clearing rubble, and the bell lies buried in the tower, so the player can look around and nothing more; whoever walks away from the tower in the middle is not followed, and can ring again; a player who leaves the bell alone learns the truth all the same, in the same words, before they leave the town; who dies on the tower wakes at their last campfire, the bell stays as soft as it was, and the shard lies where the bell hung once it has fallen; a blow against the dragon on the tower makes it fly away, and it talks on at the next fire; in a team one can ring from the hall while another is seen and the others wait below, all hear the voice, and the first answer counts.
+
+**Why:** The ruins show what the dragon did before anybody speaks of it, and how big a town has to be before it comes. The player calls the dragon themselves, with what they learned about it on their first trip, and in that moment finds out that they have talked to it all along: whoever told them when to run was the one who dived. Luring its weak eye is also what the last fight asks for (`story.md`, S17). A dragon that searches for the player from three steps away is helpless for the first time, so the player decides what follows. Telling it what is down there is what becoming its eyes would mean (`story.md`, S8), tried once on people who can be counted.
 
 ### R8 The castle
 
@@ -348,5 +386,4 @@ The land around each of the eight shards: who lived there, who the player meets,
 ## Open
 
 - **R13 More of the mountains.** What else stands in the books.
-- **R15 More of the burned town.** Whether the dragon spares the houses while it is above the tower, what the player can win for the people by talking to it, and who among them they get to know.
 - **R16 More of the castle.** Who in the town the player gets to know over the whole game, what they see of the dragon that guards it every night (`story.md`, S15) as long as they do not know about the deal, what each of the three ways asks of the player, what becomes of the lord and his riders without the crown, and whether the dragon burns the empty town.

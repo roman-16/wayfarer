@@ -62,7 +62,11 @@ public final class Campfires {
         return state.getCollisionShape(level, at).isEmpty() && state.getFluidState().isEmpty() && !CampfireBlock.isLitCampfire(state);
     }
 
-    private static Optional<BlockPos> near(ServerPlayer player) {
+    public static Optional<BlockPos> last(ServerPlayer player) {
+        return Trip.of(player.server).fire(player.getUUID());
+    }
+
+    public static Optional<BlockPos> near(ServerPlayer player) {
         int reach = Balance.get().trip().campfireBlocks();
         return BlockPos.findClosestMatch(player.blockPosition(), reach, LEVELS, at -> CampfireBlock.isLitCampfire(player.level().getBlockState(at)));
     }

@@ -2,11 +2,7 @@ package io.github.roman16.wayfarer.snow;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
-import io.github.roman16.wayfarer.region.Region;
-import io.github.roman16.wayfarer.region.Regions;
-import io.github.roman16.wayfarer.talk.Talks;
-import io.github.roman16.wayfarer.trip.Beams;
-import io.github.roman16.wayfarer.trip.Trip;
+import io.github.roman16.wayfarer.region.LateRegion;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -22,10 +18,9 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public final class Snow extends Region {
+public final class Snow extends LateRegion {
     public static final String ID = "snow";
     public static final String NAME = "wayfarer_snow";
     private static final Factory<Snow> FACTORY = new Factory<>(Snow::new, Snow::load);
@@ -37,7 +32,6 @@ public final class Snow extends Region {
     private boolean home;
     private boolean lakeMade;
     private boolean glenMade;
-    private long risesOn = -1;
     private Optional<Tarn> tarn = Optional.empty();
     private Told told = Told.NOTHING;
     private long toldOn;
@@ -84,7 +78,6 @@ public final class Snow extends Region {
         snow.home = tag.getBoolean("home");
         snow.glenMade = tag.getBoolean("glen_made");
         snow.lakeMade = tag.getBoolean("lake_made");
-        snow.risesOn = tag.getLong("rises_on");
         snow.tarn = tag.contains("tarn") ? Optional.of(Tarn.read(tag.getCompound("tarn"))) : Optional.empty();
         snow.told = Told.valueOf(tag.getString("told"));
         snow.toldOn = tag.getLong("told_on");
@@ -98,7 +91,6 @@ public final class Snow extends Region {
         tag.putBoolean("home", home);
         tag.putBoolean("glen_made", glenMade);
         tag.putBoolean("lake_made", lakeMade);
-        tag.putLong("rises_on", risesOn);
         tarn.ifPresent(place -> tag.put("tarn", place.write()));
         tag.putString("told", told.name());
         tag.putLong("told_on", toldOn);
@@ -130,20 +122,8 @@ public final class Snow extends Region {
     }
 
     @Override
-    public boolean risen(long dayTime) {
-        return risesOn >= 0 && dayTime / Level.TICKS_PER_DAY >= risesOn;
-    }
-
-    boolean waits() {
-        return risesOn < 0;
-    }
-
-    void rise(int done, long dayTime) {
-        if (waits() && done >= RISES_AFTER) {
-            boolean dark = Math.floorMod(dayTime, (long) Level.TICKS_PER_DAY) >= Balance.get().beam().duskTicks();
-            risesOn = dayTime / Level.TICKS_PER_DAY + (dark ? 1 : 0);
-            setDirty();
-        }
+    protected int risesAfter() {
+        return RISES_AFTER;
     }
 
     public Optional<Tarn> tarn() {
@@ -207,30 +187,12 @@ public final class Snow extends Region {
 
     @EventBusSubscriber(modid = Wayfarer.MODID)
     static final class Telling {
-        private static final int CHECK_TICKS = 20;
-
         private Telling() {}
 
         @SubscribeEvent
         static void joined(PlayerEvent.PlayerLoggedInEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
                 PacketDistributor.sendToPlayer(player, of(player.server).seen());
-            }
-        }
-
-        @SubscribeEvent
-        static void tick(ServerTickEvent.Post event) {
-            MinecraftServer server = event.getServer();
-            Snow snow = of(server);
-            if (server.getTickCount() % CHECK_TICKS != 0 || snow.tarn.isEmpty()) {
-                return;
-            }
-            long time = server.overworld().getDayTime();
-            snow.rise(Regions.done(server), time);
-            Trip trip = Trip.of(server);
-            if (!trip.said("snow.risen") && snow.risen(time) && !snow.done() && Beams.strength(server.overworld()) > 0.5f) {
-                trip.say("snow.risen");
-                Talks.narrate(server, "beam.wayfarer.snow.rises");
             }
         }
     }

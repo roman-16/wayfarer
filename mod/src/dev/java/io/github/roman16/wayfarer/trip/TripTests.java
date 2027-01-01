@@ -18,6 +18,7 @@ import io.github.roman16.wayfarer.dragon.Scorch;
 import io.github.roman16.wayfarer.people.Knight;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Rider;
+import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
@@ -30,10 +31,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -46,11 +49,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -639,6 +644,51 @@ public final class TripTests {
                     helper.succeed();
                 });
             });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "voice_fight", timeoutTicks = SHORT)
+    public static void theVoiceLeavesWhoeverFightsAloneAndGoesOnAfterwards(GameTestHelper helper) {
+        Stage stage = new Stage(helper, AFTERNOON);
+        stage.trip.say(Company.FIRST);
+        BlockPos fire = stage.middle.above();
+        stage.level.setBlockAndUpdate(fire, Blocks.CAMPFIRE.defaultBlockState());
+        ServerPlayer player = stage.player("Ansel", stage.at(2, 0), 0);
+        Husk husk = Works.spawn(stage.level, EntityType.HUSK, stage.at(20, 0), 0, foe -> foe.setNoAi(true));
+        stage.when(() -> !offered(player).isEmpty(), () -> {
+            List<String> asked = offered(player);
+            player.setLastHurtMob(husk);
+            stage.after(60, () -> {
+                helper.assertTrue(offered(player).isEmpty(), "the answers lie on the keys in a fight");
+                stage.when(() -> offered(player).equals(asked), helper::succeed);
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "regions_named", timeoutTicks = SHORT)
+    public static void everyRegionHasItsWords(GameTestHelper helper) {
+        Stage stage = new Stage(helper, AFTERNOON);
+        List<String> missing = Regions.all(stage.level.getServer()).stream().flatMap(region -> Stream.of("beam.wayfarer.", "gift.wayfarer.", "list.wayfarer.place.", "voice.wayfarer.argues.", "voice.wayfarer.ask.leave.").map(line -> line + region.id()))
+                .filter(key -> !Language.getInstance().has(key)).toList();
+        helper.assertTrue(missing.isEmpty(), "nothing is written for " + missing);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "dragon_greets", timeoutTicks = LONG)
+    public static void onceTheTruthIsKnownItFliesOverEveryFewDaysAndBurnsNobody(GameTestHelper helper) {
+        Stage stage = new Stage(helper, AFTERNOON);
+        stage.trip.begin(stage.middle.offset(-APART * 8, 1, 0));
+        stage.trip.dragonFlies();
+        stage.truth.know();
+        ServerPlayer player = stage.player("Ansel", stage.at(0, 0), 0);
+        stage.each(() -> helper.assertTrue(stage.near(Scorch.class).isEmpty(), "it burns whoever it knows"));
+        stage.when(() -> heard(player).contains("dragon.wayfarer.passed"), () -> {
+            long days = Balance.get().dragon().passesDays() * (long) Level.TICKS_PER_DAY;
+            helper.assertTrue(player.getHealth() == player.getMaxHealth() && stage.trip.passesAgain() > stage.level.getGameTime() + days - 20, "it hurts, or comes again at once");
+            stage.when(() -> stage.near(PassingDragon.class).isEmpty(), () -> stage.after(400, () -> {
+                helper.assertTrue(stage.near(PassingDragon.class).isEmpty(), "it comes again on the same day");
+                helper.succeed();
+            }));
         });
     }
 

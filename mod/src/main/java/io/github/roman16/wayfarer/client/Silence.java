@@ -6,9 +6,8 @@ import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.mountain.Library;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
-import io.github.roman16.wayfarer.trip.Meadow;
+import io.github.roman16.wayfarer.trip.Holes;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -63,7 +62,7 @@ public final class Silence {
     static void tick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         boolean silent = minecraft.player != null && minecraft.level != null
-                && (minecraft.level.dimension() == Inside.LEVEL || minecraft.level.dimension() == Level.OVERWORLD && (Town.silent(Forest.known(), minecraft.player.blockPosition()) || Meadow.silent(minecraft.player.blockPosition()) || Library.quiet(minecraft.player.blockPosition())));
+                && (minecraft.level.dimension() == Inside.LEVEL || minecraft.level.dimension() == Level.OVERWORLD && (Town.silent(Forest.known(), minecraft.player.blockPosition()) || Holes.silent(minecraft.player.blockPosition()) || Library.quiet(minecraft.player.blockPosition())));
         float before = heard;
         heard = Mth.approach(heard, silent ? 0 : 1, 1f / Balance.get().town().silenceTicks());
         changing = before != heard;
@@ -72,7 +71,7 @@ public final class Silence {
     @SubscribeEvent
     static void left(ClientPlayerNetworkEvent.LoggingOut event) {
         Forest.know(Forest.Seen.NONE);
-        Meadow.know(Optional.empty());
+        Holes.know(List.of());
         heard = 1;
     }
 }

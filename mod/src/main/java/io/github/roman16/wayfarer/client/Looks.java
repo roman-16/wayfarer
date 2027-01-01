@@ -58,6 +58,7 @@ final class Looks {
             ItemProperties.register(Things.HER_BOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0);
             ItemProperties.register(Things.HER_ROD.get(), ResourceLocation.withDefaultNamespace("cast"),
                     (stack, level, entity, seed) -> entity instanceof Player player && player.fishing != null && (player.getMainHandItem() == stack || player.getOffhandItem() == stack && !player.getMainHandItem().is(stack.getItem())) ? 1 : 0);
+            ItemProperties.register(Things.SHORT_BLADE.get(), ResourceLocation.withDefaultNamespace("blocking"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0);
             ItemProperties.register(Things.DIGGERS_LAMP_ITEM.get(), Wayfarer.id("out"), (stack, level, entity, seed) -> holder(entity).filter(holder -> HeldLight.lamp(holder) > 0).isPresent() ? 0 : 1);
         });
     }
@@ -79,9 +80,11 @@ final class Looks {
         event.registerEntityRenderer(Things.BERTHA.get(), BerthaRenderer::new);
         event.registerEntityRenderer(Things.BOAR_KING.get(), BoarKingRenderer::new);
         event.registerEntityRenderer(Things.DROWNED_KING.get(), DrownedKingRenderer::new);
+        event.registerEntityRenderer(Things.GREAT_BELL.get(), GreatBellRenderer::new);
         event.registerEntityRenderer(Things.HOOK.get(), HookRenderer::new);
         event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);
         event.registerEntityRenderer(Things.LOST_HORSE.get(), LostHorseRenderer::new);
+        event.registerEntityRenderer(Things.LURED_DRAGON.get(), LuredDragonRenderer::new);
         event.registerEntityRenderer(Things.OLD_WOLF.get(), OldWolfRenderer::new);
         event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
         event.registerEntityRenderer(Things.PERSON.get(), context -> {
@@ -94,9 +97,15 @@ final class Looks {
         event.registerEntityRenderer(Things.ROPE.get(), RopeRenderer::new);
         event.registerEntityRenderer(Things.SAND_WORM.get(), SandWormRenderer::new);
         event.registerEntityRenderer(Things.SCORCH.get(), ScorchRenderer::new);
+        event.registerEntityRenderer(Things.SISTER.get(), SisterRenderer::new);
         event.registerEntityRenderer(Things.STONE_GIANT.get(), StoneGiantRenderer::new);
         event.registerEntityRenderer(Things.TREE_ARCHER.get(), TreeArcherRenderer::new);
         event.registerBlockEntityRenderer(Things.WIND_FLAG_CLOTH.get(), WindFlagRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void shapes(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(GreatBellRenderer.LAYER, GreatBellRenderer::layer);
     }
 
     @SubscribeEvent

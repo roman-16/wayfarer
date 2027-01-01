@@ -1,0 +1,7 @@
+{
+  "parent": "wayfarer:block/forest_shard",
+  "textures": {
+    "particle": "wayfarer:block/burned_town_shard",
+    "shard": "wayfarer:block/burned_town_shard"
+  }
+}

@@ -1,15 +1,19 @@
 package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Pretend;
+import io.github.roman16.wayfarer.burned.BurnedTown;
+import io.github.roman16.wayfarer.burned.Cinders;
 import io.github.roman16.wayfarer.coast.Cliffs;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
+import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.jungle.Jungle;
 import io.github.roman16.wayfarer.jungle.Paths;
 import io.github.roman16.wayfarer.mountain.Mountains;
+import io.github.roman16.wayfarer.people.Acquaintances;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.snow.Drifts;
 import io.github.roman16.wayfarer.snow.Snow;
@@ -68,6 +72,8 @@ public final class Stage {
     public final List<ServerPlayer> players = new ArrayList<>();
     private int lifted;
     private final String run = Long.toString(System.nanoTime() % NAMES, Character.MAX_RADIX);
+    public final Acquaintances acquaintances = new Acquaintances();
+    public final BurnedTown burned = new BurnedTown();
     public final Coast coast = new Coast();
     public final Desert desert = new Desert();
     public final Forest forest = new Forest();
@@ -75,6 +81,7 @@ public final class Stage {
     public final Mountains mountains = new Mountains();
     public final Snow snow = new Snow();
     public final Trip trip = new Trip();
+    public final Truth truth = new Truth();
     public final Village village = new Village();
 
     public Stage(GameTestHelper helper, int time) {
@@ -82,12 +89,14 @@ public final class Stage {
         this.middle = new BlockPos(APART * 8, GROUND, ++stages * APART * 4);
         List.copyOf(level.getServer().getPlayerList().getPlayers()).forEach(player -> player.connection.disconnect(Component.literal("the test before this one is over")));
         Talks.silence();
+        TollGate.forget();
         Drafts.forget();
         Evenings.stopped(null);
         Guards.forget();
         Nightwalk.forget();
         Runaways.forget();
         Scenes.stopped(null);
+        Cinders.forget();
         Cliffs.forget();
         Drifts.forget();
         Mayors.forget();
@@ -106,14 +115,18 @@ public final class Stage {
         level.setDayTime(time);
         level.setWeatherParameters(LONG, 0, false, false);
         level.setRainLevel(0);
+        level.updateSkyBrightness();
         load(middle);
         level.getServer().overworld().getDataStorage().set(Trip.NAME, trip);
+        level.getServer().overworld().getDataStorage().set(Acquaintances.NAME, acquaintances);
+        level.getServer().overworld().getDataStorage().set(BurnedTown.NAME, burned);
         level.getServer().overworld().getDataStorage().set(Coast.NAME, coast);
         level.getServer().overworld().getDataStorage().set(Desert.NAME, desert);
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
         level.getServer().overworld().getDataStorage().set(Jungle.NAME, jungle);
         level.getServer().overworld().getDataStorage().set(Mountains.NAME, mountains);
         level.getServer().overworld().getDataStorage().set(Snow.NAME, snow);
+        level.getServer().overworld().getDataStorage().set(Truth.NAME, truth);
         level.getServer().overworld().getDataStorage().set(Village.NAME, village);
         trip.begin(middle.above());
         trip.evening(Trip.Evening.BURIED);

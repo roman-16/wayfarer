@@ -1,6 +1,9 @@
 package io.github.roman16.wayfarer;
 
 import com.mojang.serialization.MapCodec;
+import io.github.roman16.wayfarer.burned.FryingPanBlock;
+import io.github.roman16.wayfarer.burned.GreatBell;
+import io.github.roman16.wayfarer.burned.Luring;
 import io.github.roman16.wayfarer.coast.Bertha;
 import io.github.roman16.wayfarer.coast.HerRodItem;
 import io.github.roman16.wayfarer.coast.NetBlock;
@@ -10,8 +13,10 @@ import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.desert.Rocks;
 import io.github.roman16.wayfarer.desert.SandWorm;
 import io.github.roman16.wayfarer.desert.Wound;
+import io.github.roman16.wayfarer.dragon.LuredDragon;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
+import io.github.roman16.wayfarer.gift.CallBellItem;
 import io.github.roman16.wayfarer.jungle.Price;
 import io.github.roman16.wayfarer.jungle.Rope;
 import io.github.roman16.wayfarer.jungle.RopeItem;
@@ -36,11 +41,15 @@ import io.github.roman16.wayfarer.town.NothingBlock;
 import io.github.roman16.wayfarer.town.TableSettingBlock;
 import io.github.roman16.wayfarer.town.Town;
 import io.github.roman16.wayfarer.trip.Compasses;
+import io.github.roman16.wayfarer.trip.CountingListItem;
 import io.github.roman16.wayfarer.trip.DragonScaleItem;
+import io.github.roman16.wayfarer.trip.EggBlock;
 import io.github.roman16.wayfarer.trip.HalfStoneBlock;
 import io.github.roman16.wayfarer.trip.LongswordItem;
+import io.github.roman16.wayfarer.trip.OldEggBlock;
 import io.github.roman16.wayfarer.trip.Shards;
 import io.github.roman16.wayfarer.trip.SmallStoneBlock;
+import io.github.roman16.wayfarer.trip.TautRopeBlock;
 import io.github.roman16.wayfarer.walk.BoarKing;
 import io.github.roman16.wayfarer.walk.DragonMaskItem;
 import io.github.roman16.wayfarer.walk.DrownedKing;
@@ -57,6 +66,9 @@ import io.github.roman16.wayfarer.walk.Raven;
 import io.github.roman16.wayfarer.walk.RidersCoatItem;
 import io.github.roman16.wayfarer.walk.ScratchedStoneBlock;
 import io.github.roman16.wayfarer.walk.SealItem;
+import io.github.roman16.wayfarer.walk.ShellBowlItem;
+import io.github.roman16.wayfarer.walk.ShortBladeItem;
+import io.github.roman16.wayfarer.walk.Sister;
 import io.github.roman16.wayfarer.walk.StoneGiant;
 import io.github.roman16.wayfarer.walk.TreeArcher;
 import io.github.roman16.wayfarer.walk.WendsCloakItem;
@@ -72,6 +84,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.horse.Horse;
@@ -90,6 +103,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -109,11 +123,13 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class Things {
+    private static final float EGG_STRENGTH = 3;
     private static final float LAMP_STRENGTH = 0.5f;
     private static final int COAT_DEFENCE = 4;
     private static final int COAT_ENCHANTMENT = 9;
     private static final int CLOAK_DEFENCE = 3;
     private static final int FAR_CHUNKS = 32;
+    private static final float FIREWEED_SECONDS = 5;
     private static final int NEAR_CHUNKS = 10;
     private static final int VEIN_LIGHT = 12;
     private static final SoundType SILENT = new DeferredSoundType(0, 1, () -> SoundEvents.STONE_BREAK, () -> SoundEvents.STONE_STEP, () -> SoundEvents.STONE_PLACE, () -> SoundEvents.STONE_HIT, () -> SoundEvents.STONE_FALL);
@@ -174,6 +190,30 @@ public final class Things {
     public static final DeferredHolder<EntityType<?>, EntityType<Scorch>> SCORCH = ENTITIES.register("scorch",
             () -> EntityType.Builder.of(Scorch::new, MobCategory.MISC).sized(1, 1).fireImmune().noSave().noSummon().clientTrackingRange(NEAR_CHUNKS).build("scorch"));
 
+    public static final DeferredBlock<ShardBlock> BURNED_TOWN_SHARD = BLOCKS.registerBlock("burned_town_shard", properties -> new ShardBlock(properties, () -> Balance.get().beam().burnedTownColour(), Luring::touch), shard());
+    public static final DeferredItem<ShardItem> BURNED_TOWN_SHARD_IN_HAND = ITEMS.registerItem("burned_town_shard", ShardItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<CallBellItem> CALL_BELL = ITEMS.registerItem("call_bell", CallBellItem::new);
+    public static final DeferredItem<CountingListItem> COUNTING_LIST = ITEMS.registerItem("counting_list", CountingListItem::new);
+    public static final DeferredBlock<FlowerBlock> FIREWEED = BLOCKS.registerBlock("fireweed", properties -> new FlowerBlock(MobEffects.FIRE_RESISTANCE, FIREWEED_SECONDS, properties), BlockBehaviour.Properties.ofFullCopy(Blocks.ALLIUM));
+    public static final DeferredItem<BlockItem> FIREWEED_ITEM = ITEMS.registerSimpleBlockItem(FIREWEED);
+    public static final DeferredBlock<FryingPanBlock> FRYING_PAN = BLOCKS.registerBlock("frying_pan", FryingPanBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(LAMP_STRENGTH).sound(SoundType.LANTERN).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY));
+    public static final DeferredItem<BlockItem> FRYING_PAN_ITEM = ITEMS.registerSimpleBlockItem(FRYING_PAN);
+    public static final DeferredHolder<EntityType<?>, EntityType<GreatBell>> GREAT_BELL = ENTITIES.register("great_bell",
+            () -> EntityType.Builder.<GreatBell>of(GreatBell::new, MobCategory.MISC).sized(2.8f, 3).fireImmune().noSave().clientTrackingRange(NEAR_CHUNKS).build("great_bell"));
+    public static final DeferredBlock<ScratchedStoneBlock> HEIGHT_MARK = BLOCKS.registerBlock("height_mark", ScratchedStoneBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
+    public static final DeferredItem<BlockItem> HEIGHT_MARK_ITEM = ITEMS.registerSimpleBlockItem(HEIGHT_MARK);
+    public static final DeferredHolder<EntityType<?>, EntityType<LuredDragon>> LURED_DRAGON = ENTITIES.register("lured_dragon",
+            () -> EntityType.Builder.<LuredDragon>of(LuredDragon::new, MobCategory.MISC).sized(5, 4).fireImmune().noSave().noSummon().clientTrackingRange(FAR_CHUNKS).updateInterval(1).build("lured_dragon"));
+    public static final DeferredBlock<OldEggBlock> OLD_EGG = BLOCKS.registerBlock("old_egg", OldEggBlock::new, eggshell());
+    public static final DeferredItem<BlockItem> OLD_EGG_ITEM = ITEMS.registerSimpleBlockItem(OLD_EGG);
+    public static final DeferredBlock<EggBlock> OPEN_EGG = BLOCKS.registerBlock("open_egg", EggBlock::new, eggshell());
+    public static final DeferredItem<BlockItem> OPEN_EGG_ITEM = ITEMS.registerSimpleBlockItem(OPEN_EGG);
+    public static final DeferredItem<ShellBowlItem> SHELL_BOWL = ITEMS.registerItem("shell_bowl", ShellBowlItem::new);
+    public static final DeferredItem<ShortBladeItem> SHORT_BLADE = ITEMS.registerItem("short_blade", ShortBladeItem::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<Sister>> SISTER = ENTITIES.register("sister",
+            () -> EntityType.Builder.of(Sister::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("sister"));
+    public static final DeferredBlock<TautRopeBlock> TAUT_ROPE = BLOCKS.registerBlock("taut_rope", TautRopeBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, Float.MAX_VALUE).noCollission().noOcclusion().noLootTable().sound(SoundType.WOOL).pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<DragonMaskItem> DRAGON_MASK = ITEMS.registerItem("dragon_mask", DragonMaskItem::new);
     public static final DeferredBlock<DrumBlock> DRUM = BLOCKS.registerBlock("drum", DrumBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instabreak().sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY));
@@ -330,6 +370,10 @@ public final class Things {
                 .isValidSpawn((state, level, at, type) -> false);
     }
 
+    private static BlockBehaviour.Properties eggshell() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(EGG_STRENGTH).noLootTable().noOcclusion().sound(SoundType.BASALT).pushReaction(PushReaction.BLOCK);
+    }
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, SoundEvent::createVariableRangeEvent);
     }
@@ -364,6 +408,7 @@ public final class Things {
         event.put(PERSON.get(), Person.attributes().build());
         event.put(RAVEN.get(), Raven.attributes().build());
         event.put(RIDER.get(), Rider.attributes().build());
+        event.put(SISTER.get(), Sister.attributes().build());
         event.put(STONE_GIANT.get(), StoneGiant.attributes().build());
         event.put(TREE_ARCHER.get(), TreeArcher.attributes().build());
     }
@@ -379,11 +424,13 @@ public final class Things {
             event.accept(GIANTS_HAMMER);
             event.accept(OLD_LANCE);
             event.accept(KNIFE_TIP);
+            event.accept(SHORT_BLADE);
             event.accept(RIDERS_COAT);
             event.accept(WENDS_CLOAK);
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(DIGGERS_LAMP_ITEM);
             event.accept(FESTIVAL_DRUM_ITEM);
+            event.accept(FRYING_PAN_ITEM);
             event.accept(NET_ITEM);
             event.accept(ROPE_RING_ITEM);
             event.accept(SNARE_ITEM);
@@ -392,6 +439,10 @@ public final class Things {
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(SMALL_STONE_ITEM);
             event.accept(SCRATCHED_STONE_ITEM);
+            event.accept(HEIGHT_MARK_ITEM);
+            event.accept(FIREWEED_ITEM);
+            event.accept(OLD_EGG_ITEM);
+            event.accept(OPEN_EGG_ITEM);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FATHERS_PICKAXE);
             event.accept(DRAGON_MASK);
@@ -401,6 +452,9 @@ public final class Things {
             event.accept(HER_BOOK);
             event.accept(MUSIC_BOX);
             event.accept(SEAL);
+            event.accept(CALL_BELL);
+            event.accept(COUNTING_LIST);
+            event.accept(SHELL_BOWL);
             event.accept(ROPE_IN_HAND);
         }
     }

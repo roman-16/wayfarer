@@ -6,7 +6,7 @@ import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.mountain.Library;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
-import io.github.roman16.wayfarer.trip.Meadow;
+import io.github.roman16.wayfarer.trip.Holes;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -279,7 +279,7 @@ public final class Escape {
     }
 
     private static BlockPos find(ServerLevel level, BlockPos from) {
-        Optional<BlockPos> other = Meadow.edge(level, from).or(() -> Library.edge(level, from));
+        Optional<BlockPos> other = Holes.edge(level, from).or(() -> Library.edge(level, from));
         if (other.isPresent()) {
             return other.get();
         }

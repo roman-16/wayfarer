@@ -58,6 +58,7 @@ final class Way {
     private static final int SLOPING = 12;
     private static final int SPAN = 256;
     private static final int STEP = 8;
+    private static final int STREET_HALF = 40;
     private static final int VILLAGE_HALF = 40;
     private static final int VILLAGE_LOADED = 112;
     private static final int VILLAGE_STEEP = 18;
@@ -160,6 +161,7 @@ final class Way {
             case ARCHER -> at = Treetops.raise(level, station);
             case BRIDGE -> Bridge.raise(level, station);
             case CELLAR -> at = Cellar.raise(level, station);
+            case COUNT -> at = Doors.raise(level, station);
             case DRAWING -> at = Ruin.raise(level, station);
             case EMBERS -> at = Embers.raise(level, station);
             case FRIEND -> at = Nightwalk.raise(level, station);
@@ -167,12 +169,15 @@ final class Way {
             case GRAVE -> Grave.raise(level, station);
             case KING -> at = Ford.raise(level, station);
             case MEADOW -> at = Meadow.raise(level, station);
+            case NEST -> at = Nest.raise(level, station);
             case RAVEN -> Hut.raise(level, station);
+            case SISTERS -> at = TollGate.raise(level, station);
             case SMITHY -> at = Smithy.raise(level, station);
             case STAGE -> Players.raise(level, station);
             case VILLAGE -> at = Village.settle(level, at, station.facing().getOpposite());
         }
         trip.station(kind, new Trip.Station(at, station.facing(), true));
+        Holes.show(level.getServer());
         late = 0;
         others.clear();
         LOGGER.info("the {} stands at {}", kind, station.at().toShortString());
@@ -292,6 +297,8 @@ final class Way {
             case BRIDGE, KING -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
             case GRAVE -> hills(land, from, way, ahead);
             case SMITHY -> flat(land, from, way, ahead, STEP);
+            case COUNT -> flat(land, from, way, ahead + STREET_HALF, STREET_HALF, SLOPING).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
+            case NEST, SISTERS -> flat(land, from, way, ahead, CREEK_HALF, SLOPING);
             case VILLAGE -> flat(land, from, way, ahead + VILLAGE_HALF * 2, VILLAGE_HALF, VILLAGE_STEEP).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
         };
     }

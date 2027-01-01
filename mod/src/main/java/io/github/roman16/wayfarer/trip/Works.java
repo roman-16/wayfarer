@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.trip;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -146,7 +147,7 @@ public final class Works {
             }
         }
         leaves.stream().filter(at -> level.getBlockState(at).is(BlockTags.LEAVES) && !held.containsKey(at)).forEach(at -> set(level, at, Blocks.AIR));
-        leaves.stream().filter(at -> level.getBlockState(at).is(Blocks.VINE) && !level.getBlockState(at).canSurvive(level, at)).forEach(at -> set(level, at, Blocks.AIR));
+        leaves.stream().sorted(Comparator.comparingInt(at -> -at.getY())).filter(at -> level.getBlockState(at).is(Blocks.VINE) && !level.getBlockState(at).canSurvive(level, at)).forEach(at -> set(level, at, Blocks.AIR));
     }
 
     public static void clear(ServerLevel level, BlockPos feet, int radius, int tall) {

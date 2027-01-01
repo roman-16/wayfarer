@@ -1,11 +1,13 @@
 package io.github.roman16.wayfarer.people;
 
+import io.github.roman16.wayfarer.burned.Townspeople;
 import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.jungle.Revels;
 import io.github.roman16.wayfarer.mountain.Guests;
 import io.github.roman16.wayfarer.mountain.Librarian;
 import io.github.roman16.wayfarer.snow.Tales;
+import io.github.roman16.wayfarer.trip.Counting;
 import io.github.roman16.wayfarer.trip.Evenings;
 import io.github.roman16.wayfarer.trip.Nightwalk;
 import io.github.roman16.wayfarer.trip.OldWoman;
@@ -70,10 +72,14 @@ public final class Person extends PathfinderMob {
 
     public enum Who {
         BARD,
+        BELL_RINGER,
         BOATBUILDER,
+        CANVAS_MAN,
         CAPTAIN,
+        CARPENTER,
         CHILD,
         COOK,
+        COUNTING_MAN,
         DESERTER,
         DRUMMER,
         ELDEST,
@@ -81,6 +87,8 @@ public final class Person extends PathfinderMob {
         FATHER,
         FISHERMAN,
         FISHERWOMAN,
+        FLAG_CHILD,
+        FLOUR_WOMAN,
         FROG,
         GARDENER,
         GIRL,
@@ -96,13 +104,16 @@ public final class Person extends PathfinderMob {
         MEASURER,
         MERCHANT,
         MIDDLE_ONE,
+        NEIGHBOUR,
         NET_MENDER,
         OLDER_TWIN,
         OLD_FRIEND,
         OLD_SINGER,
         OLD_SLOTH,
         OLD_WOMAN,
+        QUILT_WOMAN,
         ROPE_CHILD,
+        SEAMSTRESS,
         SEEKER,
         SICK_PLAYER,
         SINGER,
@@ -116,6 +127,7 @@ public final class Person extends PathfinderMob {
         YOUNGER_TWIN,
         YOUNGEST;
 
+        private static final Set<Who> BURNED_OUT = EnumSet.of(BELL_RINGER, CANVAS_MAN, CARPENTER, FLAG_CHILD, FLOUR_WOMAN, QUILT_WOMAN, SEAMSTRESS);
         private static final Set<Who> FISHERS = EnumSet.of(BOATBUILDER, CHILD, COOK, FISHERMAN, FISHERWOMAN, MEASURER, NET_MENDER, OLDER_TWIN, YOUNGER_TWIN);
         private static final Set<Who> FROST_FOLK = EnumSet.of(EMBROIDERER, GARDENER, SEEKER, SNOW_BOY, SNOW_GIRL, SOUP_WOMAN, WOODCUTTER);
         private static final Set<Who> PLAYERS = EnumSet.of(BARD, KNIGHT_PLAYER, LEADING_LADY, SICK_PLAYER);
@@ -123,7 +135,7 @@ public final class Person extends PathfinderMob {
         private static final Set<Who> SINGERS = EnumSet.of(DRUMMER, FATHER, GIRL, OLD_SINGER, SINGER);
 
         public boolean child() {
-            return this == CHILD || this == GIRL || this == ROPE_CHILD || this == SNOW_BOY || this == SNOW_GIRL || runsAway();
+            return this == CHILD || this == FLAG_CHILD || this == GIRL || this == ROPE_CHILD || this == SNOW_BOY || this == SNOW_GIRL || runsAway();
         }
 
         public boolean embroiders() {
@@ -144,6 +156,10 @@ public final class Person extends PathfinderMob {
 
         public boolean plays() {
             return PLAYERS.contains(this);
+        }
+
+        public boolean rebuilds() {
+            return BURNED_OUT.contains(this);
         }
 
         public boolean revels() {
@@ -216,7 +232,7 @@ public final class Person extends PathfinderMob {
     }
 
     private boolean untouchable() {
-        return who() == Who.LIBRARIAN || who() == Who.MAYOR || who() == Who.MERCHANT || who() == Who.OLD_FRIEND || who() == Who.OLD_WOMAN || who() == Who.WAYFARER || level() instanceof ServerLevel level && Guests.hosted(level, this) || who().embroiders() || who().fishes() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
+        return who() == Who.COUNTING_MAN || who() == Who.LIBRARIAN || who() == Who.MAYOR || who() == Who.MERCHANT || who() == Who.NEIGHBOUR || who() == Who.OLD_FRIEND || who() == Who.OLD_WOMAN || who() == Who.WAYFARER || level() instanceof ServerLevel level && Guests.hosted(level, this) || who().embroiders() || who().fishes() || who().rebuilds() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
     }
 
     public void watch(Player player) {
@@ -233,6 +249,9 @@ public final class Person extends PathfinderMob {
     }
 
     public void leave(Vec3 towards, boolean running) {
+        if (level() instanceof ServerLevel level) {
+            Acquaintances.goes(level.getServer(), this);
+        }
         leaving = true;
         frightened = running;
         away = new Vec3(towards.x, 0, towards.z).normalize();
@@ -243,6 +262,9 @@ public final class Person extends PathfinderMob {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level() instanceof ServerLevel level && !leaving && tickCount % Acquaintances.LOOKS_TICKS == 0) {
+            Acquaintances.moves(level.getServer(), this);
+        }
         if (level().isClientSide() || !leaving) {
             return;
         }
@@ -261,7 +283,9 @@ public final class Person extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor && !leaving && !Guests.greets(this, visitor)) {
             switch (who()) {
+                case BELL_RINGER, CANVAS_MAN, CARPENTER, FLAG_CHILD, FLOUR_WOMAN, QUILT_WOMAN, SEAMSTRESS -> Townspeople.greet(this, visitor);
                 case CAPTAIN, FROG, OLD_SLOTH, ROPE_CHILD, WATCHER -> Revels.greet(this, visitor);
+                case COUNTING_MAN, NEIGHBOUR -> Counting.greet(this, visitor);
                 case DESERTER, STRANGER -> Scenes.greet(this, visitor);
                 case ELDEST, MIDDLE_ONE, YOUNGEST -> Runaways.greet(this, visitor);
                 case EMBROIDERER, GARDENER, SEEKER, SNOW_BOY, SNOW_GIRL, SOUP_WOMAN, WOODCUTTER -> Tales.greet(this, visitor);

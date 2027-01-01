@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.talk;
 
 import io.github.roman16.wayfarer.Balance;
+import io.github.roman16.wayfarer.dragon.Truth;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
@@ -10,6 +11,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +20,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public final class Talk {
+    private static final String HONEST = ".honest";
+    private static final int FIGHT_TICKS = 100;
     private static final int TICKS_A_SECOND = 20;
 
     private final Object about;
@@ -36,7 +40,7 @@ public final class Talk {
 
     private record Ask(List<Answer> answers, boolean everyone) implements Step {}
 
-    record Line(Voice by, Component text, int ticks) implements Step {}
+    record Line(Component by, int colour, Component text, int ticks) implements Step {}
 
     private record Run(Runnable what) implements Step {}
 
@@ -68,15 +72,24 @@ public final class Talk {
         return new Talk(about, server, player -> true, () -> false);
     }
 
+    public static Talk only(ServerPlayer player, Object about, BooleanSupplier gone) {
+        return new Talk(about, player.server, each -> each.getUUID().equals(player.getUUID()), gone);
+    }
+
     public static Talk at(ServerLevel level, BlockPos about, double reach) {
         return new Talk(about, level.getServer(), player -> player.level() == level && player.position().closerThan(Vec3.atCenterOf(about), reach), () -> false);
     }
 
     public static Talk by(ServerLevel level, BlockPos fire) {
         double reach = Balance.get().talk().fireBlocks();
-        Talk talk = new Talk(fire, level.getServer(), player -> player.level() == level && player.position().closerThan(Vec3.atCenterOf(fire), reach), () -> false);
+        Talk talk = new Talk(fire, level.getServer(), player -> player.level() == level && player.position().closerThan(Vec3.atCenterOf(fire), reach) && !fights(player), () -> false);
         talk.yields = true;
         return talk;
+    }
+
+    public static boolean fights(ServerPlayer player) {
+        boolean strikes = player.getLastHurtMob() != null && player.tickCount - player.getLastHurtMobTimestamp() < FIGHT_TICKS;
+        return strikes || player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() < FIGHT_TICKS;
     }
 
     boolean yields() {
@@ -84,9 +97,11 @@ public final class Talk {
     }
 
     public Talk say(Voice by, String key, Object... with) {
-        Component text = Component.translatable(key, with);
+        boolean honest = by == Voice.WAYFARER && Truth.of(server).known();
+        Voice speaker = honest ? Voice.DRAGON : by;
+        Component text = Component.translatable(honest && Language.getInstance().has(key + HONEST) ? key + HONEST : key, with);
         Balance.Talk balance = Balance.get().talk();
-        steps.add(new Line(by, text, Math.max(balance.leastTicks(), text.getString().length() * TICKS_A_SECOND / balance.charactersPerSecond())));
+        steps.add(new Line(speaker.named(server), speaker.colour(), text, Math.max(balance.leastTicks(), text.getString().length() * TICKS_A_SECOND / balance.charactersPerSecond())));
         return this;
     }
 
@@ -114,7 +129,7 @@ public final class Talk {
         return reach;
     }
 
-    Object about() {
+    public Object about() {
         return about;
     }
 

@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.trip;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.burned.Townspeople;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.people.Rider;
@@ -142,8 +143,12 @@ public final class Runaways {
     public static void greet(Person child, ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Trip trip = Trip.of(player.server);
+        if (trip.said("cellar.freed")) {
+            Townspeople.greet(child, player);
+            return;
+        }
         Optional<Trip.Station> station = trip.station(Trip.Kind.CELLAR);
-        if (Talks.about(child) || station.isEmpty() || trip.said("cellar.freed")) {
+        if (Talks.about(child) || station.isEmpty()) {
             return;
         }
         List<Person> children = all(level, station.get().at());

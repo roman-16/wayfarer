@@ -25,7 +25,7 @@ public final class PassingDragon extends Entity {
     private static final double CLIMB = 0.6;
     private static final double SPAN = 6;
     private static final int AWAKE_CHUNKS = 3;
-    private static final int AWAKE_TICKS = 10;
+    static final int AWAKE_TICKS = 10;
     private static final int CHUNK = 16;
     private static final int DIVE_BLOCKS = 96;
     private static final int EDGE_CHUNKS = 2;
@@ -37,6 +37,8 @@ public final class PassingDragon extends Entity {
     private double reach;
     private Vec3 way = new Vec3(0, 0, 1);
     private Vec3 over = Vec3.ZERO;
+    private boolean greets;
+    private boolean past;
     private boolean seen;
     private boolean burned;
     private Runnable passed = () -> {};
@@ -56,8 +58,14 @@ public final class PassingDragon extends Entity {
         dragon.reach = Mth.clamp((level.getServer().getPlayerList().getViewDistance() - EDGE_CHUNKS) * CHUNK, LEAST_BLOCKS, balance.flightBlocks());
         Vec3 from = over.subtract(way.scale(dragon.reach));
         dragon.moveTo(from.x, over.y + balance.flightHeight(), from.z, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 0);
-        dragon.awake(level);
+        awake(level, dragon.chunkPosition());
         level.addFreshEntity(dragon);
+        return dragon;
+    }
+
+    public static PassingDragon greet(ServerLevel level, Vec3 over, Vec3 way, Runnable passed) {
+        PassingDragon dragon = fly(level, over, way, passed);
+        dragon.greets = true;
         return dragon;
     }
 
@@ -68,8 +76,7 @@ public final class PassingDragon extends Entity {
         dragon.low = low;
     }
 
-    private void awake(ServerLevel level) {
-        ChunkPos chunk = chunkPosition();
+    static void awake(ServerLevel level, ChunkPos chunk) {
         level.getChunkSource().addRegionTicket(TICKET, chunk, AWAKE_CHUNKS, chunk);
     }
 
@@ -101,11 +108,11 @@ public final class PassingDragon extends Entity {
             return;
         }
         if (tickCount % AWAKE_TICKS == 0) {
-            awake(level);
+            awake(level, chunkPosition());
         }
         Balance.Dragon balance = Balance.get().dragon();
         double along = along();
-        if (!seen && along > -DIVE_BLOCKS && along < 0) {
+        if (!seen && !greets && along > -DIVE_BLOCKS && along < 0) {
             seen = !below(level).isEmpty();
             if (seen) {
                 level.playSound(null, BlockPos.containing(over), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 5, 0.8f);
@@ -122,8 +129,12 @@ public final class PassingDragon extends Entity {
             burned = true;
             burn(level, balance);
         }
-        if (along >= 0) {
+        if (along >= 0 && !past) {
+            past = true;
             passed.run();
+            if (greets) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6, 1);
+            }
         }
         if (along > reach) {
             discard();

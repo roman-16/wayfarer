@@ -62,6 +62,13 @@ public final class Village extends SavedData {
         }
     }
 
+    public enum Plea {
+        NONE,
+        BURNED,
+        SMALL,
+        TOWER
+    }
+
     public static Village of(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
     }
@@ -306,6 +313,20 @@ public final class Village extends SavedData {
 
     boolean burned() {
         return burned;
+    }
+
+    public Plea plea(boolean met) {
+        if (!met || !made || content && !burned) {
+            return Plea.NONE;
+        }
+        return burned ? Plea.BURNED : size == Size.TOWER ? Plea.TOWER : Plea.SMALL;
+    }
+
+    public void waits(long dayTime) {
+        if (size == Size.TOWER && !burned && burnsOn >= 0) {
+            burnsOn = dayTime / Level.TICKS_PER_DAY + NIGHTS;
+            setDirty();
+        }
     }
 
     void burns() {

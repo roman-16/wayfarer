@@ -25,6 +25,7 @@ public final class Mayor {
     static final int STONES = 64;
     private static final String AGREEMENT = "agreement";
     private static final String OWN = "village.own";
+    private static final String WARNED = "dragon.warned";
     private static final int HEARD_BLOCKS = 12;
 
     private final ServerLevel level;
@@ -164,6 +165,9 @@ public final class Mayor {
         answers.add(answer("bigger", () -> sure("bigger")));
         if (trip.said(AGREEMENT)) {
             answers.add(answer("agreement", () -> sure("agreement." + key(village.size()))));
+        }
+        if (trip.said(WARNED)) {
+            answers.add(answer("dragon", () -> sure("dragon." + (village.size() == Size.TOWER ? "tower" : "small"))));
         }
         talk.ask(answers.toArray(Answer[]::new));
     }

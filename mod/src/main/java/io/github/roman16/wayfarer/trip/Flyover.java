@@ -4,7 +4,11 @@ import com.mojang.logging.LogUtils;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
+import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.region.Regions;
+import io.github.roman16.wayfarer.talk.Talk;
+import io.github.roman16.wayfarer.talk.Talks;
+import io.github.roman16.wayfarer.talk.Voice;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -48,7 +52,8 @@ final class Flyover {
     static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         Trip trip = Trip.of(server);
-        if (!trip.begun() || Regions.done(server) > 0) {
+        boolean known = Truth.of(server).known();
+        if (!trip.begun() || Regions.done(server) > 0 && !known) {
             return;
         }
         ServerLevel level = server.overworld();
@@ -57,9 +62,9 @@ final class Flyover {
             if (--coming == 0) {
                 Vec3 over = Optional.ofNullable(level.getPlayerByUUID(watched)).map(Player::position).orElse(seenAt);
                 LOGGER.info("the dragon flies over {}", BlockPos.containing(over).toShortString());
-                flying = PassingDragon.fly(level, over, way, trip::dragonFlies);
+                flying = known ? PassingDragon.greet(level, over, way, () -> passes(server, trip)) : PassingDragon.fly(level, over, way, trip::dragonFlies);
             }
-        } else if (!trip.dragonFlown() && (flying == null || flying.isRemoved()) && server.getTickCount() % CHECK_TICKS == 0) {
+        } else if ((known ? level.getGameTime() >= trip.passesAgain() : !trip.dragonFlown()) && (flying == null || flying.isRemoved()) && server.getTickCount() % CHECK_TICKS == 0) {
             watched(level, trip).ifPresent(player -> {
                 coming = Balance.get().dragon().warningSeconds() * TICKS_A_SECOND;
                 double angle = level.getRandom().nextDouble() * Math.PI * 2;
@@ -67,6 +72,14 @@ final class Flyover {
                 watched = player.getUUID();
                 seenAt = player.position();
             });
+        }
+    }
+
+    private static void passes(MinecraftServer server, Trip trip) {
+        trip.passed(server.overworld().getGameTime() + (long) Balance.get().dragon().passesDays() * Level.TICKS_PER_DAY);
+        if (!trip.said("dragon.passed") && !Talks.about(Voice.WAYFARER)) {
+            trip.say("dragon.passed");
+            Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.DRAGON, "dragon.wayfarer.passed"));
         }
     }
 

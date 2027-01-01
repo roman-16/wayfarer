@@ -33,6 +33,10 @@ The `finish` skill comes first, so this list keeps only what play alone shows. P
 | The Frost Folk | `design/regions.md` R6 in the valley: `/wayfarer trip glen` with the shard and without; whether you bring it back, whether the thaw makes you stop and look, and whether you tell her who it was |
 | Sliding | On the lake and down a snowy mountain with the shard: how it feels to steer, whether you fly off an edge on purpose, and how it sounds |
 | The sixth trip | `design/travel.md` T15 with five shards done: whether you like the mayor and help him, whether you stay up to watch them build, whether you think of the old agreement, how the night of the dragon feels in the village and from afar, whether you find out what the boar does not look out for, and whether you search the trough |
+| The burned town | `design/regions.md` R7 with five shards done, or `/wayfarer trip burned rises` and then `/wayfarer trip burned`: how the walk through the dead streets feels, whether you find out from the bell ringer what to do, whether waiting beside the bell is exciting, whether you believed the voice until it sat down beside you, and what you told it about the houses |
+| The honest dragon | `design/story.md` S13 by a fire after the truth: whether you like talking to it, what you call it, and whether the evenings with it get boring |
+| The small bell | With the burned town's shard: whether once a day is enough, and with friends whether the question when somebody calls gets in the way |
+| The seventh trip | `design/travel.md` T16 with six shards done: whether you find the sister's name by yourself, whether you look at the list afterwards, whether you work out how to separate the two sisters, how the two blades feel, and whether you understand whose nest it is |
 | The walk | Half an hour in one direction: the land keeps changing, something worth a detour shows on the horizon, and open country lies between two places |
 | The shore | Bays, sounds and islets, never a round edge; past it open sea to the horizon with nothing hanging over it |
 | Far view | The land goes on to the horizon with no seam between the near and the far land, on a server as alone |

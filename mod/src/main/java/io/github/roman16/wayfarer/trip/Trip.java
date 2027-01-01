@@ -59,7 +59,10 @@ public final class Trip extends SavedData {
         FRIEND,
         GIANT,
         SMITHY,
-        VILLAGE;
+        VILLAGE,
+        COUNT,
+        SISTERS,
+        NEST;
 
         private static final List<Kind> FIRST = List.of(TOWER, BRIDGE, GRAVE);
         private static final List<Kind> SECOND = List.of(STAGE, RAVEN);
@@ -67,7 +70,8 @@ public final class Trip extends SavedData {
         private static final List<Kind> FOURTH = List.of(CELLAR, DRAWING, ARCHER);
         private static final List<Kind> FIFTH = List.of(AGREEMENT, GIANT, FRIEND);
         private static final List<Kind> SIXTH = List.of(SMITHY, VILLAGE);
-        private static final List<List<Kind>> WALKS = List.of(FIRST, SECOND, THIRD, FOURTH, FIFTH, SIXTH);
+        private static final List<Kind> SEVENTH = List.of(COUNT, SISTERS, NEST);
+        private static final List<List<Kind>> WALKS = List.of(FIRST, SECOND, THIRD, FOURTH, FIFTH, SIXTH, SEVENTH);
 
         static List<Kind> onWalk(int walk, boolean read) {
             return Stream.concat(read ? Stream.of(EMBERS) : Stream.empty(), WALKS.stream().limit(walk + 1L).flatMap(List::stream)).toList();
@@ -88,6 +92,7 @@ public final class Trip extends SavedData {
     private Evening evening = Evening.TALKING;
     private Hunt hunt = Hunt.WAITING;
     private boolean man;
+    private long passesAgain;
     private BlockPos quietFire = BlockPos.ZERO;
     private long quietUntil;
     private BlockPos setOut = BlockPos.ZERO;
@@ -108,6 +113,7 @@ public final class Trip extends SavedData {
         trip.evening = Evening.valueOf(tag.getString("evening"));
         trip.hunt = Hunt.valueOf(tag.getString("hunt"));
         trip.man = tag.getBoolean("man");
+        trip.passesAgain = tag.getLong("passes_again");
         trip.quietFire = NbtUtils.readBlockPos(tag, "quiet_fire").orElse(BlockPos.ZERO);
         trip.quietUntil = tag.getLong("quiet_until");
         trip.setOut = NbtUtils.readBlockPos(tag, "set_out").orElse(trip.begin);
@@ -143,6 +149,7 @@ public final class Trip extends SavedData {
         tag.putString("evening", evening.name());
         tag.putString("hunt", hunt.name());
         tag.putBoolean("man", man);
+        tag.putLong("passes_again", passesAgain);
         tag.put("quiet_fire", NbtUtils.writeBlockPos(quietFire));
         tag.putLong("quiet_until", quietUntil);
         tag.put("set_out", NbtUtils.writeBlockPos(setOut));
@@ -263,6 +270,15 @@ public final class Trip extends SavedData {
 
     void man(boolean there) {
         man = there;
+        setDirty();
+    }
+
+    long passesAgain() {
+        return passesAgain;
+    }
+
+    void passed(long again) {
+        passesAgain = again;
         setDirty();
     }
 

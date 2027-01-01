@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.trip;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.roman16.wayfarer.Things;
+import io.github.roman16.wayfarer.burned.Cinders;
 import io.github.roman16.wayfarer.coast.Cliffs;
 import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.desert.Sands;
@@ -57,6 +58,7 @@ public final class Jump {
         trip.then(Commands.literal("inside").then(Commands.argument("x", IntegerArgumentType.integer(0, Inside.LONG))
                 .executes(context -> Sands.inside(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "x")))));
         trip.then(Mayors.into(Commands.literal("village")));
+        trip.then(Cinders.into(Commands.literal("burned")));
         trip.then(Commands.literal("oasis").then(Commands.argument("stage", IntegerArgumentType.integer(1, 4))
                 .executes(context -> Sands.village(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "stage")))));
         trip.then(Commands.literal("wolf").executes(context -> {
@@ -80,6 +82,7 @@ public final class Jump {
         trip.then(Commands.literal("room").then(Commands.argument("room", IntegerArgumentType.integer(1, 5))
                 .executes(context -> Paths.room(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "room")))));
         trip.then(Commands.literal("rebuild").executes(context -> Paths.again(context.getSource()))
+                .then(Commands.literal("burned").executes(context -> Cinders.again(context.getSource())))
                 .then(Commands.literal("library").executes(context -> Ridges.again(context.getSource())))
                 .then(Commands.literal("snow").executes(context -> Drifts.again(context.getSource())))
                 .then(Commands.literal("village").executes(context -> Mayors.again(context.getSource()))));
@@ -118,7 +121,7 @@ public final class Jump {
             for (Trip.Kind kind : Trip.Kind.values()) {
                 state.station(kind).ifPresent(station -> line.append(", ").append(kind).append(' ').append(station.at().toShortString()).append(station.raised() ? "" : " not yet"));
             }
-            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).append(", ").append(Cliffs.where(context.getSource().getServer())).append(", ").append(Paths.where(context.getSource().getServer())).append(", ").append(Ridges.where(context.getSource().getServer())).append(", ").append(Drifts.where(context.getSource().getServer())).append(", ").append(Mayors.where(context.getSource().getServer())).toString());
+            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).append(", ").append(Cliffs.where(context.getSource().getServer())).append(", ").append(Paths.where(context.getSource().getServer())).append(", ").append(Ridges.where(context.getSource().getServer())).append(", ").append(Drifts.where(context.getSource().getServer())).append(", ").append(Mayors.where(context.getSource().getServer())).append(", ").append(Cinders.where(context.getSource().getServer())).toString());
         }));
         return trip;
     }

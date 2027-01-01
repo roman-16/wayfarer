@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.talk;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.people.Acquaintances;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -97,11 +98,12 @@ public final class Talks {
     }
 
     public static void narrate(List<ServerPlayer> players, String key) {
-        Heard line = new Heard(Voice.NARRATOR.named(), Voice.NARRATOR.colour(), Component.translatable(key), NARRATED_TICKS);
+        Heard line = new Heard(Component.empty(), Voice.NARRATOR.colour(), Component.translatable(key), NARRATED_TICKS);
         players.forEach(player -> PacketDistributor.sendToPlayer(player, line));
     }
 
     static void hear(Talk talk, Talk.Line line) {
+        Acquaintances.speaks(talk.server(), talk);
         talk.audience().forEach(player -> PacketDistributor.sendToPlayer(player, heard(line)));
     }
 
@@ -137,7 +139,7 @@ public final class Talks {
     }
 
     private static Heard heard(Talk.Line line) {
-        return new Heard(line.by().named(), line.by().colour(), line.text(), line.ticks());
+        return new Heard(line.by(), line.colour(), line.text(), line.ticks());
     }
 
     private static void close(Talk talk, UUID id) {

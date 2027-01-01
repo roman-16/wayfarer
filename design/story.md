@@ -140,6 +140,14 @@ Each shard's land, people and way in are in `regions.md`.
 
 ### S13 After the truth
 
+- **Its name.** The voice has dodged the question before, and now it answers. The player can give it a name from a few it is offered, and from then on that name stands before everything it says, to the last evening. Who gives none goes on with *The dragon*.
+
+  ```text
+  1  What's your real name?
+  <The dragon> I had one. There's nobody left who knows it.
+  1  Then I'll call you Ember.
+  ```
+
 - Once the player knows, the dragon stays with them, since it cannot leave, and stops pretending. It answers what it is asked, and says to their face why it still wants the last shards.
 
   ```text
@@ -159,9 +167,9 @@ Each shard's land, people and way in are in `regions.md`.
   <The dragon> Ask me when the horizon is dark.
   ```
 
-- **Edge cases:** one more shard than the castle's may still be open when the truth comes, and the honest dragon walks along to both; its flights go on, and from now on it only roars when it passes over the player.
+- **Edge cases:** one more shard than the castle's may still be open when the truth comes, and the honest dragon walks along to both; its flights go on, one every few days, and from now on it only roars when it passes over the player; what it says at a shard still open is its own again, and no longer a reason it has made up; the name is given once and for the whole team, by the first answer.
 
-**Why:** The player decides about the dragon at the end, so they need time with it as itself. An enemy who only insults its companion gets tiring, and one who falls silent stays a stranger.
+**Why:** The player decides about the dragon at the end, so they need time with it as itself. An enemy who only insults its companion gets tiring, and one who falls silent stays a stranger. Whoever draws their sword on the last evening fights somebody they have named.
 
 ### S15 Why the dragon burns towns
 
@@ -202,7 +210,7 @@ Each shard's land, people and way in are in `regions.md`.
 
 - After "Be quiet" it leaves the player in peace until the next fire.
 - It remembers how it is treated over the whole game, and only who treated it well can become its eyes at the end (S8).
-- **Edge cases:** in a team the first answer counts for everyone, "Be quiet" too; a talk the player walks away from goes on at the next fire; in the burned town it speaks even when it was told to be quiet, so nobody misses the truth; there and at the castle the player can answer it on the spot, without a fire.
+- **Edge cases:** in a team the first answer counts for everyone, "Be quiet" too; a talk the player walks away from goes on at the next fire; whoever is in a fight is not spoken to, and a talk they were in waits until it is over; in the burned town it speaks even when it was told to be quiet, so nobody misses the truth; there and at the castle the player can answer it on the spot, without a fire.
 
 **Why:** Someone who has walked along for hours should be answerable, above all once the player knows who it is. Keeping the talks to the fire leaves the walks quiet and gives the evening a reason.
 

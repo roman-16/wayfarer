@@ -69,7 +69,7 @@ How a player finds their way across the island, and what a trip is made of.
   | Jungle | Swinging across gorges, with a rope that holds on every tree and every rock |
   | Mountains | Gliding: jump again in the air and hold it |
   | Snow | Sliding: sneak while running on snow or ice |
-  | Burned town | The call: struck like a bell, it lets friends come to the player's fire from any distance, and brings a player alone back to their last fire |
+  | Burned town | The call: a small bell that brings friends to the player's fire, or the player back to their last one, once a day |
   | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
 
 - The forest's gift begins once the shard is out of the mine, so the way up stays dark, and the desert's once the worm sleeps.
@@ -83,6 +83,15 @@ How a player finds their way across the island, and what a trip is made of.
 - **Edge cases of the rope:** it catches on blocks and never on the sky, on water or on creatures; it catches whoever is falling, and whoever lets go at the wrong moment falls as after any jump; when the block it holds on is broken, or the player is hurt so badly that they die, sits down on something or leaves the game, it comes loose; whoever loses theirs gets another from the child; a shard left behind leaves a rope that holds only in the temple; friends see each other's ropes.
 - **Gliding** works anywhere once the shard is taken. The player presses jump again in the air and holds it, and the cloak spreads. They float forward calmly, about four blocks for every block they sink, and steer by looking; let go, they drop. It never climbs, needs no item, and landing from a glide does not hurt. High in the mountains the gusts carry a glider off course.
 - **Edge cases of gliding:** it starts from any jump, fall or swing on the rope with more than a block and a half of air below; it ends in water, on the ground, against a wall, on a horse and with vanilla's elytra worn, which works as it always does; whoever lets go too high falls as after any fall; a shard left behind teaches nobody to glide; friends see each other's cloaks spread.
+- **The call** is a small bell made of what is left of the big one, one for each player. Rung beside a burning campfire, it asks every friend, from any distance, whether they come. Rung away from a fire, it brings the player back to their last one after five seconds of standing still. Then it stays silent until the next morning, for each player on their own.
+
+  ```text
+  Ansel is calling. Come?
+  1  I'm coming.
+  2  Not now.
+  ```
+
+- **Edge cases of the call:** whoever moves or is hurt in the five seconds stays where they are, and the bell is not used up; a fire that has gone out still brings its player back beside it, as after dying (T7); a friend's "Not now" costs nobody anything; a shard left behind leaves no bell.
 - **Edge cases:** no region needs another shard's gift, since any order must work; a gift belongs to the whole team, whoever took the shard; a shard left behind gives nothing; a friend who is called chooses whether to come.
 
 **Why:** The sixth trip is another experience than the first because the player moves differently, and two worlds played in different orders differ too. A tool learned in the temple does the same everywhere afterwards, and a rope that needs something real to hold on makes the player look at trees and rocks.
@@ -244,6 +253,25 @@ Three things of its own again. What was missed on the walks before still comes.
 - **Edge cases:** stone may be brought in several trips and by everyone; a donkey that is lost waits where she ran to; a lost last stone is replaced, and any other block in the gap counts too; half helped, the village waits as it is; whoever sleeps near the village in the third night is woken by the first roar, and whoever is far away hears that something roared three times and finds it burned; nothing happens to the mayor, the merchant and the villagers; in a team the first answer counts and anyone can lay the stone; the boar lets go of whoever runs far enough, goes back to the field and heals, and has more health the more players come; the lance and the tip exist once.
 
 **Why:** Who has read that there was an agreement now reads how it ended, right before the truth about the voice can come. A village that changes with every visit shows the player what they have done, and it asks them in small, friendly steps the question the lord of the castle has answered for himself. After a giant that is climbed, a fight about the right moment is something new.
+
+### T16 The seventh trip
+
+Three things of its own again. What was missed on the walks before still comes.
+
+- **The man who counts** counts the houses of his village every morning. Today one is missing, and nobody but him remembers it. The doors along its one street are numbered from 1 to 12, and there is no 7: in its place is a hole, cut clean (`story.md`, S19), with half a garden bench at its edge. He is beginning to forget too and no longer knows his sister's name. The player finds it, half of it on the bench and the whole of it in his old lists, and says it to him. Once the player knows whose voice it is, the dragon speaks of such a hole for the first time, here or at the meadow's (T12), and is afraid.
+
+  ```text
+  <Man> Eleven. Yesterday there were twelve. My sister lived in the twelfth.
+  ```
+
+  His list stays with whoever believes him, and from then on it writes itself: everybody the player has met, where they live now and how far it is, and a line through whoever nobody else remembers.
+
+- **The two sisters** fight as one: one blocks, the other strikes, and when one falls, the other becomes faster. They hold an old toll gate at the road and wait until somebody draws a weapon. They are beaten by being separated: whoever cuts the rope in the gateway drops the portcullis between them for a few breaths, and a door, a river or friends do too. The younger says so herself: "And hands off the rope." Neither dies. Whoever is beaten sits down and grumbles, and at the end they hand over their blades themselves. Two short blades stay, one for each hand, and with them the player fights as the two did: one catches a blow, and a strike right after it hits three times as hard. They leave no hand free for a shield.
+- **The empty nest** lies high up on a rock: old eggshells as big as barrels, in which nothing has hatched for a long time. Four are closed and cold, one is open from the inside. On the rock are claw marks, each a little higher than the one before, as parents mark a child's height on a door frame. Whoever it was, it was the last one. A bowl of eggshell stays, whose soup never runs out.
+
+**Why:** The walk may lie before the truth or after it, and each of the three reads differently on either side: the missing house is a riddle or something the dragon fears, and the nest is a find or somebody's. The fever and the stone circle come on the last walk, where the dragon surely walks along as itself and hears how the child breathes, and where the empty ninth place stands right before the ninth beam. After seven trips the player knows many people all over the island, so a list of them is worth most now.
+
+- **Edge cases:** who does not believe the man can come back to him on any other morning, and a wrong name costs nothing; the sisters let go of whoever runs far enough, go back to their gate, raise the portcullis and heal, and have more health the more players come; creative players are left alone; the list, the blades and the bowl exist once; a person on the list who has moved is found where they live now.
 
 ## Open
 

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "wayfarer:item/short_blade"
+  },
+  "overrides": [
+    {
+      "model": "wayfarer:item/short_blade_blocking",
+      "predicate": {
+        "minecraft:blocking": 1
+      }
+    }
+  ]
+}

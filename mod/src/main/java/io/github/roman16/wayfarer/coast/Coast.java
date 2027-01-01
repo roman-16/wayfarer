@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.coast;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.region.Region;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -251,6 +252,10 @@ public final class Coast extends Region {
 
     boolean moved(Family family) {
         return home(family).filter(home -> !home.built()).isPresent();
+    }
+
+    public boolean adrift(Who who) {
+        return who.fishes() && taken() && !moved(Family.of(who));
     }
 
     public boolean builds() {

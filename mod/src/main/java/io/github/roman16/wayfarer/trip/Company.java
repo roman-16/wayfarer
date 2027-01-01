@@ -1,7 +1,9 @@
 package io.github.roman16.wayfarer.trip;
 
+import io.github.roman16.wayfarer.burned.Confession;
 import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
+import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talk;
@@ -64,15 +66,16 @@ public final class Company {
             Talks.start((taken ? talk.say(Voice.WAYFARER, "voice.wayfarer.one").say(Voice.WAYFARER, "voice.wayfarer.gasp") : talk.say(Voice.WAYFARER, "voice.wayfarer.left")).then(() -> trip.say(FIRST)));
             return;
         }
-        if (!trip.said(SIXTH) && regions.stream().filter(Region::gift).count() > 5) {
+        boolean counts = !Truth.of(server).known();
+        if (counts && !trip.said(SIXTH) && regions.stream().filter(Region::gift).count() > 5) {
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.six").then(() -> List.of(SECOND, THIRD, FOURTH, FIFTH, SIXTH).forEach(trip::say)));
             return;
         }
-        if (!trip.said(FIFTH) && regions.stream().filter(Region::gift).count() > 4) {
+        if (counts && !trip.said(FIFTH) && regions.stream().filter(Region::gift).count() > 4) {
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.five").then(() -> List.of(SECOND, THIRD, FOURTH, FIFTH).forEach(trip::say)));
             return;
         }
-        if (!trip.said(FOURTH) && regions.stream().filter(Region::gift).count() > 3) {
+        if (counts && !trip.said(FOURTH) && regions.stream().filter(Region::gift).count() > 3) {
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.four").then(() -> {
                 trip.say(SECOND);
                 trip.say(THIRD);
@@ -80,14 +83,14 @@ public final class Company {
             }));
             return;
         }
-        if (!trip.said(THIRD) && regions.stream().filter(Region::gift).count() > 2) {
+        if (counts && !trip.said(THIRD) && regions.stream().filter(Region::gift).count() > 2) {
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.three").then(() -> {
                 trip.say(SECOND);
                 trip.say(THIRD);
             }));
             return;
         }
-        if (!trip.said(SECOND) && regions.stream().filter(Region::gift).count() > 1) {
+        if (counts && !trip.said(SECOND) && regions.stream().filter(Region::gift).count() > 1) {
             Talks.start(Talk.everywhere(Voice.WAYFARER, server).say(Voice.WAYFARER, "voice.wayfarer.two").then(() -> trip.say(SECOND)));
             return;
         }
@@ -101,7 +104,18 @@ public final class Company {
         ServerLevel level = player.serverLevel();
         Trip trip = Trip.of(player.server);
         Forest forest = Forest.of(player.server);
+        if (Talk.fights(player)) {
+            return;
+        }
+        if (Truth.of(player.server).known()) {
+            Confidences.sit(player, fire);
+            return;
+        }
         boolean hers = OldWoman.moment(level, forest) && forest.home().filter(home -> home.middle().closerThan(fire, HER_BLOCKS)).isPresent();
+        if (Confession.owed(player.server) && !Talks.hears(player)) {
+            Talks.start(Confession.slips(player.server, Talk.by(level, fire)));
+            return;
+        }
         if (!trip.said(FIRST) || !asksMore(player.server, trip) || hers || Talks.byAFire() || Talks.hears(player) || trip.quiet(fire, level.getGameTime())) {
             return;
         }
@@ -113,7 +127,7 @@ public final class Company {
         Talks.start(ask(level, trip, fire, talk));
     }
 
-    private static Optional<Region> open(MinecraftServer server) {
+    static Optional<Region> open(MinecraftServer server) {
         return Regions.all(server).stream().filter(region -> region.shardSeen() && !region.done()).findFirst();
     }
 

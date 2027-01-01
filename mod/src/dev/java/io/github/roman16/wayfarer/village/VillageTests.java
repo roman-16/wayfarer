@@ -6,6 +6,7 @@ import static io.github.roman16.wayfarer.trip.Stage.offered;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.burned.BurnedTown.Houses;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.talk.Talks;
@@ -246,6 +247,29 @@ public final class VillageTests {
             helper.assertTrue(town.village.burned() && town.chimneys() == 96, "it has not burned");
             helper.succeed();
         }));
+    }
+
+    @GameTest(template = "empty", batch = "village_asked_for", timeoutTicks = LONG)
+    public static void onceTheTruthIsKnownTheDragonWaitsThreeMoreNightsAndTheMayorBelievesIt(GameTestHelper helper) {
+        Town town = new Town(helper, Stage.AFTERNOON, Direction.NORTH, Size.TOWER);
+        BlockPos fire = town.stage.middle.offset(100, 1, 0);
+        town.stage.level.setBlockAndUpdate(fire, Blocks.CAMPFIRE.defaultBlockState());
+        ServerPlayer player = town.player("Ansel", Vec3.atBottomCenterOf(fire.east(2)));
+        List.of("voice.first", "village.met.small").forEach(town.stage.trip::say);
+        town.stage.truth.know();
+        town.stage.burned.tell(Houses.TWENTY, 0);
+        town.stage.level.setDayTime(Level.TICKS_PER_DAY * 2L + Stage.AFTERNOON);
+        town.says(player, "dragon.wayfarer.ask.village", "dragon.wayfarer.ask.smoke", "dragon.wayfarer.ask.enough");
+        town.stage.when(() -> heard(player).contains("dragon.wayfarer.enough"), () -> {
+            helper.assertTrue(heard(player).contains("dragon.wayfarer.village.tower"), "it does not say what would help");
+            helper.assertTrue(!town.village.doomed(Level.TICKS_PER_DAY * 4L + Stage.NIGHT) && town.village.doomed(Level.TICKS_PER_DAY * 5L + Stage.NIGHT), "it does not wait three nights");
+            player.setPos(town.byTheDesk());
+            town.says(player, ASK + "down", ASK + "dragon", ASK + "stay");
+        });
+        town.stage.when(town.village::lowers, () -> {
+            helper.assertTrue(heard(player).contains("mayor.wayfarer.dragon.tower") && !town.village.doomed(Level.TICKS_PER_DAY * 9L + Stage.NIGHT), "he does not listen, or the dragon still comes");
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = "village_talked_out", timeoutTicks = LONG)
