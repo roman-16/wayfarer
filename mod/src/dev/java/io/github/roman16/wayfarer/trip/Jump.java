@@ -9,8 +9,10 @@ import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.jungle.Paths;
 import io.github.roman16.wayfarer.mountain.Ridges;
+import io.github.roman16.wayfarer.snow.Drifts;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
+import io.github.roman16.wayfarer.village.Mayors;
 import io.github.roman16.wayfarer.walk.DrownedKing;
 import io.github.roman16.wayfarer.walk.LostHorse;
 import java.util.Locale;
@@ -54,7 +56,8 @@ public final class Jump {
         trip.then(Commands.literal("desert").executes(context -> Sands.edge(context.getSource(), context.getSource().getPlayerOrException())));
         trip.then(Commands.literal("inside").then(Commands.argument("x", IntegerArgumentType.integer(0, Inside.LONG))
                 .executes(context -> Sands.inside(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "x")))));
-        trip.then(Commands.literal("village").then(Commands.argument("stage", IntegerArgumentType.integer(1, 4))
+        trip.then(Mayors.into(Commands.literal("village")));
+        trip.then(Commands.literal("oasis").then(Commands.argument("stage", IntegerArgumentType.integer(1, 4))
                 .executes(context -> Sands.village(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "stage")))));
         trip.then(Commands.literal("wolf").executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
@@ -77,7 +80,12 @@ public final class Jump {
         trip.then(Commands.literal("room").then(Commands.argument("room", IntegerArgumentType.integer(1, 5))
                 .executes(context -> Paths.room(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "room")))));
         trip.then(Commands.literal("rebuild").executes(context -> Paths.again(context.getSource()))
-                .then(Commands.literal("library").executes(context -> Ridges.again(context.getSource()))));
+                .then(Commands.literal("library").executes(context -> Ridges.again(context.getSource())))
+                .then(Commands.literal("snow").executes(context -> Drifts.again(context.getSource())))
+                .then(Commands.literal("village").executes(context -> Mayors.again(context.getSource()))));
+        trip.then(Commands.literal("lake").executes(context -> Drifts.lake(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("glen").executes(context -> Drifts.glen(context.getSource(), context.getSource().getPlayerOrException())));
+        trip.then(Commands.literal("den").then(Commands.argument("den", IntegerArgumentType.integer(1, 5)).executes(context -> Drifts.den(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "den")))));
         trip.then(Commands.literal("library").executes(context -> Ridges.library(context.getSource(), context.getSource().getPlayerOrException()))
                 .then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer())
                         .executes(context -> Ridges.inside(context.getSource(), context.getSource().getPlayerOrException(), new BlockPos(IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "y"), IntegerArgumentType.getInteger(context, "z"))))))));
@@ -110,7 +118,7 @@ public final class Jump {
             for (Trip.Kind kind : Trip.Kind.values()) {
                 state.station(kind).ifPresent(station -> line.append(", ").append(kind).append(' ').append(station.at().toShortString()).append(station.raised() ? "" : " not yet"));
             }
-            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).append(", ").append(Cliffs.where(context.getSource().getServer())).append(", ").append(Paths.where(context.getSource().getServer())).append(", ").append(Ridges.where(context.getSource().getServer())).toString());
+            return said(context.getSource(), line.append(", ").append(Sands.where(context.getSource().getServer())).append(", ").append(Cliffs.where(context.getSource().getServer())).append(", ").append(Paths.where(context.getSource().getServer())).append(", ").append(Ridges.where(context.getSource().getServer())).append(", ").append(Drifts.where(context.getSource().getServer())).append(", ").append(Mayors.where(context.getSource().getServer())).toString());
         }));
         return trip;
     }

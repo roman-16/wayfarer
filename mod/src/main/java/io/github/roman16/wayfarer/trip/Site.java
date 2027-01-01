@@ -1,9 +1,11 @@
 package io.github.roman16.wayfarer.trip;
 
+import io.github.roman16.wayfarer.village.Village;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -15,6 +17,7 @@ public final class Site {
     private static final int BRIDGE_BLOCKS = 32;
     private static final int CELLAR_BLOCKS = 20;
     private static final int CELLAR_STEEP = 5;
+    private static final int FIELD_BLOCKS = 24;
     private static final int FORD_BLOCKS = 16;
     private static final int GIANT_BLOCKS = 22;
     private static final int GIANT_STEEP = 5;
@@ -32,6 +35,7 @@ public final class Site {
     private static final int TOWER_STEEP = 6;
     private static final int TREES_BLOCKS = 24;
     private static final int TREES_STEEP = 9;
+    private static final int VILLAGE_BLOCKS = 48;
 
     private Site() {}
 
@@ -48,8 +52,13 @@ public final class Site {
             case KING -> taken(level, station.at(), FORD_BLOCKS).or(() -> Bridge.fits(level, station) ? Optional.empty() : Optional.of("no stream fits there"));
             case MEADOW -> refused(level, station.at(), MEADOW_BLOCKS, MEADOW_STEEP);
             case RAVEN -> refused(level, station.at(), HUT_BLOCKS, HUT_STEEP);
+            case SMITHY -> refused(level, station.at(), HUT_BLOCKS, HUT_STEEP);
             case STAGE -> refused(level, station.at(), STAGE_BLOCKS, STAGE_STEEP);
             case TOWER -> refused(level, station.at(), TOWER_BLOCKS, TOWER_STEEP);
+            case VILLAGE -> {
+                Direction front = station.facing().getOpposite();
+                yield Village.lands(station.at(), front).stream().flatMap(land -> taken(level, land, land.equals(station.at()) ? VILLAGE_BLOCKS : FIELD_BLOCKS).stream()).findFirst().or(() -> Village.refuses(level, station.at(), front));
+            }
         };
     }
 

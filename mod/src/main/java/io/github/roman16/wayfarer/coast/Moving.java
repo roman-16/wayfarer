@@ -33,6 +33,7 @@ final class Moving {
     private static final int GUEST_BLOCKS = 96;
     private static final int UNSEEN_BLOCKS = 28;
 
+    private static Optional<Found> found = Optional.empty();
     private static Optional<Lack> lacks = Optional.empty();
     private static int turn;
 
@@ -51,8 +52,14 @@ final class Moving {
         }
     }
 
+    record Found(Family family, Coast.Home home) {}
+
     static boolean begun() {
-        return lacks.isPresent();
+        return lacks.isPresent() || found.isPresent();
+    }
+
+    static Optional<Found> found() {
+        return found;
     }
 
     static Optional<Lack> lacks() {
@@ -78,6 +85,8 @@ final class Moving {
         }
         if (!coast.taken()) {
             look(level, coast, hollow);
+        } else if (found.isPresent()) {
+            found = Optional.empty();
         } else if (coast.drowned() && !coast.isSettled() && (Trip.of(server).said("coast.after") || level.getDayTime() / Level.TICKS_PER_DAY > coast.fallenDay())) {
             settle(level, coast, hollow);
         }
@@ -86,6 +95,11 @@ final class Moving {
     static void look(ServerLevel level, Coast coast, Hollow hollow) {
         Set<BlockPos> owned = List.of(Family.values()).stream().flatMap(family -> coast.home(family).stream()).map(Coast.Home::beds).flatMap(Collection::stream).collect(Collectors.toSet());
         owned.addAll(coast.strange());
+        owned.addAll(coast.refused());
+        found = found.filter(house -> whole(level, house.home()) && house.home().beds().stream().noneMatch(owned::contains) && coast.waiting().contains(house.family()));
+        if (found.isPresent()) {
+            return;
+        }
         List<BlockPos> free = beds(level, hollow).stream().filter(at -> !owned.contains(at)).toList();
         if (free.isEmpty() || coast.waiting().isEmpty()) {
             lacks = Optional.empty();
@@ -103,10 +117,23 @@ final class Moving {
             case STANDS -> comes.isPresent() ? Optional.empty() : Optional.of(house.beds().size() > 1 ? Lack.THREE : Lack.BEDS);
         };
         if (house.verdict() == House.Verdict.STANDS && comes.isPresent()) {
-            coast.house(comes.get(), new Coast.Home(house.door().orElseThrow(), house.out(), house.beds(), false));
-            level.playSound(null, house.door().get(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.5f, 1);
-            LOGGER.info("the {} move into the house at {}", comes.get(), house.door().get().toShortString());
+            found = Optional.of(new Found(comes.get(), new Coast.Home(house.door().orElseThrow(), house.out(), house.beds(), false)));
         }
+    }
+
+    static void give(ServerLevel level, Coast coast, Found house) {
+        if (!whole(level, house.home()) || !coast.waiting().contains(house.family())) {
+            return;
+        }
+        found = Optional.empty();
+        coast.house(house.family(), house.home());
+        level.playSound(null, house.home().door(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.5f, 1);
+        LOGGER.info("the {} move into the house at {}", house.family(), house.home().door().toShortString());
+    }
+
+    static void keep(Coast coast, Found house) {
+        found = Optional.empty();
+        coast.refuse(house.home().beds());
     }
 
     static boolean whole(ServerLevel level, Coast.Home home) {
@@ -139,6 +166,7 @@ final class Moving {
 
     @SubscribeEvent
     static void stopped(ServerStoppedEvent event) {
+        found = Optional.empty();
         lacks = Optional.empty();
         turn = 0;
     }

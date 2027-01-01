@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.coast;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.people.Rounds;
 import io.github.roman16.wayfarer.trip.Works;
 import java.util.List;
 import java.util.Optional;
@@ -180,7 +181,7 @@ public final class Bertha extends AbstractFish {
             }
             return;
         }
-        long time = Folk.time(level);
+        long time = Rounds.time(level);
         boolean evening = time > COMES && time < GOES;
         BlockPos at = coast.drowned() ? hollow.middle().above(5) : byTheWall(hollow);
         if (here.isEmpty() && (coast.drowned() || evening) && !level.getFluidState(at).isEmpty() && !carried(server)) {

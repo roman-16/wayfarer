@@ -24,6 +24,8 @@ import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Rider;
 import io.github.roman16.wayfarer.region.ShardBlock;
 import io.github.roman16.wayfarer.region.ShardItem;
+import io.github.roman16.wayfarer.snow.NoteBlock;
+import io.github.roman16.wayfarer.snow.Thaw;
 import io.github.roman16.wayfarer.town.ColdLanternBlock;
 import io.github.roman16.wayfarer.town.ColdTorchBlock;
 import io.github.roman16.wayfarer.town.ColdWallTorchBlock;
@@ -39,14 +41,17 @@ import io.github.roman16.wayfarer.trip.HalfStoneBlock;
 import io.github.roman16.wayfarer.trip.LongswordItem;
 import io.github.roman16.wayfarer.trip.Shards;
 import io.github.roman16.wayfarer.trip.SmallStoneBlock;
+import io.github.roman16.wayfarer.walk.BoarKing;
 import io.github.roman16.wayfarer.walk.DragonMaskItem;
 import io.github.roman16.wayfarer.walk.DrownedKing;
 import io.github.roman16.wayfarer.walk.GiantsHammerItem;
 import io.github.roman16.wayfarer.walk.HarpoonItem;
 import io.github.roman16.wayfarer.walk.HerBowItem;
 import io.github.roman16.wayfarer.walk.Hook;
+import io.github.roman16.wayfarer.walk.KnifeTipItem;
 import io.github.roman16.wayfarer.walk.LostHorse;
 import io.github.roman16.wayfarer.walk.MusicBoxItem;
+import io.github.roman16.wayfarer.walk.OldLanceItem;
 import io.github.roman16.wayfarer.walk.OldWolf;
 import io.github.roman16.wayfarer.walk.Raven;
 import io.github.roman16.wayfarer.walk.RidersCoatItem;
@@ -241,11 +246,18 @@ public final class Things {
     }, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredBlock<ShardBlock> MOUNTAINS_SHARD = BLOCKS.registerBlock("mountains_shard", properties -> new ShardBlock(properties, () -> Balance.get().beam().mountainsColour(), Librarian::touch), shard());
     public static final DeferredItem<ShardItem> MOUNTAINS_SHARD_IN_HAND = ITEMS.registerItem("mountains_shard", ShardItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredBlock<ShardBlock> SNOW_SHARD = BLOCKS.registerBlock("snow_shard", properties -> new ShardBlock(properties, () -> Balance.get().beam().snowColour(), Thaw::touch), shard());
+    public static final DeferredItem<ShardItem> SNOW_SHARD_IN_HAND = ITEMS.registerItem("snow_shard", ShardItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredBlock<NoteBlock> NOTE = BLOCKS.registerBlock("note", NoteBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noLootTable().sound(SoundType.CHERRY_WOOD).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<ScratchedStoneBlock> SCRATCHED_STONE = BLOCKS.registerBlock("scratched_stone", ScratchedStoneBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
     public static final DeferredItem<BlockItem> SCRATCHED_STONE_ITEM = ITEMS.registerSimpleBlockItem(SCRATCHED_STONE);
     public static final DeferredItem<SealItem> SEAL = ITEMS.registerItem("seal", SealItem::new);
     public static final DeferredHolder<EntityType<?>, EntityType<StoneGiant>> STONE_GIANT = ENTITIES.register("stone_giant",
             () -> EntityType.Builder.of(StoneGiant::new, MobCategory.MISC).sized(3.4f, 8.6f).eyeHeight(7.4f).fireImmune().clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("stone_giant"));
+    public static final DeferredHolder<EntityType<?>, EntityType<BoarKing>> BOAR_KING = ENTITIES.register("boar_king",
+            () -> EntityType.Builder.of(BoarKing::new, MobCategory.MISC).sized(1.9f, 2.3f).eyeHeight(1.5f).clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("boar_king"));
+    public static final DeferredItem<KnifeTipItem> KNIFE_TIP = ITEMS.registerItem("knife_tip", KnifeTipItem::new);
+    public static final DeferredItem<OldLanceItem> OLD_LANCE = ITEMS.registerItem("old_lance", OldLanceItem::new);
     public static final DeferredBlock<TelescopeBlock> TELESCOPE = BLOCKS.registerBlock("telescope", TelescopeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(LAMP_STRENGTH).sound(SoundType.COPPER).noOcclusion());
     public static final DeferredItem<BlockItem> TELESCOPE_ITEM = ITEMS.registerSimpleBlockItem(TELESCOPE);
     public static final DeferredItem<WendsCloakItem> WENDS_CLOAK = ITEMS.registerItem("wends_cloak", WendsCloakItem::new);
@@ -254,6 +266,15 @@ public final class Things {
     public static final DeferredBlock<WindFlagBlock> WIND_FLAG = BLOCKS.registerBlock("wind_flag", WindFlagBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(LAMP_STRENGTH).noCollission().noOcclusion().sound(SoundType.WOOD).ignitedByLava());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WindFlagBlock.Cloth>> WIND_FLAG_CLOTH = BLOCK_ENTITIES.register("wind_flag", () -> new BlockEntityType<>(WindFlagBlock.Cloth::new, Set.of(WIND_FLAG.get()), null));
     public static final DeferredItem<BlockItem> WIND_FLAG_ITEM = ITEMS.registerSimpleBlockItem(WIND_FLAG);
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_CHARGES = sound("boar_charges");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_FALLS = sound("boar_falls");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_GALLOPS = sound("boar_gallops");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_GRUNTS = sound("boar_grunts");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_HITS = sound("boar_hits");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_HURTS = sound("boar_hurts");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_SHRUGS = sound("boar_shrugs");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_SNORTS = sound("boar_snorts");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOAR_TUGS = sound("boar_tugs");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOW_CREAKS = sound("bow_creaks");
     public static final DeferredHolder<SoundEvent, SoundEvent> CLAPS = sound("claps");
     public static final DeferredHolder<SoundEvent, SoundEvent> CROWD_CHEERS = sound("crowd_cheers");
@@ -282,6 +303,7 @@ public final class Things {
     public static final DeferredHolder<SoundEvent, SoundEvent> SINGERS_LOW = sound("singers_low");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLAB_CRACKS = sound("slab_cracks");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLAB_FALLS = sound("slab_falls");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIDES = sound("slides");
     public static final DeferredHolder<SoundEvent, SoundEvent> WIND_BLOWS = sound("wind_blows");
     public static final DeferredHolder<SoundEvent, SoundEvent> WIND_RISES = sound("wind_rises");
     public static final DeferredHolder<SoundEvent, SoundEvent> WOLF_GROWLS = sound("wolf_growls");
@@ -334,6 +356,7 @@ public final class Things {
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(BERTHA.get(), Bertha.attributes().build());
+        event.put(BOAR_KING.get(), BoarKing.attributes().build());
         event.put(DROWNED_KING.get(), DrownedKing.attributes().build());
         event.put(KNIGHT.get(), Knight.attributes().build());
         event.put(LOST_HORSE.get(), Horse.createBaseHorseAttributes().build());
@@ -354,6 +377,8 @@ public final class Things {
             event.accept(HALF_STONE_ITEM);
             event.accept(HER_BOW);
             event.accept(GIANTS_HAMMER);
+            event.accept(OLD_LANCE);
+            event.accept(KNIFE_TIP);
             event.accept(RIDERS_COAT);
             event.accept(WENDS_CLOAK);
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {

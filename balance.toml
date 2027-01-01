@@ -20,13 +20,26 @@ haze_blocks_unshaded = 768
 jungle_colour = 0xFFD84A
 mountains_colour = 0xFF8A2B
 near_blocks = 96
+snow_colour = 0xF4F8FF
 thin = 256
 top = 4096
+
+[boar]
+charge = 10
+health = 128
+health_per_player = 64
+home_blocks = 32
+stuck_seconds = 5
+toss = 6
 
 [coast]
 cliff_blocks = 64
 fall_seconds = 48
 rod_ticks = 512
+
+[cold]
+hurts = 2
+seconds = 30
 
 [dragon]
 after_blocks = 1024
@@ -104,6 +117,10 @@ pull_water = 0.375
 stranded_ticks = 128
 water_share = 0.25
 
+[knife_tip]
+damage = 5
+dragon = 8
+
 [knight]
 damage_sweep = 7
 damage_overhead = 9
@@ -118,6 +135,10 @@ stagger_ticks = 40
 sweep_ticks = 18
 overhead_ticks = 22
 thrust_ticks = 14
+
+[lance]
+damage = 8
+gallop = 3
 
 [layout]
 apart_blocks = 3072
@@ -168,6 +189,15 @@ cloud_height = 384
 moon_full = 1.00
 moon_new = 0.01
 moon_partial = 0.10
+
+[slide]
+fastest = 1.25
+gains = 0.0625
+kicks = 0.5
+slows_on_ice = 0.00390625
+slows_on_snow = 0.015625
+starts = 0.125
+steers = 0.09375
 
 [spawns]
 creature_cap = 20

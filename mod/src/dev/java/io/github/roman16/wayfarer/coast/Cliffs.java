@@ -1,5 +1,6 @@
 package io.github.roman16.wayfarer.coast;
 
+import io.github.roman16.wayfarer.people.Rounds;
 import io.github.roman16.wayfarer.trip.Compasses;
 import io.github.roman16.wayfarer.trip.Land;
 import io.github.roman16.wayfarer.trip.Sketch;
@@ -116,7 +117,7 @@ public final class Cliffs {
     }
 
     public static void forget() {
-        Folk.stopped(null);
+        Rounds.forget();
         Harbour.stopped(null);
         Moving.stopped(null);
         Shores.stopped(null);

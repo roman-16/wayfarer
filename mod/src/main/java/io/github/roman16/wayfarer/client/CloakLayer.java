@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.gift.Motions.Motion;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -39,7 +40,7 @@ final class CloakLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
 
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float swing, float swung, float partial, float age, float yaw, float pitch) {
-        if (!Gliders.glides(player)) {
+        if (!Movers.does(player, Motion.GLIDES)) {
             return;
         }
         float breath = Mth.sin(age * 0.35f) * 0.06f;

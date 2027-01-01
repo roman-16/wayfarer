@@ -77,6 +77,7 @@ final class Looks {
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Things.BERTHA.get(), BerthaRenderer::new);
+        event.registerEntityRenderer(Things.BOAR_KING.get(), BoarKingRenderer::new);
         event.registerEntityRenderer(Things.DROWNED_KING.get(), DrownedKingRenderer::new);
         event.registerEntityRenderer(Things.HOOK.get(), HookRenderer::new);
         event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);

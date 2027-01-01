@@ -55,7 +55,7 @@ public final class Beams {
     }
 
     static Optional<BlockPos> goal(ServerPlayer player) {
-        List<Region> open = Regions.all(player.server).stream().filter(region -> !region.done() && region.beam().isPresent()).toList();
+        List<Region> open = Regions.all(player.server).stream().filter(region -> region.lit(player.server.overworld().getDayTime())).toList();
         Optional<String> kept = Compasses.kept(player);
         return open.stream().filter(region -> kept.filter(region.id()::equals).isPresent()).findFirst()
                 .or(() -> open.stream().min(Comparator.comparingDouble(region -> region.beam().orElseThrow().distToCenterSqr(player.position())))).flatMap(Region::beam);

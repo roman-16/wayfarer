@@ -2,16 +2,15 @@ package io.github.roman16.wayfarer.client;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.gift.Gliding;
+import io.github.roman16.wayfarer.gift.Motions;
+import io.github.roman16.wayfarer.gift.Motions.Motion;
 import io.github.roman16.wayfarer.jungle.Rope;
-import io.github.roman16.wayfarer.mountain.Gliding;
 import io.github.roman16.wayfarer.mountain.Mountains;
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,28 +20,19 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Wayfarer.MODID, value = Dist.CLIENT)
-public final class Gliders {
+final class Gliders {
     private static final double GRAVITY = 0.08;
     private static final double SINKING_DRAG = 0.98;
     private static final double STARTS_BLOCKS = 1.5;
     private static final double TURNS = 0.125;
     private static final double WAY_DRAG = 0.91;
-    private static final Set<Integer> others = new HashSet<>();
     private static boolean glides;
     private static boolean pressed;
 
     private Gliders() {}
 
-    public static void show(Gliding.Shown shown) {
-        if (shown.now()) {
-            others.add(shown.player());
-        } else {
-            others.remove(shown.player());
-        }
-    }
-
-    static boolean glides(Player player) {
-        return player == Minecraft.getInstance().player ? glides : others.contains(player.getId());
+    static boolean glides() {
+        return glides;
     }
 
     @SubscribeEvent
@@ -56,7 +46,7 @@ public final class Gliders {
         pressed = jump;
         if (now != glides) {
             glides = now;
-            PacketDistributor.sendToServer(new Gliding.Glides(now));
+            PacketDistributor.sendToServer(new Motions.Moves(Motion.GLIDES, now));
             if (now) {
                 player.playSound(SoundEvents.ARMOR_EQUIP_ELYTRA.value(), 0.7f, 1.2f);
             }
@@ -76,7 +66,6 @@ public final class Gliders {
     @SubscribeEvent
     static void left(ClientPlayerNetworkEvent.LoggingOut event) {
         glides = false;
-        others.clear();
         pressed = false;
     }
 }

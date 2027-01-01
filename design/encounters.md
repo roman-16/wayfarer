@@ -11,7 +11,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | Side quest | What it is | The decision | What stays |
   |---|---|---|---|
   | The deserter | A man in grey hides in a tower from the riders (`travel.md`, T8) | Send them away, betray him or fight | His horse, and what he knows about the guards at the castle (`regions.md`, R8) |
-  | The village that wants to grow | A proud mayor builds a wall, a market and a tower and asks for help | Help him, or talk him out of it. Who passes by later finds a happy village or a burned one | A small house of the player's own |
+  | The village that wants to grow | A proud mayor builds a wall, a market and a tower and asks for help, three times (`travel.md`, T15) | Help him, or talk him out of it. Who passes by later finds a happy village or a burned one | A small house of the player's own |
   | The fever | An ill child has to be carried to a healer who lives a day's walk away from the beam the player is walking to. Running and fighting make it worse | Whether to turn round for it | The recipe of a strong remedy |
   | The old friend | An old Wayfarer who knew the dying man of the first evening wants to see the beams once more, and the player walks through a night with him (`travel.md`, T14) | How much to ask | The dead man's name, and his old cloak, in which one can sleep at any fire |
   | The house in the dark forest | Children from the burned town are locked in the cellar of a riders' house, and the player gets them out at night | Only the children, or also the book upstairs, which names the stranger of the first evening (`travel.md`, T13) | A rider's coat that lets the player walk past riders |
@@ -38,7 +38,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   |---|---|---|---|
   | The knight on the bridge | Three moves, each with its answer (`travel.md`, T8) | Step back, step aside, raise the shield | A longsword that hits every enemy in front |
   | The old wolf | Follows the player for a day, always a little closer, and comes to the camp at night. It attacks only from behind (`travel.md`, T11) | Keep turning towards it, and it hesitates | Its fang, a dagger that hits as fast as the player can click |
-  | The king of the boars | Big as a cart, charges in a straight line | Stand before a tree or a rock and jump aside, and its tusks get stuck | A lance that hits hardest from horseback |
+  | The king of the boars | Big as a cart, charges in a straight line (`travel.md`, T15) | Stand before a tree or a rock and jump aside, and its tusks get stuck | A lance that hits hardest from horseback |
   | The two sisters | Fight as one: one blocks, the other strikes. When one falls, the other becomes faster | Separate them, with a door, a river or friends | Two short blades, one for each hand |
   | The archer in the treetops | Shoots before she is seen (`travel.md`, T13) | Run from cover to cover; every shot tells where she is, and up close she is quickly beaten | Her bow, which shoots farther the longer it is drawn, through several enemies |
   | The stone giant | Looks like part of a ruin until something is taken from it. Slow, with blows that break walls (`travel.md`, T14) | Climb the ruin and hit it from above | Its hammer, which throws enemies back |
@@ -60,7 +60,7 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | The meadow | A round piece of ground is missing (`story.md`, S19; `travel.md`, T12) | Something takes pieces of the world | Half a stone, cut smooth, that makes no sound: whoever carries it walks without one |
   | The old agreement | A weathered stone with a claw mark as its signature: "No more than a hundred chimneys. Then it leaves us in peace." (`travel.md`, T14) | There was an agreement, and people broke it | A seal: villages trust the player and give better prices |
   | The child's drawing | A dragon above a burned house, and everybody in front of it: "It roared three times. Then we were all outside." (`travel.md`, T13) | It warns people before it burns | A music box: animals and monsters are calm while it plays |
-  | The tip of the knife | A smith's diary: "It let us come very close. I think it trusted us." | How it lost its eye | The broken tip, which hurts the dragon more than any weapon |
+  | The tip of the knife | A smith's diary: "It let us come very close. I think it trusted us." (`travel.md`, T15) | How it lost its eye | The broken tip, which hurts the dragon more than any weapon |
   | The empty nest | Old eggshells as big as barrels, high up on a rock | It is the last one | A bowl of eggshell whose soup never runs out |
   | The stone circle | Eight tall stones, and an empty ninth place in the middle | Something is missing, and the player understands what under their own beam (`story.md`, S3) | A piece of glass that shows the beams in the rain too |
   | The raven | It sits in an abandoned hut and repeats what it once heard: "It isn't hungry. It's looking for something." | The dragon has never eaten anyone | The raven comes along and caws when enemies are near (`travel.md`, T11) |
@@ -71,5 +71,5 @@ What the player meets between the beams: eight side quests, eight strong enemies
 
 ## Open
 
-- **E4 More of the side quests.** What happens to a child nobody carries, where in the castle the coat stops working, and whether the dragon spares a village it is asked to spare.
+- **E4 More of the side quests.** What happens to a child nobody carries, and where in the castle the coat stops working.
 - **E5 More of the strong enemies.** What counts as something new against the reflection, and how strong each weapon is beside vanilla's (`vision.md`, V6).

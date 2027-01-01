@@ -68,6 +68,10 @@ public final class Talk {
         return new Talk(about, server, player -> true, () -> false);
     }
 
+    public static Talk at(ServerLevel level, BlockPos about, double reach) {
+        return new Talk(about, level.getServer(), player -> player.level() == level && player.position().closerThan(Vec3.atCenterOf(about), reach), () -> false);
+    }
+
     public static Talk by(ServerLevel level, BlockPos fire) {
         double reach = Balance.get().talk().fireBlocks();
         Talk talk = new Talk(fire, level.getServer(), player -> player.level() == level && player.position().closerThan(Vec3.atCenterOf(fire), reach), () -> false);

@@ -5,12 +5,15 @@ import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.jungle.Revels;
 import io.github.roman16.wayfarer.mountain.Guests;
 import io.github.roman16.wayfarer.mountain.Librarian;
+import io.github.roman16.wayfarer.snow.Tales;
 import io.github.roman16.wayfarer.trip.Evenings;
 import io.github.roman16.wayfarer.trip.Nightwalk;
 import io.github.roman16.wayfarer.trip.OldWoman;
 import io.github.roman16.wayfarer.trip.Players;
 import io.github.roman16.wayfarer.trip.Runaways;
 import io.github.roman16.wayfarer.trip.Scenes;
+import io.github.roman16.wayfarer.village.Mayor;
+import io.github.roman16.wayfarer.village.Merchant;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
@@ -74,10 +77,12 @@ public final class Person extends PathfinderMob {
         DESERTER,
         DRUMMER,
         ELDEST,
+        EMBROIDERER,
         FATHER,
         FISHERMAN,
         FISHERWOMAN,
         FROG,
+        GARDENER,
         GIRL,
         GUEST_BAKER,
         GUEST_FARMER,
@@ -87,7 +92,9 @@ public final class Person extends PathfinderMob {
         KNIGHT_PLAYER,
         LEADING_LADY,
         LIBRARIAN,
+        MAYOR,
         MEASURER,
+        MERCHANT,
         MIDDLE_ONE,
         NET_MENDER,
         OLDER_TWIN,
@@ -96,21 +103,31 @@ public final class Person extends PathfinderMob {
         OLD_SLOTH,
         OLD_WOMAN,
         ROPE_CHILD,
+        SEEKER,
         SICK_PLAYER,
         SINGER,
+        SNOW_BOY,
+        SNOW_GIRL,
+        SOUP_WOMAN,
         STRANGER,
         WATCHER,
         WAYFARER,
+        WOODCUTTER,
         YOUNGER_TWIN,
         YOUNGEST;
 
         private static final Set<Who> FISHERS = EnumSet.of(BOATBUILDER, CHILD, COOK, FISHERMAN, FISHERWOMAN, MEASURER, NET_MENDER, OLDER_TWIN, YOUNGER_TWIN);
+        private static final Set<Who> FROST_FOLK = EnumSet.of(EMBROIDERER, GARDENER, SEEKER, SNOW_BOY, SNOW_GIRL, SOUP_WOMAN, WOODCUTTER);
         private static final Set<Who> PLAYERS = EnumSet.of(BARD, KNIGHT_PLAYER, LEADING_LADY, SICK_PLAYER);
         private static final Set<Who> REVELLERS = EnumSet.of(CAPTAIN, FROG, OLD_SLOTH, ROPE_CHILD, WATCHER);
         private static final Set<Who> SINGERS = EnumSet.of(DRUMMER, FATHER, GIRL, OLD_SINGER, SINGER);
 
         public boolean child() {
-            return this == CHILD || this == GIRL || this == ROPE_CHILD || runsAway();
+            return this == CHILD || this == GIRL || this == ROPE_CHILD || this == SNOW_BOY || this == SNOW_GIRL || runsAway();
+        }
+
+        public boolean embroiders() {
+            return FROST_FOLK.contains(this);
         }
 
         public boolean fishes() {
@@ -199,7 +216,7 @@ public final class Person extends PathfinderMob {
     }
 
     private boolean untouchable() {
-        return who() == Who.LIBRARIAN || who() == Who.OLD_FRIEND || who() == Who.OLD_WOMAN || who() == Who.WAYFARER || level() instanceof ServerLevel level && Guests.hosted(level, this) || who().fishes() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
+        return who() == Who.LIBRARIAN || who() == Who.MAYOR || who() == Who.MERCHANT || who() == Who.OLD_FRIEND || who() == Who.OLD_WOMAN || who() == Who.WAYFARER || level() instanceof ServerLevel level && Guests.hosted(level, this) || who().embroiders() || who().fishes() || who().sings() || who().revels() || who().runsAway() || who().plays() || who().guest();
     }
 
     public void watch(Player player) {
@@ -247,7 +264,10 @@ public final class Person extends PathfinderMob {
                 case CAPTAIN, FROG, OLD_SLOTH, ROPE_CHILD, WATCHER -> Revels.greet(this, visitor);
                 case DESERTER, STRANGER -> Scenes.greet(this, visitor);
                 case ELDEST, MIDDLE_ONE, YOUNGEST -> Runaways.greet(this, visitor);
+                case EMBROIDERER, GARDENER, SEEKER, SNOW_BOY, SNOW_GIRL, SOUP_WOMAN, WOODCUTTER -> Tales.greet(this, visitor);
                 case LIBRARIAN -> Librarian.greet(this, visitor);
+                case MAYOR -> Mayor.greet(this, visitor);
+                case MERCHANT -> Merchant.greet(this, visitor);
                 case OLD_FRIEND -> Nightwalk.greet(this, visitor);
                 case OLD_WOMAN -> OldWoman.greet(this, visitor);
                 case WAYFARER -> Evenings.offered(this, visitor);

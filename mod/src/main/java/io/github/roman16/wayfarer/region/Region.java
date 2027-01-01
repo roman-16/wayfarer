@@ -44,7 +44,15 @@ public abstract class Region extends SavedData {
 
     public boolean beamStands(long dayTime) {
         boolean leftTonight = shard == Shard.LEFT && leftAt % Level.TICKS_PER_DAY >= Balance.get().beam().duskTicks() && dayTime / Level.TICKS_PER_DAY == leftAt / Level.TICKS_PER_DAY;
-        return beam().isPresent() && (shard == Shard.OPEN || leftTonight);
+        return beam().isPresent() && risen(dayTime) && (shard == Shard.OPEN || leftTonight);
+    }
+
+    public boolean lit(long dayTime) {
+        return !done() && beam().isPresent() && risen(dayTime);
+    }
+
+    public boolean risen(long dayTime) {
+        return true;
     }
 
     public boolean gift() {
@@ -54,6 +62,11 @@ public abstract class Region extends SavedData {
     public void give() {
         gift = true;
         setDirty();
+    }
+
+    public void giveBack(long dayTime) {
+        gift = false;
+        leave(dayTime);
     }
 
     public Shard shard() {

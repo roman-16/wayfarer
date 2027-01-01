@@ -11,10 +11,14 @@ import io.github.roman16.wayfarer.jungle.Jungle;
 import io.github.roman16.wayfarer.jungle.Paths;
 import io.github.roman16.wayfarer.mountain.Mountains;
 import io.github.roman16.wayfarer.people.Person;
+import io.github.roman16.wayfarer.snow.Drifts;
+import io.github.roman16.wayfarer.snow.Snow;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.town.Drafts;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
+import io.github.roman16.wayfarer.village.Mayors;
+import io.github.roman16.wayfarer.village.Village;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,7 +73,9 @@ public final class Stage {
     public final Forest forest = new Forest();
     public final Jungle jungle = new Jungle();
     public final Mountains mountains = new Mountains();
+    public final Snow snow = new Snow();
     public final Trip trip = new Trip();
+    public final Village village = new Village();
 
     public Stage(GameTestHelper helper, int time) {
         this.level = helper.getLevel();
@@ -83,6 +89,8 @@ public final class Stage {
         Runaways.forget();
         Scenes.stopped(null);
         Cliffs.forget();
+        Drifts.forget();
+        Mayors.forget();
         Sands.forget();
         Paths.forget();
         Players.stopped(null);
@@ -105,6 +113,8 @@ public final class Stage {
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
         level.getServer().overworld().getDataStorage().set(Jungle.NAME, jungle);
         level.getServer().overworld().getDataStorage().set(Mountains.NAME, mountains);
+        level.getServer().overworld().getDataStorage().set(Snow.NAME, snow);
+        level.getServer().overworld().getDataStorage().set(Village.NAME, village);
         trip.begin(middle.above());
         trip.evening(Trip.Evening.BURIED);
         forest.settle(new Town.Site(middle.offset(APART * 4, 0, 0), Direction.NORTH));

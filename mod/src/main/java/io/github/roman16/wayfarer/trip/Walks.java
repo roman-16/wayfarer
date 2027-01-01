@@ -5,13 +5,15 @@ import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.coast.Hollow;
 import io.github.roman16.wayfarer.desert.Desert;
+import io.github.roman16.wayfarer.gift.Motions;
+import io.github.roman16.wayfarer.gift.Motions.Motion;
 import io.github.roman16.wayfarer.jungle.Jungle;
-import io.github.roman16.wayfarer.mountain.Gliding;
 import io.github.roman16.wayfarer.mountain.Gusts;
 import io.github.roman16.wayfarer.mountain.Mountains;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
+import io.github.roman16.wayfarer.walk.BoarKing;
 import io.github.roman16.wayfarer.walk.LostHorse;
 import io.github.roman16.wayfarer.walk.MusicBoxItem;
 import io.github.roman16.wayfarer.walk.OldWolf;
@@ -27,6 +29,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.monster.Enemy;
@@ -55,7 +58,9 @@ final class Walks {
 
     private enum Remark {
         GIANT("giant"),
+        BOAR("boar"),
         GLIDE("glide"),
+        SLIDE("slide"),
         WIND("wind"),
         ARROW("arrow"),
         BOX("box"),
@@ -70,6 +75,7 @@ final class Walks {
         PEOPLE("people"),
         HORSE("horse"),
         RAIN("rain"),
+        SNOW("snow"),
         WATER("water"),
         NIGHT("night"),
         STILL("still"),
@@ -120,6 +126,7 @@ final class Walks {
         boolean under = !level.canSeeSky(at);
         return switch (remark) {
             case ARROW -> !level.getEntitiesOfClass(TreeArcher.class, player.getBoundingBox().inflate(Balance.get().archer().seesBlocks()), archer -> archer.stance() == TreeArcher.Stance.DRAWS).isEmpty();
+            case BOAR -> !level.getEntitiesOfClass(BoarKing.class, player.getBoundingBox().inflate(LISTENS_BLOCKS)).isEmpty();
             case BOX -> MusicBoxItem.plays(player);
             case DRUMS -> Jungle.of(level.getServer()).hears(player.position()) && !Jungle.of(level.getServer()).done();
             case DUNES -> Desert.of(level.getServer()).holds(player.getX(), player.getZ(), 1) && !Desert.of(level.getServer()).done();
@@ -127,7 +134,7 @@ final class Walks {
             case FIGHT, FIGHT_AGAIN -> fought.containsKey(player.getUUID()) && calm && (remark == Remark.FIGHT || trip.said("walk.fight"));
             case FOREST -> level.getBiome(at).is(BiomeTags.IS_FOREST) && !under && time < 11000;
             case GIANT -> !level.getEntitiesOfClass(StoneGiant.class, player.getBoundingBox().inflate(LISTENS_BLOCKS), giant -> giant.stance() != StoneGiant.Stance.SLEEPS).isEmpty();
-            case GLIDE -> Gliding.glides(player);
+            case GLIDE -> Motions.does(player, Motion.GLIDES);
             case HIGH -> at.getY() > 150 && level.canSeeSky(at);
             case HOUSES -> Coast.of(level.getServer()).builds();
             case HOOVES -> !level.getEntitiesOfClass(LostHorse.class, player.getBoundingBox().inflate(LISTENS_BLOCKS), horse -> horse.mood() == LostHorse.Mood.SEEKS).isEmpty();
@@ -136,6 +143,8 @@ final class Walks {
             case PEOPLE -> !level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(LISTENS_BLOCKS)).isEmpty();
             case RAIN -> level.isRainingAt(at.above());
             case SEA -> !Coast.of(level.getServer()).done() && Coast.of(level.getServer()).hollow().filter(hollow -> hollow.path(player.getX(), player.getZ()) && player.getY() < Hollow.SEA - 4).isPresent();
+            case SLIDE -> Motions.does(player, Motion.SLIDES);
+            case SNOW -> !under && (level.getBlockState(at).is(BlockTags.SNOW) || level.getBlockState(at.below()).is(BlockTags.SNOW));
             case STILL -> still.getOrDefault(player.getUUID(), 0) == STILL_SECONDS;
             case WATER -> player.isInWater();
             case WIND -> Mountains.of(level.getServer()).peak().filter(peak -> peak.windy(player.position()) > 0.5).isPresent() && level.canSeeSky(at.above()) && Gusts.blows(level.getGameTime()) > 0;

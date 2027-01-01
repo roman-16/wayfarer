@@ -33,6 +33,7 @@ public final class PassingDragon extends Entity {
     private static final int LEAST_BLOCKS = 64;
     private static final int LOOK_AHEAD = 32;
 
+    private double low = SPAN * 2;
     private double reach;
     private Vec3 way = new Vec3(0, 0, 1);
     private Vec3 over = Vec3.ZERO;
@@ -58,6 +59,13 @@ public final class PassingDragon extends Entity {
         dragon.awake(level);
         level.addFreshEntity(dragon);
         return dragon;
+    }
+
+    public static void raid(ServerLevel level, Vec3 from, Vec3 way, double low, Runnable reached) {
+        PassingDragon dragon = fly(level, from, way, reached);
+        dragon.seen = true;
+        dragon.burned = true;
+        dragon.low = low;
     }
 
     private void awake(ServerLevel level) {
@@ -105,7 +113,7 @@ public final class PassingDragon extends Entity {
         }
         Vec3 next = position().add(way.scale(balance.speed()));
         double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(next.x + way.x * LOOK_AHEAD), Mth.floor(next.z + way.z * LOOK_AHEAD));
-        double wanted = Math.max(ground, over.y) + (seen && along < SPAN * 2 ? balance.diveHeight() : balance.flightHeight());
+        double wanted = Math.max(ground, over.y) + (seen && along < low ? balance.diveHeight() : balance.flightHeight());
         setPos(next.x, getY() + Mth.clamp(wanted - getY(), -CLIMB, CLIMB), next.z);
         if (tickCount % FLAP_TICKS == 0) {
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 5, 0.8f + random.nextFloat() * 0.3f);

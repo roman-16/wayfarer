@@ -1,22 +1,19 @@
 package io.github.roman16.wayfarer.coast;
 
-import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
+import io.github.roman16.wayfarer.people.Rounds;
+import io.github.roman16.wayfarer.people.Rounds.Rest;
+import io.github.roman16.wayfarer.people.Rounds.Spot;
 import io.github.roman16.wayfarer.talk.Talks;
-import io.github.roman16.wayfarer.trip.Land;
 import io.github.roman16.wayfarer.trip.Sketch.Frame;
 import io.github.roman16.wayfarer.trip.Trip;
-import io.github.roman16.wayfarer.trip.Works;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,15 +31,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
@@ -51,42 +44,18 @@ final class Folk {
     static final int BED = 13800;
     private static final double MOUTH = Hollow.RADIUS * 0.9;
     private static final double RUN_PACE = 1.6;
-    private static final double SEAT = 0.5;
-    private static final double SNAP_BLOCKS = 1.6;
     private static final double WALK_PACE = 0.95;
     private static final double WATCH_APART = 1.8;
     private static final double WATCH_BACK = 9;
     private static final int CALM_BLOCKS = 48;
     private static final int CATCH_TICKS = 400;
-    private static final int CHECK_TICKS = 10;
     private static final int FIRE_RING = 3;
     private static final int HOP = 12;
     private static final int MORNING = 23600;
     private static final int NEAR_BLOCKS = 128;
-    private static final int STUCK_TICKS = 160;
     private static final int TEND_TICKS = 100;
-    private static final int UNSEEN_BLOCKS = 40;
-    private static final Map<UUID, Stuck> stuck = new HashMap<>();
 
     private Folk() {}
-
-    enum Rest {
-        SITS,
-        SLEEPS,
-        STANDS
-    }
-
-    record Spot(Vec3 at, float yaw, Rest rest) {
-        static Spot standing(BlockPos at, Direction looks) {
-            return new Spot(Vec3.atBottomCenterOf(at), looks.toYRot(), Rest.STANDS);
-        }
-    }
-
-    private record Stuck(Vec3 goal, double left, int since) {}
-
-    static long time(ServerLevel level) {
-        return Math.floorMod(level.getDayTime(), (long) Level.TICKS_PER_DAY);
-    }
 
     static List<Person> all(ServerLevel level, Hollow hollow) {
         AABB around = new AABB(hollow.middle()).minmax(new AABB(hollow.cliff())).inflate(NEAR_BLOCKS / 2.0);
@@ -101,7 +70,7 @@ final class Folk {
     static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         Coast coast = Coast.of(server);
-        if (server.getTickCount() % CHECK_TICKS != 0 || !coast.made()) {
+        if (server.getTickCount() % Rounds.CHECK_TICKS != 0 || !coast.made()) {
             return;
         }
         ServerLevel level = server.overworld();
@@ -120,27 +89,11 @@ final class Folk {
         for (Family family : Family.values()) {
             for (Who who : family.folk()) {
                 Spot spot = spot(level, coast, hollow, who);
-                List<Person> known = here.getOrDefault(who, List.of());
-                if (known.isEmpty()) {
-                    Works.spawn(level, Things.PERSON.get(), spot.at(), spot.yaw(), person -> person.who(who));
-                    continue;
-                }
-                Person person = known.stream().min(Comparator.comparingDouble(each -> each.distanceToSqr(spot.at()))).orElseThrow();
-                known.stream().filter(other -> other != person).forEach(Folk::leave);
-                step(level, coast, hollow, person, spot);
+                step(level, coast, hollow, Rounds.only(level, here.getOrDefault(who, List.of()), spot, who), spot);
             }
         }
         catches(level, coast, hollow, here.getOrDefault(Who.FISHERWOMAN, List.of()));
         Speech.moments(level, coast, hollow);
-    }
-
-    private static BlockPos ground(ServerLevel level, BlockPos near) {
-        return Land.ground(level, near.getX(), near.getZ()).above();
-    }
-
-    private static Spot seat(ServerLevel level, BlockPos at, Direction looks) {
-        boolean chair = level.getBlockState(at).getBlock() instanceof StairBlock;
-        return new Spot(Vec3.atBottomCenterOf(at).add(0, chair ? SEAT : 0, 0), looks.toYRot(), Rest.SITS);
     }
 
     private static Spot byTheFire(ServerLevel level, Hollow hollow, Who who) {
@@ -149,26 +102,20 @@ final class Folk {
         double angle = Math.PI * 2 * (index + 0.5) / folk.size();
         BlockPos fire = Harbour.cliffFire(level, hollow);
         BlockPos near = fire.offset((int) Math.round(Math.cos(angle) * FIRE_RING), 0, (int) Math.round(Math.sin(angle) * FIRE_RING));
-        BlockPos at = ground(level, near);
+        BlockPos at = Rounds.ground(level, near);
         return new Spot(Vec3.atBottomCenterOf(at), (float) Math.toDegrees(Math.atan2(at.getX() - fire.getX(), fire.getZ() - at.getZ())), Rest.SITS);
     }
 
     private static Spot watching(ServerLevel level, Hollow hollow, Who who) {
         List<Who> folk = Family.everyone();
         Vec3 near = hollow.line(hollow.shore() + WATCH_BACK, (folk.indexOf(who) - folk.size() / 2) * WATCH_APART);
-        BlockPos at = ground(level, BlockPos.containing(near));
+        BlockPos at = Rounds.ground(level, BlockPos.containing(near));
         Vec3 sea = hollow.line(0, 0).subtract(near);
         return new Spot(Vec3.atBottomCenterOf(at), (float) Math.toDegrees(Math.atan2(-sea.x, sea.z)), Rest.STANDS);
     }
 
-    private static Optional<Spot> inBed(ServerLevel level, BlockPos head) {
-        BlockState bed = level.getBlockState(head);
-        boolean lent = level.players().stream().anyMatch(player -> player.getSleepingPos().filter(head::equals).isPresent());
-        return bed.getBlock() instanceof BedBlock && !lent ? Optional.of(new Spot(Vec3.atBottomCenterOf(head).add(0, 0.5625, 0), 0, Rest.SLEEPS)) : Optional.empty();
-    }
-
     static Spot spot(ServerLevel level, Coast coast, Hollow hollow, Who who) {
-        long time = time(level);
+        long time = Rounds.time(level);
         Family family = Family.of(who);
         int place = family.folk().indexOf(who);
         boolean evening = time >= SUPPER && time < BED;
@@ -180,24 +127,28 @@ final class Folk {
         if (coast.falling() || coast.drowned() && (home.isEmpty() || !Trip.of(level.getServer()).said("coast.after"))) {
             return byTheFire(level, hollow, who);
         }
+        Optional<Spot> asks = Moving.found().filter(house -> who == Who.MEASURER).map(house -> Spot.standing(Rounds.ground(level, house.home().step()), house.home().out()));
+        if (asks.isPresent()) {
+            return asks.get();
+        }
         if (home.isPresent()) {
             if (night) {
-                Optional<Spot> bed = home.get().beds().size() > place ? inBed(level, home.get().beds().get(place)) : Optional.empty();
+                Optional<Spot> bed = home.get().beds().size() > place ? Rounds.inBed(level, home.get().beds().get(place)) : Optional.empty();
                 return bed.orElseGet(() -> byTheFire(level, hollow, who));
             }
             if (evening) {
                 return byTheFire(level, hollow, who);
             }
             BlockPos step = home.get().step().relative(home.get().out().getClockWise(), place * 2 - family.beds() + 1);
-            return Spot.standing(ground(level, step), home.get().out());
+            return Spot.standing(Rounds.ground(level, step), home.get().out());
         }
         boolean guides = who == Who.MEASURER && Moving.begun();
         if (who == Who.MEASURER && !coast.plots().isEmpty() && (guides || !evening && !night)) {
             BlockPos plot = coast.plots().get((int) (time / 3000) % coast.plots().size());
-            return Spot.standing(ground(level, plot.offset(0, 0, Harbour.PLOT_WIDE + 1)), Direction.NORTH);
+            return Spot.standing(Rounds.ground(level, plot.offset(0, 0, Harbour.PLOT_WIDE + 1)), Direction.NORTH);
         }
         if (night) {
-            return inBed(level, bunk(hollow, family, place)).orElseGet(() -> day(level, hollow, who));
+            return Rounds.inBed(level, bunk(hollow, family, place)).orElseGet(() -> day(level, hollow, who));
         }
         return evening ? atTable(level, hollow, who) : day(level, hollow, who);
     }
@@ -215,7 +166,7 @@ final class Folk {
         int index = Family.everyone().indexOf(who);
         int side = index % 2 == 0 ? 1 : -1;
         Frame square = Harbour.square(hollow);
-        return seat(level, square.at(side * 2, 0, index / 2 - 2), side > 0 ? square.left() : square.right());
+        return Rounds.seat(level, square.at(side * 2, 0, index / 2 - 2), side > 0 ? square.left() : square.right());
     }
 
     static Spot kitchen(Hollow hollow) {
@@ -242,50 +193,12 @@ final class Folk {
     }
 
     private static void step(ServerLevel level, Coast coast, Hollow hollow, Person person, Spot spot) {
-        if (Talks.about(person)) {
-            person.getNavigation().stop();
-            return;
-        }
-        Vec3 off = person.position().subtract(spot.at());
-        boolean there = off.horizontalDistance() < 0.4 && Math.abs(off.y) < 1.3;
-        if (person.isSleeping()) {
-            if (spot.rest() == Rest.SLEEPS && off.horizontalDistance() < SNAP_BLOCKS) {
-                return;
-            }
-            person.stopSleeping();
-        }
-        boolean close = off.horizontalDistance() < SNAP_BLOCKS && Math.abs(off.y) < 2;
-        boolean unseen = level.getNearestPlayer(person, UNSEEN_BLOCKS) == null && level.getNearestPlayer(spot.at().x, spot.at().y, spot.at().z, UNSEEN_BLOCKS, false) == null;
-        if (there || close || unseen) {
-            settle(level, person, spot, there);
-            return;
-        }
-        person.posture(Person.Posture.STANDING);
-        Family family = Family.of(person.who());
-        if (coast.moved(family) && !coast.taken() && person.getMainHandItem().isEmpty() && hollow.along(person.getX(), person.getZ()) < hollow.length()) {
+        boolean walks = Rounds.walk(level, person, spot, from -> hop(level, hollow, from, spot.at()), coast.falling() ? RUN_PACE : WALK_PACE);
+        if (!walks && !Talks.about(person) && person.who() != Who.FISHERWOMAN) {
+            person.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        } else if (walks && coast.moved(Family.of(person.who())) && !coast.taken() && person.getMainHandItem().isEmpty() && hollow.along(person.getX(), person.getZ()) < hollow.length()) {
             carry(person);
         }
-        Vec3 to = hop(level, hollow, person.position(), spot.at());
-        Stuck last = stuck.get(person.getUUID());
-        int now = level.getServer().getTickCount();
-        double left = person.position().distanceTo(spot.at());
-        if (last == null || !last.goal().equals(spot.at()) || left < last.left() - 1) {
-            stuck.put(person.getUUID(), new Stuck(spot.at(), left, now));
-        } else if (now - last.since() > STUCK_TICKS) {
-            stuck.remove(person.getUUID());
-            person.teleportTo(to.x, to.y, to.z);
-            return;
-        }
-        if (person.getNavigation().isDone() || person.tickCount % (CHECK_TICKS * 4) < CHECK_TICKS) {
-            person.getNavigation().moveTo(to.x, to.y, to.z, coast.falling() ? RUN_PACE : WALK_PACE);
-        }
-    }
-
-    private static void leave(Person person) {
-        if (person.isSleeping()) {
-            person.stopSleeping();
-        }
-        person.discard();
     }
 
     private static void carry(Person person) {
@@ -303,26 +216,6 @@ final class Folk {
         person.setDropChance(EquipmentSlot.MAINHAND, 0);
     }
 
-    private static void settle(ServerLevel level, Person person, Spot spot, boolean there) {
-        person.getNavigation().stop();
-        stuck.remove(person.getUUID());
-        if (!there || person.posture() != Person.Posture.SITTING && spot.rest() == Rest.SITS) {
-            person.moveTo(spot.at().x, spot.at().y, spot.at().z, spot.yaw(), 0);
-            person.setYBodyRot(spot.yaw());
-            person.setYHeadRot(spot.yaw());
-        }
-        person.posture(spot.rest() == Rest.SITS ? Person.Posture.SITTING : Person.Posture.STANDING);
-        if (person.who() != Who.FISHERWOMAN) {
-            person.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        }
-        if (spot.rest() == Rest.SLEEPS && !person.isSleeping()) {
-            BlockPos bed = BlockPos.containing(spot.at());
-            if (level.getBlockState(bed).getBlock() instanceof BedBlock) {
-                person.startSleeping(bed);
-            }
-        }
-    }
-
     static Vec3 hop(ServerLevel level, Hollow hollow, Vec3 from, Vec3 to) {
         double here = hollow.along(from.x, from.z);
         double there = hollow.along(to.x, to.z);
@@ -338,7 +231,7 @@ final class Folk {
             return to;
         }
         Vec3 line = hollow.line(goal, 0);
-        BlockPos at = goal < hollow.shore() ? new BlockPos(Mth.floor(line.x), hollow.slope(goal) + 1, Mth.floor(line.z)) : ground(level, BlockPos.containing(line));
+        BlockPos at = goal < hollow.shore() ? new BlockPos(Mth.floor(line.x), hollow.slope(goal) + 1, Mth.floor(line.z)) : Rounds.ground(level, BlockPos.containing(line));
         return Vec3.atBottomCenterOf(at);
     }
 
@@ -353,9 +246,9 @@ final class Folk {
             return;
         }
         Vec3 wall = kitchen.at().add(Vec3.directionFromRotation(0, kitchen.yaw()).scale(2)).add(0, 1.2, 0);
-        if (now < CHECK_TICKS) {
+        if (now < Rounds.CHECK_TICKS) {
             reach(level, woman, wall);
-        } else if (now < CATCH_TICKS / 2 && now >= CATCH_TICKS / 2 - CHECK_TICKS) {
+        } else if (now < CATCH_TICKS / 2 && now >= CATCH_TICKS / 2 - Rounds.CHECK_TICKS) {
             woman.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             woman.swing(InteractionHand.MAIN_HAND);
             level.playSound(null, woman.blockPosition(), SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 1, 1);
@@ -380,7 +273,7 @@ final class Folk {
                 person.stopSleeping();
             }
             if (!coast.moved(Family.of(person.who()))) {
-                settle(level, person, spot(level, coast, hollow, person.who()), false);
+                Rounds.settle(level, person, spot(level, coast, hollow, person.who()), false);
             }
         });
     }
@@ -396,10 +289,5 @@ final class Folk {
                 event.setSpawnCancelled(true);
             }
         }
-    }
-
-    @SubscribeEvent
-    static void stopped(ServerStoppedEvent event) {
-        stuck.clear();
     }
 }

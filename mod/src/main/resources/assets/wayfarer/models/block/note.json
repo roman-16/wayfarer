@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "note": "wayfarer:block/note",
+    "particle": "wayfarer:block/note"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        2
+      ],
+      "to": [
+        13,
+        0.5,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            10,
+            12
+          ],
+          "texture": "#note"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            10,
+            12
+          ],
+          "texture": "#note"
+        },
+        "north": {
+          "uv": [
+            0,
+            13,
+            10,
+            14
+          ],
+          "texture": "#note"
+        },
+        "south": {
+          "uv": [
+            0,
+            13,
+            10,
+            14
+          ],
+          "texture": "#note"
+        },
+        "east": {
+          "uv": [
+            0,
+            13,
+            10,
+            14
+          ],
+          "texture": "#note"
+        },
+        "west": {
+          "uv": [
+            0,
+            13,
+            10,
+            14
+          ],
+          "texture": "#note"
+        }
+      }
+    }
+  ]
+}

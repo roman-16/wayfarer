@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minecraft:logs",
+    "#minecraft:base_stone_overworld",
+    "#c:cobblestones",
+    "#minecraft:stone_bricks",
+    "#c:stones",
+    "minecraft:bricks",
+    "#minecraft:terracotta",
+    "#c:sandstone/blocks"
+  ]
+}

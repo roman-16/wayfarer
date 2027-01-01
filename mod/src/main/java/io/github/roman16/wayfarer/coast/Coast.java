@@ -43,6 +43,7 @@ public final class Coast extends Region {
     private boolean made;
     private final List<BlockPos> plots = new ArrayList<>();
     private Optional<BlockPos> pond = Optional.empty();
+    private final List<BlockPos> refused = new ArrayList<>();
     private boolean settled;
     private final List<BlockPos> strange = new ArrayList<>();
     private long supperDay = NEVER;
@@ -111,6 +112,9 @@ public final class Coast extends Region {
             coast.plots.add(BlockPos.of(plot));
         }
         coast.pond = NbtUtils.readBlockPos(tag, "pond");
+        for (long bed : tag.getLongArray("refused")) {
+            coast.refused.add(BlockPos.of(bed));
+        }
         coast.settled = tag.getBoolean("settled");
         for (long bed : tag.getLongArray("strange")) {
             coast.strange.add(BlockPos.of(bed));
@@ -133,6 +137,7 @@ public final class Coast extends Region {
         tag.putBoolean("made", made);
         tag.putLongArray("plots", plots.stream().map(BlockPos::asLong).toList());
         pond.ifPresent(at -> tag.put("pond", NbtUtils.writeBlockPos(at)));
+        tag.putLongArray("refused", refused.stream().map(BlockPos::asLong).toList());
         tag.putBoolean("settled", settled);
         tag.putLongArray("strange", strange.stream().map(BlockPos::asLong).toList());
         tag.putLong("supper_day", supperDay);
@@ -185,6 +190,20 @@ public final class Coast extends Region {
 
     List<BlockPos> strange() {
         return List.copyOf(strange);
+    }
+
+    List<BlockPos> refused() {
+        return List.copyOf(refused);
+    }
+
+    void refuse(List<BlockPos> beds) {
+        refused.addAll(beds);
+        setDirty();
+    }
+
+    void offer() {
+        refused.clear();
+        setDirty();
     }
 
     List<BlockPos> plots() {

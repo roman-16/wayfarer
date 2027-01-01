@@ -1,6 +1,7 @@
 package io.github.roman16.wayfarer.trip;
 
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -91,14 +92,18 @@ public final class Sketch {
         if (!blocks.isEmpty()) {
             return false;
         }
-        while (!joins.isEmpty()) {
-            BlockPos at = joins.poll();
+        join(level, joins);
+        joins.clear();
+        return true;
+    }
+
+    public static void join(ServerLevel level, Collection<BlockPos> laid) {
+        for (BlockPos at : laid) {
             BlockState state = level.getBlockState(at);
-            BlockState joined = Block.updateFromNeighbourShapes(state, level, at);
+            BlockState joined = joins(state) ? Block.updateFromNeighbourShapes(state, level, at) : state;
             if (joined != state) {
                 level.setBlock(at, joined, Works.FLAGS);
             }
         }
-        return true;
     }
 }

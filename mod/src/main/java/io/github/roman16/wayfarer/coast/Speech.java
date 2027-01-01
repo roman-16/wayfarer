@@ -5,6 +5,7 @@ import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.coast.Moving.Lack;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
+import io.github.roman16.wayfarer.people.Rounds;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
@@ -31,17 +32,21 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Speech {
+    private static final int ASKS_BLOCKS = 5;
     private static final int CLIFF_BLOCKS = 24;
     private static final int FED = 12;
     private static final int GREETS_BLOCKS = 7;
     private static final int LACK_TICKS = 600;
+    private static final int PATIENCE = 20;
     private static final int SAVED = 3;
     private static final int SHOUTS_BLOCKS = 96;
     private static final int SUPPERS = 4;
     private static final int TABLE_BLOCKS = 9;
 
+    private static Optional<Moving.Found> asked = Optional.empty();
     private static Optional<Lack> told = Optional.empty();
     private static int toldAt;
+    private static int waited;
 
     private Speech() {}
 
@@ -76,6 +81,14 @@ public final class Speech {
             after(level, coast, talk, who, player);
         } else if (coast.moved(family)) {
             says(talk, who, "moved");
+            List<Answer> answers = new ArrayList<>();
+            if (who == Who.MEASURER) {
+                offers(answers, coast, talk);
+            }
+            if (!answers.isEmpty()) {
+                answers.add(new Answer(key(Who.MEASURER, "ask.go"), () -> says(talk, Who.MEASURER, "sunday")));
+                talk.ask(answers.toArray(Answer[]::new));
+            }
         } else {
             village(level, coast, trip, talk, person, player);
         }
@@ -98,7 +111,7 @@ public final class Speech {
             }
             case MEASURER -> {
                 trip.say("coast.measure");
-                measurer(trip, says(talk, Who.MEASURER, Moving.lacks().map(lack -> "lacks." + lack.key).orElse("measure")));
+                measurer(coast, trip, says(talk, Who.MEASURER, Moving.lacks().map(lack -> "lacks." + lack.key).orElse("measure")));
             }
             case NET_MENDER -> says(talk, Who.NET_MENDER, "nets");
             case OLDER_TWIN, YOUNGER_TWIN -> twins(talk, "older", "younger");
@@ -159,14 +172,21 @@ public final class Speech {
         }
     }
 
-    private static void measurer(Trip trip, Talk talk) {
+    private static void measurer(Coast coast, Trip trip, Talk talk) {
         List<Answer> answers = new ArrayList<>();
-        once(answers, trip, Who.MEASURER, "why", () -> measurer(trip, says(says(talk, Who.MEASURER, "room"), Who.MEASURER, "year")));
+        once(answers, trip, Who.MEASURER, "why", () -> measurer(coast, trip, says(says(talk, Who.MEASURER, "room"), Who.MEASURER, "year")));
         if (trip.said("coast.measurer.why")) {
             answers.add(new Answer(key(Who.MEASURER, "ask.need"), () -> says(talk, Who.MEASURER, "need")));
         }
+        offers(answers, coast, talk);
         answers.add(new Answer(key(Who.MEASURER, "ask.go"), () -> says(talk, Who.MEASURER, "sunday")));
         talk.ask(answers.toArray(Answer[]::new));
+    }
+
+    private static void offers(List<Answer> answers, Coast coast, Talk talk) {
+        if (!coast.refused().isEmpty() && !coast.everyoneMoved()) {
+            answers.add(new Answer(key(Who.MEASURER, "ask.after_all"), () -> says(talk, Who.MEASURER, "after_all").then(coast::offer)));
+        }
     }
 
     static void feed(ServerLevel level, List<ServerPlayer> guests) {
@@ -248,6 +268,7 @@ public final class Speech {
         first(level, coast, hollow, trip, Who.CHILD, Bertha.near(level).isPresent() ? "coast.bertha" : "coast.child");
         first(level, coast, hollow, trip, Who.MEASURER, "coast.measure");
         guide(level, coast, hollow);
+        asks(level, coast, hollow);
         supper(level, coast, hollow);
         for (Family family : Family.values()) {
             if (coast.moved(family) && !trip.said("coast.moved." + family)) {
@@ -292,8 +313,28 @@ public final class Speech {
         });
     }
 
+    private static void asks(ServerLevel level, Coast coast, Hollow hollow) {
+        if (Moving.found().isEmpty()) {
+            asked = Optional.empty();
+            return;
+        }
+        Moving.Found house = Moving.found().get();
+        Folk.find(level, hollow, Who.MEASURER).ifPresent(old -> {
+            boolean elsewhere = Talks.about(old) && asked.filter(house::equals).isEmpty();
+            waited = elsewhere ? waited + 1 : 0;
+            if (waited > PATIENCE) {
+                Talks.stop(old);
+            } else if (!Talks.about(old) && old.blockPosition().closerThan(house.home().step(), ASKS_BLOCKS) && level.getNearestPlayer(old, CLIFF_BLOCKS) != null) {
+                asked = Optional.of(house);
+                Talk talk = says(Talk.with(old).reach(CLIFF_BLOCKS), Who.MEASURER, "straight");
+                Talks.start(talk.ask(new Answer(key(Who.MEASURER, "ask.ours"), () -> says(talk, Who.MEASURER, "ours").then(() -> Moving.give(level, coast, house))),
+                        new Answer(key(Who.MEASURER, "ask.mine"), () -> says(talk, Who.MEASURER, "mine").then(() -> Moving.keep(coast, house)))));
+            }
+        });
+    }
+
     private static void supper(ServerLevel level, Coast coast, Hollow hollow) {
-        long time = Folk.time(level);
+        long time = Rounds.time(level);
         long day = level.getDayTime() / Level.TICKS_PER_DAY;
         BlockPos table = Harbour.shard(hollow);
         if (time < Folk.SUPPER + 600 || time > Folk.BED - 600 || coast.moved(Family.BUILDERS) || level.getPlayers(player -> player.isAlive() && player.blockPosition().closerThan(table, TABLE_BLOCKS * 2)).isEmpty()) {
@@ -377,7 +418,9 @@ public final class Speech {
 
     @SubscribeEvent
     static void stopped(ServerStoppedEvent event) {
+        asked = Optional.empty();
         told = Optional.empty();
         toldAt = 0;
+        waited = 0;
     }
 }

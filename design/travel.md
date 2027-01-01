@@ -68,11 +68,12 @@ How a player finds their way across the island, and what a trip is made of.
   | Coast | Breathing under water |
   | Jungle | Swinging across gorges, with a rope that holds on every tree and every rock |
   | Mountains | Gliding: jump again in the air and hold it |
-  | Snow | Crossing ice and deep snow quickly |
+  | Snow | Sliding: sneak while running on snow or ice |
   | Burned town | The call: struck like a bell, it lets friends come to the player's fire from any distance, and brings a player alone back to their last fire |
   | Castle | One night in which the player sees the whole island from above through the dragon's eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
 
 - The forest's gift begins once the shard is out of the mine, so the way up stays dark, and the desert's once the worm sleeps.
+- **Sliding.** Sneaking while running on snow or ice, the player sits down and slides. Downhill they get faster and faster, across a frozen lake they go on for a long time, and over an edge they fly off, and can glide from there. Standing up brakes. Whoever has the snow's shard no longer sinks into deep snow either, and the cold cannot hurt them.
 - **The rope** comes from a child at the temple, one for each player. Holding right-click throws it at whatever the player looks at, up to 32 blocks away, and it holds as long as the button is held. The player swings, jump pulls them up, sneak lets them down, and whoever lets go flies on at the speed they had. Pulled all the way up below the edge of a rock, a roof or a treetop, the player climbs onto it. Until the shard is won it holds only on the wooden rings of the temple.
 
   ```text
@@ -206,6 +207,43 @@ Three things of its own again. What was missed on the walks before still comes.
 - **Edge cases:** by day the old friend asks the player to come back at night; whoever puts him off, walks far away, dies or leaves the game finds him by his fire again the next evening, and he goes on with the stories he has not told; nobody sleeps in the cloak by day or with monsters near, and whoever sleeps wakes when the fire goes out; the giant cannot be hurt in its sleep, an arrow does half of what a sword does, and it has more health the more players come; whoever runs far enough is let go, it lies down again and heals, and what it broke stays broken; the cloak, the hammer and the seal exist once.
 
 **Why:** The truth about the voice comes in the burned town, whose beam rises after five shards, so the strongest hint belongs on the walk before it. The giant is the first enemy as big as a house and the first the player wakes up themselves. Who has read the agreement knows what the mayor's chimneys mean, when they meet him on the walk after this one (`encounters.md`, E1).
+
+### T15 The sixth trip
+
+Three things of its own again. What was missed on the walks before still comes.
+
+- **The village that wants to grow.** Its mayor counts his chimneys and is proud of them. The player helps three times, and each time the village has grown: they bring stone, and the next morning the wall stands; they bring a merchant on the road his donkey back, and there is a market; they lay the last stone of a tower. The people build at night, and whoever stays up watches them. Each time the player can talk him out of it instead, and who has read the old agreement can ask how many chimneys there are. Every house has eight, of which one smokes, so that it looks like more: 64 at first, then 80, then 96, and with the tower 104.
+
+  ```text
+  <Mayor> Ninety-six! Isn't it wonderful?
+  ```
+
+  - *Helped to the end:* in the third night after the tower stands the dragon comes. It roars three times, everybody runs outside, and the village burns. Nobody dies, only the chimneys are left standing, and the people live in tents before the wall. Afterwards the voice asks a question it should have no reason to ask.
+
+    ```text
+    <The Wayfarer> Did everybody get out?
+    1  Everybody.
+    <The Wayfarer> Good. ... What luck, I mean.
+    ```
+
+  - *Talked out of it:* the village stays as it is and happy, and the mayor counts the cats. Even the finished tower comes down again if he is talked out of it before the third night, and he plants a tree in its place.
+  - *Asked for:* once the player knows whose voice it is, they can ask the dragon to spare the village. It can guard no second town, but fifty chimneys it can overlook, and it waits three nights. In that time the player can still talk the mayor into taking his tower down. If the village has burned already, it answers for that. This belongs to the burned town (`regions.md`, R7), where the player learns whose voice it is.
+
+    ```text
+    <The dragon> One I can guard, and that's taken. But I can overlook fifty chimneys.
+    ```
+
+  - The player keeps a small house there, a little outside, with one chimney, which nobody else wants. It has four beds and a fire, and it is still there when the village has burned.
+- **The king of the boars** is as big as a cart and digs up the village's fields. He paws the ground and then charges in a straight line; whoever stands before a tree or a rock and jumps aside at the last moment gets his tusks stuck in it, and only then does a blade do more than slide off his bristles. The old lance that sticks in his back hits hardest at a gallop. The morning after his death the field grows again.
+- **The tip of the knife** lies in the water trough of an abandoned smithy, beside the diary of the smith who made the knife for the dragon's eye. The broken tip stays and hurts the dragon more than any weapon.
+
+  ```text
+  It let us come very close. I think it trusted us.
+  ```
+
+- **Edge cases:** stone may be brought in several trips and by everyone; a donkey that is lost waits where she ran to; a lost last stone is replaced, and any other block in the gap counts too; half helped, the village waits as it is; whoever sleeps near the village in the third night is woken by the first roar, and whoever is far away hears that something roared three times and finds it burned; nothing happens to the mayor, the merchant and the villagers; in a team the first answer counts and anyone can lay the stone; the boar lets go of whoever runs far enough, goes back to the field and heals, and has more health the more players come; the lance and the tip exist once.
+
+**Why:** Who has read that there was an agreement now reads how it ended, right before the truth about the voice can come. A village that changes with every visit shows the player what they have done, and it asks them in small, friendly steps the question the lord of the castle has answered for himself. After a giant that is climbed, a fight about the right moment is something new.
 
 ## Open
 

@@ -9,6 +9,7 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
+import io.github.roman16.wayfarer.people.Rounds;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.trip.Shards;
@@ -103,7 +104,16 @@ public final class CoastTests {
         });
     }
 
-    private static void houses(Bay bay, int most) {
+    private static void answers(Bay bay, ServerPlayer player, String answer) {
+        bay.stage.each(() -> {
+            if (offered(player).contains(answer)) {
+                Talks.answer(player, offered(player).indexOf(answer));
+            }
+        });
+    }
+
+    private static void houses(Bay bay, ServerPlayer player, int most) {
+        answers(bay, player, "measurer.wayfarer.ask.ours");
         for (int each = 0; each < most; each++) {
             Cliffs.house(bay.level, bay.plot(each), BEDS[each]);
         }
@@ -113,7 +123,7 @@ public final class CoastTests {
     public static void fourHousesOnTheCliffMoveTheWholeVillage(GameTestHelper helper) {
         Bay bay = new Bay(helper, AFTERNOON);
         ServerPlayer player = bay.stage.player("Ansel", bay.above(0), 0);
-        houses(bay, 4);
+        houses(bay, player, 4);
         bay.stage.when(bay.coast::everyoneMoved, () -> player.setPos(Vec3.atBottomCenterOf(bay.coast.home(Family.HERS).orElseThrow().step())));
         bay.stage.when(() -> bay.coast.everyoneMoved() && bay.stage.trip.said("coast.all"), () -> {
             helper.assertTrue(bay.folk().stream().allMatch(person -> person.getY() > Hollow.SEA), "somebody still lives below");
@@ -144,7 +154,7 @@ public final class CoastTests {
             }
         }
         ServerPlayer player = bay.stage.player("Ansel", bay.above(0), 0);
-        houses(bay, 1);
+        houses(bay, player, 1);
         bay.stage.until(() -> helper.assertTrue(heard(player).contains("child.wayfarer.arrives"), "they stand at " + bay.folk().stream().map(person -> person.who() + " " + person.blockPosition().toShortString()).toList()));
     }
 
@@ -152,7 +162,7 @@ public final class CoastTests {
     public static void aMoveThatIsHalfDoneKeepsTheHousesAndGivesTheOthersHuts(GameTestHelper helper) {
         Bay bay = new Bay(helper, AFTERNOON);
         ServerPlayer player = bay.stage.player("Ansel", bay.above(0), 0);
-        houses(bay, 1);
+        houses(bay, player, 1);
         bay.stage.when(() -> bay.coast.moved(Family.CHILDS), () -> {
             player.setPos(bay.below(3));
             bay.take(player);
@@ -178,7 +188,7 @@ public final class CoastTests {
             double fallen = bay.coast.fallen();
             Coast again = Coast.load(bay.coast.save(new CompoundTag(), bay.level.registryAccess()), bay.level.registryAccess());
             Tide.stopped(null);
-            Folk.stopped(null);
+            Rounds.forget();
             bay.level.getDataStorage().set(Coast.NAME, again);
             helper.assertTrue(again.fallen() == fallen && again.made() && again.hollow().equals(bay.coast.hollow()), "the world forgets how far the sea has come");
             bay.stage.when(again::drowned, () -> {
@@ -229,6 +239,7 @@ public final class CoastTests {
     public static void grandpaSaysWhatAHouseStillLacksAndComplainsWhenOneIsTornDown(GameTestHelper helper) {
         Bay bay = new Bay(helper, AFTERNOON);
         ServerPlayer player = bay.stage.player("Ansel", bay.above(0), 0);
+        answers(bay, player, "measurer.wayfarer.ask.ours");
         Cliffs.house(bay.level, bay.plot(0), 1);
         bay.stage.when(() -> heard(player).contains("measurer.wayfarer.lacks.beds"), () -> {
             helper.assertTrue(bay.coast.waiting().size() == 4, "a family moves in with one bed");
@@ -245,6 +256,24 @@ public final class CoastTests {
                 bay.stage.until(() -> helper.assertTrue(heard(player).stream().anyMatch(line -> line.endsWith(".hole")) && bay.coast.moved(family), "nobody minds the hole in the roof"));
             });
         });
+    }
+
+    @GameTest(template = "empty", batch = "coast_mine", timeoutTicks = LONG)
+    public static void grandpaAsksAndAHouseThatIsMineStaysMineUntilItIsOffered(GameTestHelper helper) {
+        Bay bay = new Bay(helper, AFTERNOON);
+        ServerPlayer player = bay.stage.player("Ansel", bay.above(0), 0);
+        answers(bay, player, "measurer.wayfarer.ask.mine");
+        Cliffs.house(bay.level, bay.plot(0), 2);
+        bay.stage.when(() -> heard(player).contains("measurer.wayfarer.mine"), () -> bay.stage.after(400, () -> {
+            helper.assertTrue(bay.coast.waiting().size() == 4 && heard(player).stream().filter("measurer.wayfarer.straight"::equals).count() == 1, "somebody moves in, or he asks again");
+            Coast again = Coast.load(bay.coast.save(new CompoundTag(), bay.level.registryAccess()), bay.level.registryAccess());
+            helper.assertTrue(again.refused().equals(bay.coast.refused()) && again.refused().size() == 2, "a reload forgets whose house it is");
+            Person old = Folk.find(bay.level, bay.hollow, Who.MEASURER).orElseThrow();
+            player.setPos(old.position().add(1, 0, 0));
+            Speech.greet(old, player);
+            answers(bay, player, "measurer.wayfarer.ask.after_all");
+            bay.stage.when(() -> heard(player).stream().filter("measurer.wayfarer.straight"::equals).count() == 2, helper::succeed);
+        }));
     }
 
     @GameTest(template = "empty", batch = "coast_bertha", timeoutTicks = LONG)

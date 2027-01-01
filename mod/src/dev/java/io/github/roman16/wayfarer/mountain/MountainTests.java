@@ -8,6 +8,8 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Pretend;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.gift.Motions;
+import io.github.roman16.wayfarer.gift.Motions.Motion;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
@@ -165,7 +167,7 @@ public final class MountainTests {
             player.setPos(heights.in(0, 30, 30));
             player.setOnGround(false);
             player.fallDistance = 20;
-            Gliding.glide(player, true);
+            Motions.set(player, Motion.GLIDES, true);
             heights.stage.after(3, () -> {
                 helper.assertTrue(player.fallDistance < 2, "who glides still falls");
                 helper.succeed();
@@ -179,10 +181,10 @@ public final class MountainTests {
         ServerPlayer glider = heights.player("Ansel", heights.in(0, 60, 0));
         ServerPlayer friend = heights.player("Berta", heights.in(0, 60, 10));
         glider.setOnGround(false);
-        Gliding.glide(glider, true);
+        Motions.set(glider, Motion.GLIDES, true);
         Pretend.told(friend).clear();
         NeoForge.EVENT_BUS.post(new PlayerEvent.StartTracking(friend, glider));
-        helper.assertTrue(Pretend.told(friend).contains(new Gliding.Shown(glider.getId(), true)), "they see somebody fall");
+        helper.assertTrue(Pretend.told(friend).contains(new Motions.Shown(glider.getId(), Motion.GLIDES, true)), "they see somebody fall");
         helper.succeed();
     }
 

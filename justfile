@@ -35,10 +35,10 @@ devserver mode="full":
 exaroton server="": pack
     python3 scripts/exaroton.py {{ server }}
 
-[doc("Run the mod's game tests headless with the pack's server mods, with their log in build/gametest.log")]
-gametest:
+[doc("Run the mod's game tests headless with the pack's server mods, with their log in build/gametest.log; `just gametest snow` runs those whose batch or name matches")]
+gametest only="":
     python3 scripts/instance.py gametest build/gametest
-    cd mod && ./gradlew --console=plain runGameTestServer
+    cd mod && WAYFARER_TESTS="{{ only }}" ./gradlew --console=plain runGameTestServer
 
 [doc("Fix and format everything fixable, then lint with no findings allowed")]
 lint: compile

@@ -177,7 +177,7 @@ public final class Librarian {
     private static void outside(ServerLevel level, Mountains mountains, Trip trip, Talk talk, ServerPlayer player) {
         String truth = view(level);
         String lie = truth.equals("night") ? "day" : "night";
-        int lights = (int) Regions.all(level.getServer()).stream().filter(region -> !region.done() && region != mountains && region.beam().isPresent()).count();
+        int lights = (int) Regions.all(level.getServer()).stream().filter(region -> region != mountains && region.lit(level.getDayTime())).count();
         talk.ask(new Answer("librarian.wayfarer.ask.beautiful", () -> outside(level, mountains, trip, says(talk, "say"), player)),
                 new Answer(seen(truth, lights), () -> {
                     says(talk, "there");

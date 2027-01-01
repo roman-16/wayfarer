@@ -22,6 +22,7 @@ Worlds from 1.x cannot be played on in this version.
 - On the way to the third: a horse that never sleeps and looks for somebody, a drowned king who pulls you into his river, and a meadow with a piece missing.
 - On the way to the fourth: a riders' house with children locked in its cellar, an archer who shoots from the treetops, and a child's drawing on a burned wall.
 - On the way to the fifth: an old Wayfarer by a cold fire, a ruin that stands up when you open its chest, and a stone with an old agreement on it.
+- On the way to the sixth: a mayor who wants his village to grow and gives you a house for helping, a boar as big as a cart in his field, and an abandoned smithy with a diary.
 - In the forest, an old woman by a mine and the town under it, six floors deep, whose people disappeared one night. Every flame goes out down there, and only the old lamps burn.
 - Take the shard and the town disappears below you, floor by floor, while you run; or leave it, and the lamps burn on.
 - In the desert, a giant worm that hears every step on the sand. What runs, it throws; what stands still, it swallows, and the shard is inside.
@@ -35,7 +36,9 @@ Worlds from 1.x cannot be played on in this version.
 - Whoever takes the jungle's shard leaves one of the three things they use most in its place.
 - In the mountains, an observatory on a peak with a blind librarian who asks you what you see. Old flags along the way up flutter before the wind comes, so get behind something.
 - The mountains' shard is the last thing she can still see. Take it, leave it to her, or find another way: nobody tells you about that one either.
-- With the forest's shard it stays a little bright around you in the dark, with the desert's you run without getting hungry, with the coast's you breathe under water, with the jungle's your rope holds on every tree and rock, and with the mountains' you glide: jump again in the air and hold it.
+- After three shards a white beam rises in the north, over a frozen lake. Somebody has left cold campfires there, and light melts the ice.
+- Near the lake the Frost Folk have been looking for what was stolen from them for twenty years. Bring it back or keep it, and tell them who it was or don't.
+- With the forest's shard it stays a little bright around you in the dark, with the desert's you run without getting hungry, with the coast's you breathe under water, with the jungle's your rope holds on every tree and rock, with the mountains' you glide: jump again in the air and hold it, and with the snow's you slide: sneak while you run on snow or ice.
 - After the first shard a voice speaks to you now and then, and you can answer it at a campfire.
 - Every shard you carry makes enemies one eighth stronger.
 - Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.

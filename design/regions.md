@@ -162,7 +162,7 @@ The land around each of the eight shards: who lived there, who the player meets,
 
   - *Left:* everything stays as it is.
   - *Moved first:* there is space on the cliff above. The player builds there until everyone lives up there, then takes the shard, and they watch together as the sea comes in. They lose their home and not each other.
-- **The move.** Each of the four families needs a house on the cliff: walls, a roof, a door and enough beds. What it looks like is the player's own. When one is finished the family comes up the path with its things and says what it thinks. Alone it takes about half an hour, and in a team everyone can build one. The old man has marked four plots on the cliff, and he says what a house still lacks as soon as a bed stands in it.
+- **The move.** Each of the four families needs a house on the cliff: walls, a roof, a door and enough beds. What it looks like is the player's own. When one is finished the old man comes by and asks whether it is for them. On a yes the family comes up the path with its things and says what it thinks. On a no it stays the player's, and he does not ask about it again. Alone it takes about half an hour, and in a team everyone can build one. The old man has marked four plots on the cliff, and he says what a house still lacks as soon as a bed stands in it.
   - A house is finished when it has a door, enough beds and a closed roof. It may be of any material and shape, dug into the ground too, and openings the size of a window do not matter.
 
   ```text
@@ -184,7 +184,7 @@ The land around each of the eight shards: who lived there, who the player meets,
     <Child> She's got fatter.
     ```
 
-- **Edge cases:** until the big town stands in the game, the families live in huts on the cliff; whoever comes for Bertha without a bucket finds her there the next time; Bertha swims home when she is let go anywhere else; a house that is torn down is still theirs, and they complain; a village whose shard was left can still be moved later; a move that is only half done stays as it is, and the village waits; whoever takes the shard halfway loses what is still below, and the people get out all the same; everyone in the village when the wall falls is in the sea, the player too; in a team everybody's work counts, and the first to take the shard takes it for all.
+- **Edge cases:** until the big town stands in the game, the families live in huts on the cliff; a no can be taken back by speaking to him; whoever comes for Bertha without a bucket finds her there the next time; Bertha swims home when she is let go anywhere else; a house that is torn down is still theirs, and they complain; a village whose shard was left can still be moved later; a move that is only half done stays as it is, and the village waits; whoever takes the shard halfway loses what is still below, and the people get out all the same; everyone in the village when the wall falls is in the sea, the player too; in a team everybody's work counts, and the first to take the shard takes it for all.
 
 **Why:** The easiest shard to reach is the hardest to take, which no lock could do. Whoever sees the wall knows the price without being told. A third way that has to be thought of and worked for rewards the player who cares, in a game that is about building.
 
@@ -272,7 +272,7 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ### R6 The snow
 
-- **The thief** was the Wayfarer who gave the player his fire on the first evening. Twenty years ago he stole the shard and sank it under the frozen lake, and his notes say why.
+- **The thief** was the Wayfarer who gave the player his fire on the first evening, Wend. Twenty years ago he lived with the Frost Folk for a winter. Then he stole their shard and sank it in a frozen lake, and his notes say why.
 
   ```text
   Nobody must ever bring all eight together. So this one goes where nobody looks.
@@ -286,14 +286,25 @@ The land around each of the eight shards: who lived there, who the player meets,
     ```
 
   - *After:* the player learns that the real man was a good one.
-- **The people.** The shard was stolen from the Frost Folk. It kept their valley green in the middle of the snow, and since the theft the valley is frozen. They have searched for twenty years and get fewer every winter.
-- **The way to the shard.** Under the ice the player can stand the cold for about half a minute, and every hole they cut freezes over behind them. Old, cold fireplaces stand on the lake, laid like the one on the first evening. Lit again, each keeps a hole open, so his own fires show the way down from one to the next. Light melts ice in vanilla too.
-- **The decision.**
-  - *Given back to the Frost Folk:* the valley thaws, and flowers grow in the snow. The beam goes out as at any shard that is left.
-  - *Taken:* they stay in the cold.
-- **Edge cases:** any other light that melts the ice counts too; who freezes or drowns wakes at their last campfire; the shard can be left under the ice as well, and nothing changes for anyone; in a team the first to give it back or to walk off with it decides for all.
+- **The people.** The shard kept the Frost Folk's valley green in the middle of the snow, and since the theft the valley is frozen. They have searched for twenty years and get fewer every winter. No flower has grown there since, so they embroider them on their light coats, and the children know them only from there.
+- **The valley.** Houses from the green days, with low stone walls and steep grass roofs, stand up to their roofs in snow, paths dug between them. In the middle lies a round walled garden with bare trees and the empty pedestal where the shard stood.
+- **The woman who leads the search** was seven when Wend lived with them. He taught her to lay a fire, eight stones and a ninth outside, and she still lays all of hers that way, which is how the player notices that she knew him. He vanished in the same night as the shard, so she thinks the thief killed him too.
 
-**Why:** Here leaving a shard makes something better instead of only keeping it, so the voice has to try hardest. The notes tie the first evening to the big story, and they work in either order: as a doubt before the truth, or as a farewell after it. Fires the player has known since the first evening teach the way without a word.
+  ```text
+  <Frost woman> He'd never have left without saying goodbye.
+  ```
+
+- **The way to the shard.** Under the ice the player can stand the cold for about half a minute, and every hole they cut freezes over behind them. On the shore stands the first of Wend's old, cold fireplaces, his flint and steel beside it. Lit, it melts the ice, and the player dives. Under the ice lie caves with air in them, and in each stands another of his fires: whoever reaches it lights it, warms up and reads one of his notes. It is dark down there and the next cave cannot be seen, but the ninth stone of each fire points to it. After five fires, each a little deeper, the shard lies on the bottom. It takes about ten minutes.
+- **The thief's name.** The player was there when Wend died and is the only one who can tell her. They decide, and see later what came of it, whether they gave the shard back or not.
+  - *Say it:* she is silent for a long time and takes the ninth stone away from her fire. Later it lies there again.
+  - *Give her his notes:* she reads them herself and asks how he died.
+  - *Keep quiet:* she goes on looking for the thief, and in the evening she still puts out a bowl for Wend.
+- **The decision about the shard.**
+  - *Given back to the Frost Folk:* it goes on its pedestal and the valley thaws: grass and flowers grow on the ground and on the roofs, the trees blossom, and all around it stays white. The beam goes out as at any shard that is left.
+  - *Taken:* they stay in the cold.
+- **Edge cases:** any other light that melts the ice counts too, and so does any other way down; who freezes or drowns wakes at their last campfire, and the fires that were lit go on burning; the shard can be left under the ice as well, and nothing changes for anyone; in a team the first to give it back or to walk off with it decides for all, and the first to tell her has told her; who comes before the beam rises can do everything here.
+
+**Why:** Here leaving a shard makes something better instead of only keeping it, so the voice has to try hardest. The notes tie the first evening to the big story, and they work in either order: as a doubt before the truth, or as a farewell after it. A sign the player has known since the first evening turns out to be a way down, and shows it without a word. Nobody scolds a player for telling the truth or for keeping quiet, so they can do what they think is kind.
 
 ### R7 The burned town
 
@@ -337,6 +348,5 @@ The land around each of the eight shards: who lived there, who the player meets,
 ## Open
 
 - **R13 More of the mountains.** What else stands in the books.
-- **R14 More of the snow.** What the player lights the old fires with, who of the Frost Folk they get to know, and whether they tell them who the thief was.
 - **R15 More of the burned town.** Whether the dragon spares the houses while it is above the tower, what the player can win for the people by talking to it, and who among them they get to know.
 - **R16 More of the castle.** Who in the town the player gets to know over the whole game, what they see of the dragon that guards it every night (`story.md`, S15) as long as they do not know about the deal, what each of the three ways asks of the player, what becomes of the lord and his riders without the crown, and whether the dragon burns the empty town.

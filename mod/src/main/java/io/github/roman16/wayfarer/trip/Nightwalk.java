@@ -97,7 +97,7 @@ public final class Nightwalk {
     }
 
     private static int lights(ServerLevel level) {
-        return (int) Regions.all(level.getServer()).stream().filter(region -> !region.done() && region.beam().isPresent()).count();
+        return (int) Regions.all(level.getServer()).stream().filter(region -> region.lit(level.getDayTime())).count();
     }
 
     @SubscribeEvent

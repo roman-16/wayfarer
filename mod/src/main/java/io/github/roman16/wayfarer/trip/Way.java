@@ -6,6 +6,7 @@ import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.town.Forest;
 import io.github.roman16.wayfarer.town.Town;
+import io.github.roman16.wayfarer.village.Village;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,6 +58,9 @@ final class Way {
     private static final int SLOPING = 12;
     private static final int SPAN = 256;
     private static final int STEP = 8;
+    private static final int VILLAGE_HALF = 40;
+    private static final int VILLAGE_LOADED = 112;
+    private static final int VILLAGE_STEEP = 18;
     private static final int WIDEST = 3;
     private static final Map<UUID, Vec3> before = new HashMap<>();
     private static final Map<UUID, Vec3> heading = new HashMap<>();
@@ -131,11 +135,11 @@ final class Way {
     private static void raise(ServerLevel level, Trip trip, List<ServerPlayer> players) {
         for (Trip.Kind kind : Trip.Kind.values()) {
             Optional<Trip.Station> waiting = trip.station(kind).filter(found -> !found.raised());
-            if (waiting.isEmpty() || !ready(level, waiting.get().at())) {
+            if (waiting.isEmpty() || !ready(level, waiting.get().at(), kind == Trip.Kind.VILLAGE ? VILLAGE_LOADED : LOADED_BLOCKS)) {
                 continue;
             }
             Trip.Station station = waiting.get();
-            boolean seen = inSight(level, players, station.at());
+            boolean seen = inSight(level, players, kind, station.at());
             Optional<String> refused = seen ? Optional.of("a player would see it appear") : Site.refused(level, kind, station);
             if (refused.isPresent()) {
                 trip.drop(kind);
@@ -164,7 +168,9 @@ final class Way {
             case KING -> at = Ford.raise(level, station);
             case MEADOW -> at = Meadow.raise(level, station);
             case RAVEN -> Hut.raise(level, station);
+            case SMITHY -> at = Smithy.raise(level, station);
             case STAGE -> Players.raise(level, station);
+            case VILLAGE -> at = Village.settle(level, at, station.facing().getOpposite());
         }
         trip.station(kind, new Trip.Station(at, station.facing(), true));
         late = 0;
@@ -172,8 +178,9 @@ final class Way {
         LOGGER.info("the {} stands at {}", kind, station.at().toShortString());
     }
 
-    private static boolean inSight(ServerLevel level, List<ServerPlayer> players, BlockPos at) {
-        return players.stream().anyMatch(player -> apart(player.blockPosition(), at) < seen(level));
+    private static boolean inSight(ServerLevel level, List<ServerPlayer> players, Trip.Kind kind, BlockPos at) {
+        int reach = kind == Trip.Kind.VILLAGE ? VILLAGE_HALF : 0;
+        return players.stream().anyMatch(player -> apart(player.blockPosition(), at) < seen(level) + reach);
     }
 
     private static void dig(ServerLevel level, List<ServerPlayer> players) {
@@ -210,9 +217,13 @@ final class Way {
     }
 
     static boolean ready(ServerLevel level, BlockPos at) {
+        return ready(level, at, LOADED_BLOCKS);
+    }
+
+    private static boolean ready(ServerLevel level, BlockPos at, int blocks) {
         ChunkPos chunk = new ChunkPos(at);
-        level.getChunkSource().addRegionTicket(TICKET, chunk, LOADED_BLOCKS / CHUNK + 1, chunk);
-        return Land.loaded(level, at, LOADED_BLOCKS);
+        level.getChunkSource().addRegionTicket(TICKET, chunk, blocks / CHUNK + 1, chunk);
+        return Land.loaded(level, at, blocks);
     }
 
     private static double gap(Trip trip, BlockPos goal, int stations) {
@@ -263,7 +274,7 @@ final class Way {
     private static void take(ServerLevel level, Trip trip, Trip.Kind kind, List<ServerPlayer> players) {
         while (!others.isEmpty()) {
             Trip.Station station = others.poll();
-            if (!inSight(level, players, station.at())) {
+            if (!inSight(level, players, kind, station.at())) {
                 trip.station(kind, station);
                 LOGGER.info("the {} goes up at {}", kind, station.at().toShortString());
                 return;
@@ -280,6 +291,8 @@ final class Way {
             case GIANT, MEADOW -> flat(land, from, way, ahead, CREEK_HALF).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
             case BRIDGE, KING -> Stream.concat(crossings(land, from, way, ahead).stream(), flat(land, from, way, ahead, CREEK_HALF).stream()).toList();
             case GRAVE -> hills(land, from, way, ahead);
+            case SMITHY -> flat(land, from, way, ahead, STEP);
+            case VILLAGE -> flat(land, from, way, ahead + VILLAGE_HALF * 2, VILLAGE_HALF, VILLAGE_STEEP).stream().sorted(Comparator.comparing((Trip.Station station) -> !land.open(station.at().getX(), station.at().getZ()))).toList();
         };
     }
 

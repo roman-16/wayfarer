@@ -6,7 +6,9 @@
   ],
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "mixins": [],
+  "mixins": [
+    "GameTestServerMixin"
+  ],
   "package": "io.github.roman16.wayfarer.mixin.dev",
   "required": true
 }
