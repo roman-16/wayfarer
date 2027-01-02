@@ -21,7 +21,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.Item;
@@ -35,6 +37,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -143,6 +146,22 @@ public final class CountryTests {
 
     private static long bones(ServerLevel end) {
         return BlockPos.betweenClosedStream(new BlockPos(-18, 50, -18), new BlockPos(18, 80, 18)).filter(at -> end.getBlockState(at).is(Blocks.BONE_BLOCK)).count();
+    }
+
+    @GameTest(template = "empty", batch = "country_calm")
+    public static void nothingHostileAppearsByTheFirstFireInTheFirstNight(GameTestHelper helper) {
+        Stage stage = new Stage(helper, Stage.NIGHT);
+        helper.assertFalse(appears(stage, 30), "a zombie appears by the first fire");
+        helper.assertTrue(appears(stage, 60), "the whole country is calm");
+        stage.level.setDayTime(Level.TICKS_PER_DAY + Stage.NIGHT);
+        helper.assertTrue(appears(stage, 30), "the second night is calm too");
+        helper.succeed();
+    }
+
+    private static boolean appears(Stage stage, double away) {
+        Zombie zombie = EntityType.ZOMBIE.create(stage.level);
+        zombie.setPos(stage.at(away, 0));
+        return EventHooks.checkSpawnPosition(zombie, stage.level, MobSpawnType.NATURAL);
     }
 
     @GameTest(template = "empty", batch = "country_home", timeoutTicks = SHORT)

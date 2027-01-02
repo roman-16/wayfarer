@@ -44,6 +44,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -364,6 +366,11 @@ public final class ForestTests {
         player.getInventory().clearContent();
         player.getInventory().add(new ItemStack(Things.FOREST_SHARD_IN_HAND.get()));
         player.getInventory().add(new ItemStack(Items.DIAMOND, 5));
+        List.of(DyeColor.values()).forEach(color -> player.getInventory().add(new ItemStack(DyeItem.byColor(color))));
+        BlockPos pit = player.blockPosition().below();
+        for (BlockPos rim : BlockPos.betweenClosed(pit.offset(-2, 0, -2), pit.offset(2, 0, 2))) {
+            stage.level.setBlockAndUpdate(rim, (rim.equals(pit) ? Blocks.AIR : Blocks.STONE).defaultBlockState());
+        }
         BlockPos opened = site.at(6, -62, 4);
         BlockPos unopened = site.at(6, -62, -4);
         stage.level.setBlockAndUpdate(opened, Blocks.CHEST.defaultBlockState());
@@ -384,7 +391,9 @@ public final class ForestTests {
             for (Item item : List.of(Things.FOREST_SHARD_IN_HAND.get(), Items.CHEST, Items.DIAMOND, Items.EMERALD, Items.TOTEM_OF_UNDYING, BuiltInRegistries.ITEM.get(ResourceLocation.parse("sophisticatedbackpacks:backpack")))) {
                 List<ItemEntity> lie = lying(stage, item);
                 helper.assertTrue(lie.size() == 1, lie.size() + " heaps of " + item + " lie at the edge");
-                helper.assertTrue(lie.getFirst().getY() > site.at(0, -49, 0).getY() && !nothing(stage, lie.getFirst().blockPosition()), item + " lies in the black at " + lie.getFirst().position());
+            }
+            for (ItemEntity lies : stage.near(ItemEntity.class)) {
+                helper.assertTrue(lies.getY() > site.at(0, -49, 0).getY() && !nothing(stage, lies.blockPosition()), lies.getItem() + " lies in the black at " + lies.position());
             }
             helper.assertTrue(lying(stage, Items.ELYTRA).isEmpty() && lying(stage, Items.CHEST).getFirst().getItem().getCount() == 1, "an unopened chest gave up what it held: " + stage.near(ItemEntity.class).stream().map(item -> item.getItem().toString()).toList());
             helper.assertTrue(stage.forest.shardLies(), "the black does not wait for who comes for the shard");

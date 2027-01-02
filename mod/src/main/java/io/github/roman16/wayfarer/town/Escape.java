@@ -254,6 +254,9 @@ public final class Escape {
             entity.setDeltaMovement(Vec3.ZERO);
             Vec3 at = edge(level, entity.blockPosition());
             entity.teleportTo(at.x, at.y, at.z);
+            if (entity instanceof ItemEntity item) {
+                item.setUnlimitedLifetime();
+            }
         }
     }
 
@@ -327,7 +330,17 @@ public final class Escape {
 
     @SubscribeEvent
     static void drop(LivingDropsEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && event.getDrops().stream().anyMatch(Escape::shard)) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (event.getSource().is(GONE)) {
+            Vec3 at = edge(player.serverLevel(), player.blockPosition());
+            event.getDrops().forEach(item -> {
+                item.setDeltaMovement(Vec3.ZERO);
+                item.setPos(at);
+            });
+        }
+        if (event.getDrops().stream().anyMatch(Escape::shard)) {
             Forest.of(player.server).shardLies(true);
         }
     }

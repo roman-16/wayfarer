@@ -108,6 +108,7 @@ How a player finds their way across the island, and what a trip is made of.
 The trip to whichever beam a player walks to first. It passes when a player stops somewhere because they want to, not because they have to.
 
 - **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk five beams rise in different directions (`world.md`, W5): a green one over a forest, a blue one over a desert, a violet one over the sea, a yellow one over a jungle and an orange one in the mountains. Two lines on the screen say so and name the compass. He speaks of eight lights: the other three rise later, one each after three, five and seven shards.
+  - No monster appears within 48 blocks of that fire during the first night, so whoever listens is left alone. Whoever walks off into the dark meets them as always.
   - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
 - **The stranger** sits by the player's fire during the first night, once he has buried the Wayfarer, and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
   - He is gone in the morning. Attacked, he runs.

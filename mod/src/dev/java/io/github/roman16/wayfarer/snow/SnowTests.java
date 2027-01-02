@@ -13,6 +13,7 @@ import io.github.roman16.wayfarer.gift.Sliding;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talks;
+import io.github.roman16.wayfarer.trip.Campfires;
 import io.github.roman16.wayfarer.trip.Company;
 import io.github.roman16.wayfarer.trip.Stage;
 import java.util.List;
@@ -98,7 +99,7 @@ public final class SnowTests {
             helper.assertTrue(Cold.of(player) == Cold.limit(), "something else hurts: " + player.getLastDamageSource());
             BlockPos fire = tundra.tarn.shore();
             tundra.level.setBlockAndUpdate(fire, tundra.level.getBlockState(fire).setValue(CampfireBlock.LIT, true));
-            player.setPos(Vec3.atBottomCenterOf(fire).subtract(tundra.tarn.points(0).scale(2)));
+            player.setPos(Campfires.beside(tundra.level, fire).orElseThrow());
             tundra.stage.after(100, () -> {
                 helper.assertTrue(Cold.of(player) == 0, "a fire does not warm anyone: " + Cold.of(player));
                 tundra.snow.give();

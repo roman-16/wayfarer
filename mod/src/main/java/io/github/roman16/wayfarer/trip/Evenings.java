@@ -21,13 +21,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -41,6 +45,7 @@ public final class Evenings {
     private static final int ALONE_BLOCKS = 48;
     private static final int ARRIVED_BLOCKS = 4;
     private static final int CHECK_TICKS = 10;
+    private static final int CALM_BLOCKS = 48;
     private static final int COMES_BLOCKS = 28;
     private static final int COMES_TICKS = 120;
     private static final int DIG_BLOWS = 6;
@@ -85,6 +90,17 @@ public final class Evenings {
             case DYING -> man.ifPresent(person -> lastWords(level, trip, person));
             case DEAD -> stranger.ifPresentOrElse(person -> digs(level, trip, person, man), () -> comes(level, trip));
             case BURIED -> {}
+        }
+    }
+
+    @SubscribeEvent
+    static void calm(MobSpawnEvent.PositionCheck event) {
+        ServerLevel level = event.getLevel().getLevel();
+        if (event.getEntity() instanceof Enemy && event.getSpawnType() == MobSpawnType.NATURAL && level.dimension() == Level.OVERWORLD && level.getDayTime() < DAWN_TICKS) {
+            Trip trip = Trip.of(level.getServer());
+            if (trip.begun() && trip.begin().closerToCenterThan(new Vec3(event.getX(), event.getY(), event.getZ()), CALM_BLOCKS)) {
+                event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+            }
         }
     }
 

@@ -395,15 +395,16 @@ public final class EndTests {
             Zombie near = helper.spawn(EntityType.ZOMBIE, BlockPos.ZERO);
             near.setNoAi(true);
             near.setPos(stage.at(6, 0));
+            stage.desert.take();
             stage.after(160, () -> {
                 helper.assertTrue(missed(back).isEmpty(), "they read while somebody stands behind them");
                 near.discard();
                 stage.when(() -> !missed(back).isEmpty(), () -> {
-                    helper.assertTrue(missed(back).getFirst().equals(RECAP + "gone") && missed(back).contains(RECAP + "truth") && !missed(back).contains(RECAP + "forest.taken"), "who comes back reads " + missed(back));
+                    helper.assertTrue(missed(back).getFirst().equals(RECAP + "gone") && missed(back).contains(RECAP + "truth") && !missed(back).contains(RECAP + "forest.taken") && !missed(back).contains(RECAP + "desert.taken"), "who comes back reads " + missed(back));
                     Pretend.told(back).clear();
-                    stage.recaps.tells(back, System.currentTimeMillis());
+                    stage.recaps.tells(back, Recaps.facts(stage.level.getServer()), System.currentTimeMillis());
                     helper.assertTrue(missed(back).isEmpty(), "they read it twice");
-                    stage.recaps.tells(back, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(8));
+                    stage.recaps.tells(back, Recaps.facts(stage.level.getServer()), System.currentTimeMillis() + TimeUnit.DAYS.toMillis(8));
                     helper.assertTrue(missed(back).getFirst().equals(RECAP + "week") && missed(back).contains(RECAP + "forest.taken"), "after a week they read " + missed(back));
                     helper.succeed();
                 });

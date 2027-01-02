@@ -234,6 +234,7 @@ public final class VillageTests {
             helper.assertTrue(town.stage.level.getBlockState(Plan.own(town.frame).at(2, 1, -2)).getBlock() instanceof BedBlock, "the player's house burned too");
             helper.assertTrue(Plan.glow(town.frame, Size.TOWER).stream().noneMatch(at -> town.holds(at, Blocks.LIGHT)), "it glows although the fire is out");
             helper.assertTrue(player.isAlive() && Plan.homes(Size.TOWER).stream().noneMatch(home -> town.stage.level.getBlockState(home.bed(town.frame)).getBlock() instanceof BedBlock), "a house still stands");
+            player.setPos(Vec3.atBottomCenterOf(Plan.gathering(town.frame)));
             town.stage.when(() -> heard(player).contains("mayor.wayfarer.burned.outside"), helper::succeed);
         });
     }

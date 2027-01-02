@@ -54,9 +54,11 @@ public final class Recaps extends SavedData {
     private static final int CHECK_TICKS = 20;
     private static final int JOINED_TICKS = 60;
     private static final long WEEK = TimeUnit.DAYS.toMillis(7);
-    private static final Map<UUID, Integer> joined = new HashMap<>();
+    private static final Map<UUID, Arrival> joined = new HashMap<>();
 
     private final Map<UUID, Seen> seen = new HashMap<>();
+
+    private record Arrival(List<String> facts, int tick) {}
 
     private record Seen(Set<String> facts, long at) {}
 
@@ -140,8 +142,7 @@ public final class Recaps extends SavedData {
         return Stream.concat(Stream.of(Component.translatable(LINE + title)), Stream.concat(told, Stream.of(lights))).toList();
     }
 
-    void tells(ServerPlayer player, long now) {
-        List<String> facts = facts(player.server);
+    void tells(ServerPlayer player, List<String> facts, long now) {
         Seen last = seen.get(player.getUUID());
         List<String> missed = facts.stream().filter(fact -> last == null || !last.facts().contains(fact)).toList();
         boolean longAgo = last != null && now - last.at() > WEEK;
@@ -165,12 +166,12 @@ public final class Recaps extends SavedData {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null) {
                 joined.remove(id);
-            } else if (server.getTickCount() - joined.get(id) > JOINED_TICKS && calm(player)) {
-                joined.remove(id);
+            } else if (server.getTickCount() - joined.get(id).tick() > JOINED_TICKS && calm(player)) {
+                List<String> facts = joined.remove(id).facts();
                 if (Ending.of(server).unread(id)) {
                     of(server).sees(player, System.currentTimeMillis());
                 } else {
-                    of(server).tells(player, System.currentTimeMillis());
+                    of(server).tells(player, facts, System.currentTimeMillis());
                 }
             }
         }
@@ -179,7 +180,7 @@ public final class Recaps extends SavedData {
     @SubscribeEvent
     static void joins(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            joined.put(player.getUUID(), player.server.getTickCount());
+            joined.put(player.getUUID(), new Arrival(facts(player.server), player.server.getTickCount()));
         }
     }
 

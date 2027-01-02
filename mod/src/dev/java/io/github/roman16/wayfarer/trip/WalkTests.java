@@ -10,7 +10,9 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person;
+import io.github.roman16.wayfarer.region.LateRegion;
 import io.github.roman16.wayfarer.region.Region;
+import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
@@ -22,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -58,6 +61,19 @@ public final class WalkTests {
         helper.assertTrue(Beams.goal(player).orElseThrow().getZ() > stage.middle.getZ() + 2000, "the compass keeps " + player.getMainHandItem().get(Things.BEARING.get()) + " and the walk goes to " + Beams.goal(player));
         stage.desert.take();
         helper.assertTrue(Beams.open(stage.level.getServer()).size() == 1 && Beams.goal(player).orElseThrow().equals(nearest), "a shard that is done is still walked to");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "first_lights")
+    public static void theFirstEveningNamesEveryLightThatRises(GameTestHelper helper) {
+        new Stage(helper, NIGHT);
+        String line = Component.translatable("trip.wayfarer.rises").getString();
+        List<Region> first = Regions.all(helper.getLevel().getServer()).stream().filter(region -> !(region instanceof LateRegion)).toList();
+        first.forEach(region -> {
+            String colour = Component.translatable("beam.wayfarer." + region.id()).getString().replace("the ", "").replace(" beam", "");
+            helper.assertTrue(line.contains(colour), "\"" + line + "\" leaves out " + colour);
+        });
+        helper.assertTrue(first.size() == 5 && line.contains("five lights"), first.size() + " lights rise, and it says: " + line);
         helper.succeed();
     }
 
