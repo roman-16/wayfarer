@@ -1,10 +1,12 @@
 package io.github.roman16.wayfarer.trip;
 
+import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Knight;
 import io.github.roman16.wayfarer.people.Rider;
 import io.github.roman16.wayfarer.walk.DrownedKing;
+import io.github.roman16.wayfarer.walk.SpecialWeapon;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -16,36 +18,25 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
-public final class LongswordItem extends SwordItem {
+public final class LongswordItem extends SpecialWeapon {
     private static final double ARC_DEGREES = 80;
     private static final double REACH = 3.5;
     private static final float FULL = 0.9f;
-    private static final float SPEED = -2.8f;
-    private static final int DAMAGE = 5;
+    private static final double SPEED = -2.8;
 
     public LongswordItem(Item.Properties properties) {
-        super(Tiers.NETHERITE, properties.rarity(Rarity.RARE).attributes(SwordItem.createAttributes(Tiers.IRON, DAMAGE, SPEED)));
+        super(properties, Balance.get().longsword().damage(), SPEED);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.wayfarer.longsword.swing").withStyle(ChatFormatting.GRAY));
-    }
-
-    @Override
-    public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
-        return ability != ItemAbilities.SWORD_SWEEP && super.canPerformAction(stack, ability);
     }
 
     @SubscribeEvent

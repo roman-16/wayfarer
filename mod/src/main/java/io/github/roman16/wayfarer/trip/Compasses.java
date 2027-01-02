@@ -134,7 +134,7 @@ public final class Compasses {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             Bearing bearing = stack.get(Things.BEARING.get());
-            if (bearing != null && open.stream().noneMatch(beam -> beam.id().equals(bearing.beam())) && !(bearing.beam().equals(Fever.HEALER) && Fever.leads(player.server)) && !(bearing.beam().equals(LastFight.WOOD) && LastFight.leads())) {
+            if (bearing != null && open.stream().noneMatch(beam -> beam.id().equals(bearing.beam())) && !(bearing.beam().equals(Fever.HEALER) && Fever.leads(player.server)) && !(bearing.beam().equals(LastFight.WOOD) && LastFight.leads()) && !Asking.leads(player, bearing)) {
                 stack.remove(Things.BEARING.get());
             }
         }

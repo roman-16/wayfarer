@@ -14,6 +14,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class PagesScreen extends Screen {
     private static final Component ON = Component.translatable("page.wayfarer.on");
+    private static final Component ON_OR_OUT = Component.translatable("page.wayfarer.on_or_out");
     private static final int BLACK = 0xFF000000;
     private static final int FADES_TICKS = 16;
     private static final int GREY = 0x8C8C8C;
@@ -23,16 +24,24 @@ public final class PagesScreen extends Screen {
     private static final int WHITE = 0xF2F0E8;
     private static final int WIDTH = 280;
     private final List<Component> pages;
+    private final Runnable read;
+    private final boolean skips;
     private int age;
     private int page;
 
-    private PagesScreen(List<Component> pages) {
+    private PagesScreen(List<Component> pages, boolean skips, Runnable read) {
         super(GameNarrator.NO_TITLE);
         this.pages = pages;
+        this.read = read;
+        this.skips = skips;
     }
 
-    public static void open(List<Component> pages) {
-        Minecraft.getInstance().setScreen(new PagesScreen(pages));
+    public static void ends(List<Component> pages) {
+        Minecraft.getInstance().setScreen(new PagesScreen(pages, false, () -> PacketDistributor.sendToServer(new Epilogue.Read())));
+    }
+
+    public static void recaps(List<Component> pages) {
+        Minecraft.getInstance().setScreen(new PagesScreen(pages, true, () -> {}));
     }
 
     @Override
@@ -47,7 +56,7 @@ public final class PagesScreen extends Screen {
 
     @Override
     public boolean shouldCloseOnEsc() {
-        return false;
+        return skips;
     }
 
     @Override
@@ -66,7 +75,7 @@ public final class PagesScreen extends Screen {
         age = 0;
         page++;
         if (page >= pages.size()) {
-            PacketDistributor.sendToServer(new Epilogue.Read());
+            read.run();
             onClose();
         } else {
             triggerImmediateNarration(true);
@@ -75,7 +84,7 @@ public final class PagesScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
-        if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_RIGHT) {
+        if (key == GLFW.GLFW_KEY_ESCAPE && !skips || key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_RIGHT) {
             next();
             return true;
         }
@@ -105,7 +114,7 @@ public final class PagesScreen extends Screen {
             fading(graphics, row, top, WHITE, (age + partial) / FADES_TICKS);
             top += LINE;
         }
-        fading(graphics, ON.getVisualOrderText(), height - LINE * 3, GREY, (age + partial - HINTS_TICKS) / FADES_TICKS);
+        fading(graphics, (skips ? ON_OR_OUT : ON).getVisualOrderText(), height - LINE * 3, GREY, (age + partial - HINTS_TICKS) / FADES_TICKS);
     }
 
     private List<FormattedCharSequence> rows(Component text, int widest) {

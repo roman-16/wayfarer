@@ -8,11 +8,13 @@ import io.github.roman16.wayfarer.coast.Hollow;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.end.Ending;
 import io.github.roman16.wayfarer.end.LastEvening;
+import io.github.roman16.wayfarer.end.Wild;
 import io.github.roman16.wayfarer.gift.Motions;
 import io.github.roman16.wayfarer.gift.Motions.Motion;
 import io.github.roman16.wayfarer.jungle.Jungle;
 import io.github.roman16.wayfarer.mountain.Gusts;
 import io.github.roman16.wayfarer.mountain.Mountains;
+import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
@@ -51,6 +53,8 @@ final class Walks {
     private static final double LONG_FALL = 8;
     private static final int CHECK_TICKS = 20;
     private static final int FOUGHT_TICKS = 100;
+    private static final int BUILT_BIG = 1024;
+    private static final int HOME_BLOCKS = 16;
     private static final int LISTENS_BLOCKS = 32;
     private static final int STILL_SECONDS = 45;
     private static final Map<UUID, Integer> fought = new HashMap<>();
@@ -70,6 +74,7 @@ final class Walks {
         DRUMS("drums"),
         HOOVES("hooves"),
         WOLF("wolf"),
+        HOME("home"),
         HOUSES("houses"),
         SEA("sea"),
         FELL("fell"),
@@ -139,6 +144,7 @@ final class Walks {
             case GIANT -> !level.getEntitiesOfClass(StoneGiant.class, player.getBoundingBox().inflate(LISTENS_BLOCKS), giant -> giant.stance() != StoneGiant.Stance.SLEEPS).isEmpty();
             case GLIDE -> Motions.does(player, Motion.GLIDES);
             case HIGH -> at.getY() > 150 && level.canSeeSky(at);
+            case HOME -> home(level, player, at);
             case HOUSES -> Coast.of(level.getServer()).builds();
             case HOOVES -> !level.getEntitiesOfClass(LostHorse.class, player.getBoundingBox().inflate(LISTENS_BLOCKS), horse -> horse.mood() == LostHorse.Mood.SEEKS).isEmpty();
             case HORSE -> player.getVehicle() instanceof AbstractHorse;
@@ -153,6 +159,12 @@ final class Walks {
             case WIND -> Mountains.of(level.getServer()).peak().filter(peak -> peak.windy(player.position()) > 0.5).isPresent() && level.canSeeSky(at.above()) && Gusts.blows(level.getGameTime()) > 0;
             case WOLF -> level.getEntitiesOfClass(OldWolf.class, player.getBoundingBox().inflate(LISTENS_BLOCKS)).stream().anyMatch(wolf -> !wolf.hasLineOfSight(player) || wolf.distanceTo(player) < 26);
         };
+    }
+
+    private static boolean home(ServerLevel level, ServerPlayer player, BlockPos at) {
+        BlockPos bed = player.getRespawnDimension() == Level.OVERWORLD ? player.getRespawnPosition() : null;
+        boolean theirs = bed != null && bed.closerThan(at, HOME_BLOCKS) && level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(LISTENS_BLOCKS * 1.5), mob -> mob instanceof Villager || mob instanceof Person).isEmpty();
+        return theirs && Wild.made(level, bed, HOME_BLOCKS, HOME_BLOCKS / 4, HOME_BLOCKS).size() >= BUILT_BIG;
     }
 
     @SubscribeEvent

@@ -49,12 +49,17 @@ Worlds from 1.x cannot be played on in this version.
 - Once all eight shards are done, the horizon stays dark. Light a fire wherever you are: the last evening has four endings, and the world goes on after each of them.
 - In a still lake at night, before that evening or after it, somebody waits who looks like you and cannot be hit the same way twice.
 - Every shard you carry makes enemies one eighth stronger.
+- Sneak and right-click a villager to ask the way. They name something worth a walk nearby, say what lies where your compass points, and can turn its needle for you.
+- Eight books in the library on the peak tell the island's past, among them how to talk to a dragon.
+- Whoever joins after missing something reads what happened in a few sentences, and after a week away where they left off.
 - Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.
 
 ### Changed
 
 - Villages, ruins and other places come from fewer mods and stand about 1,200 blocks apart.
 - Tents and backpacks work as their own mods make them: a tent is put up with a mallet.
+- No dragon waits in the End. The way home and the first gateway stand open there from the start.
+- No phantoms come, however many nights you stay awake.
 
 ### Removed
 

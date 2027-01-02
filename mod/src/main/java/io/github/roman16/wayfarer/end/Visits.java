@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.end;
 
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.dragon.Bones;
 import io.github.roman16.wayfarer.dragon.FlownDragon;
 import io.github.roman16.wayfarer.dragon.NearDragon;
 import io.github.roman16.wayfarer.talk.Talk;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -37,6 +39,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class Visits {
     private static final String LINE = "visit.wayfarer.";
     private static final String SILENCE = "end.silence";
+    private static final String TOLD_BONES = "dragon.asked.bones";
     private static final int AWAY_BLOCKS = 48;
     private static final int EVENINGS = 6;
     private static final int LANDS_BLOCKS = 12;
@@ -93,12 +96,22 @@ public final class Visits {
     private static void talks(ServerLevel level) {
         int which = (int) (level.getDayTime() / Level.TICKS_PER_DAY % EVENINGS);
         Talk talk = Talk.by(level, fire).say(Voice.DRAGON, LINE + "day." + which);
-        Talks.start(talk.ask(told(level, talk, which, "one"), told(level, talk, which, "two"), new Answer(LINE + "ask.fly", () -> flies(level, talk))));
+        Talks.start(talk.ask(Stream.concat(Stream.of(told(level, talk, which, "one"), told(level, talk, which, "two")), more(level, talk)).toArray(Answer[]::new)));
+    }
+
+    private static Stream<Answer> more(ServerLevel level, Talk talk) {
+        Trip trip = Trip.of(level.getServer());
+        Answer bones = new Answer("dragon.wayfarer.ask.bones", () -> {
+            trip.say(TOLD_BONES);
+            talk.say(Voice.DRAGON, "dragon.wayfarer.bones").say(Voice.DRAGON, "dragon.wayfarer.bones.more");
+        });
+        Answer fly = new Answer(LINE + "ask.fly", () -> flies(level, talk));
+        return trip.said(Bones.SEEN) && !trip.said(TOLD_BONES) ? Stream.of(bones, fly) : Stream.of(fly);
     }
 
     private static void nudged(ServerLevel level) {
         Talk talk = Talk.at(level, guest.blockPosition(), NEAR_BLOCKS).say(Voice.DRAGON, LINE + "again");
-        Talks.start(talk.ask(new Answer(LINE + "ask.fly", () -> flies(level, talk)), new Answer(LINE + "ask.stay", () -> talk.say(Voice.DRAGON, LINE + "stays"))));
+        Talks.start(talk.ask(Stream.concat(more(level, talk), Stream.of(new Answer(LINE + "ask.stay", () -> talk.say(Voice.DRAGON, LINE + "stays")))).toArray(Answer[]::new)));
     }
 
     private static Answer told(ServerLevel level, Talk talk, int which, String how) {

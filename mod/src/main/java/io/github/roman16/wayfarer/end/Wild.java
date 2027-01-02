@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-final class Wild {
+public final class Wild {
     private static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, Wayfarer.id("wild_ground"));
     private static final TagKey<Block> GROWN = TagKey.create(Registries.BLOCK, Wayfarer.id("wild_grown"));
     private static final int CROWN_BLOCKS = 5;
@@ -28,7 +28,7 @@ final class Wild {
         return !state.isAir() && !state.is(GROUND) && !state.is(GROWN);
     }
 
-    static List<BlockPos> made(ServerLevel level, BlockPos middle, int wide, int down, int up) {
+    public static List<BlockPos> made(ServerLevel level, BlockPos middle, int wide, int down, int up) {
         List<BlockPos> made = new ArrayList<>();
         for (BlockPos at : BlockPos.betweenClosed(middle.offset(-wide, -down, -wide), middle.offset(wide, up, wide))) {
             if (made(level.getBlockState(at))) {

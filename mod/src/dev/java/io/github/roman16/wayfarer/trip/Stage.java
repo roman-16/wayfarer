@@ -16,6 +16,7 @@ import io.github.roman16.wayfarer.dragon.Scorch;
 import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.end.Curtains;
 import io.github.roman16.wayfarer.end.Ending;
+import io.github.roman16.wayfarer.end.Recaps;
 import io.github.roman16.wayfarer.jungle.Jungle;
 import io.github.roman16.wayfarer.jungle.Paths;
 import io.github.roman16.wayfarer.mountain.Mountains;
@@ -88,6 +89,7 @@ public final class Stage {
     public final Jungle jungle = new Jungle();
     public final Mountains mountains = new Mountains();
     public final Patient patient = new Patient();
+    public final Recaps recaps = new Recaps();
     public final Snow snow = new Snow();
     public final Trip trip = new Trip();
     public final Truth truth = new Truth();
@@ -140,6 +142,7 @@ public final class Stage {
         level.getServer().overworld().getDataStorage().set(Jungle.NAME, jungle);
         level.getServer().overworld().getDataStorage().set(Mountains.NAME, mountains);
         level.getServer().overworld().getDataStorage().set(Patient.NAME, patient);
+        level.getServer().overworld().getDataStorage().set(Recaps.NAME, recaps);
         level.getServer().overworld().getDataStorage().set(Snow.NAME, snow);
         level.getServer().overworld().getDataStorage().set(Truth.NAME, truth);
         level.getServer().overworld().getDataStorage().set(Village.NAME, village);

@@ -338,9 +338,39 @@ Each shard's land, people and way in are in `regions.md`.
 
 **Why:** One sign that needs no words is known again at once, so a hole in a meadow in the second hour and a town without people belong together before anyone says so. Met five times and close only once, it stays bigger than anything the player fights and never takes the story from the dragon.
 
+### S11 The names and the past
+
+- **Places and peoples are called what people call them:** the big town, the burned town, the village by the sea, the Diggers, the Sand Singers, the Jungle Folk, the Frost Folk. The island is the island, since nobody knows of another. Only people have names of their own, and few of them: Ansel, Wend.
+- **The past,** as far as anybody knows it:
+
+  | When | What |
+  |---|---|
+  | Three hundred years ago | The last king drowned in his own river, and every town has governed itself since |
+  | Two hundred years ago | The towns and the dragon made the agreement: no more than a hundred chimneys |
+  | Thirty years ago | One town built more. Its council had the knife made, and the eye broke into eight pieces. From then on the dragon burned whatever grew |
+  | The same year | Eight Wayfarers carried the pieces to eight corners of the island, so that nobody could ever bring them together |
+  | Twenty years ago | Under the forest a whole town was gone one morning. Wend stole the piece from the snow, and the lord made his deal |
+
+- **The Wayfarers** were the people who carried letters and news from town to town. They knew every road, belonged to no town and lit their fires wherever they were. After the eye broke, most of them stopped walking. Ansel and Wend did not.
+- It is told in eight short books on lecterns in the library (`regions.md`, R5), two pages each, and the finds on the way tell parts of it from the other side (`encounters.md`, E3).
+- **Edge cases:** whoever never goes up there misses nothing they need; no book says whose voice it is, and none names the void; the dragon's own name stood in one of them, on a page that is gone.
+
+**Why:** Names nobody asked for are homework. A player remembers "the big town" and a man who drowned. What happened is needed only as far as it explains who carried the pieces and why a dragon that used to come to harvest festivals burns towns.
+
+### S23 What the player builds
+
+- Nothing a player has built ever burns or goes missing, however big it gets, before the truth and after it, and after every ending.
+- The voice notices, though. When a player sleeps somewhere that has grown big, it says so once.
+
+  ```text
+  <The Wayfarer> You've been hammering for days. It's getting big, isn't it? ... No, no. I like it.
+  <The dragon> It's getting big, your place. ... I'm not counting. I'm only saying I can hear it.
+  ```
+
+- **Edge cases:** big means about a thousand blocks of their own around their bed, and a village they moved into does not count; the dragon's fire from above scorches plants and never walls (`travel.md`, T8); in the last fight everything handmade is left alone (S17).
+
+**Why:** Players build for the joy of it, and a house that burned would end that, in this world and the next. A dragon that has burned towns and now says it is only listening is funnier and a little more frightening than any fire.
+
 ## Open
 
-The earlier telling of this story is material for these, not canon: `git show 40c548df:design/story.md` and `40c548df:design/lore.md`.
-
-- **S11 The names and the past.** What everyone and everything is called, how long ago the agreement was broken and the eye cut out, and who the Wayfarers were, told in a few plain lines.
-- **S23 What the player builds.** Whether a place of the player's own can grow too big for the dragon or the void, and what happens then.
+None.

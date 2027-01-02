@@ -76,4 +76,5 @@ Dev runs also have `/wayfarer pretend join|leave <name>`, a silent teammate for 
 - The Roads More Travelled turns worn sand into `trmt:eroded_sand`, so what counts as sand is the tag `wayfarer:worm_hears`, not `#minecraft:sand`.
 - `Land` asks the generator for the height of land that is not made yet, which costs milliseconds a column: a search over it runs in the background, since on the server thread it stops the game for everyone.
 - An exception while a structure is painted hangs world generation without a word on the screen, so `ForestTests` paints the whole town in every direction.
+- Villagers can be asked the way (`trip/Asking`), so a new place on a walk gets its line `ask.wayfarer.near.<kind>`, and a change to what becomes of a region its sentence in `end/Recaps`.
 - NeoForge's version moves only with a major release, since packwiz's installer cannot change the loader of a Prism instance.

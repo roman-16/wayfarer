@@ -2,6 +2,7 @@ package io.github.roman16.wayfarer.walk;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -14,9 +15,11 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.EventHooks;
 
@@ -62,6 +65,26 @@ public final class HerBowItem extends BowItem {
             ((Piercing) arrow).wayfarer$pierce((byte) Math.round(velocity / FASTEST * THROUGH));
             arrow.setBaseDamage(arrow.getBaseDamage() * 3 / FASTEST * (1 + velocity / FASTEST / 2));
         }
+    }
+
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getEnchantmentValue(ItemStack stack) {
+        return SpecialWeapon.ENCHANTS_LIKE_IRON;
+    }
+
+    @Override
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return SpecialWeapon.takes(Items.BOW, enchantment);
+    }
+
+    @Override
+    public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+        return supportsEnchantment(stack, enchantment) && new ItemStack(Items.BOW).isPrimaryItemFor(enchantment);
     }
 
     public interface Piercing {

@@ -28,6 +28,7 @@
   "mixins": [
     "AbstractArrowMixin",
     "ContinentsMixin",
+    "EndDragonFightMixin",
     "FarViewIdleMixin",
     "FloatingMixin",
     "FlowingFluidMixin",

@@ -253,6 +253,12 @@ The land around each of the eight shards: who lived there, who the player meets,
   <Librarian> Leave that door shut. It's been so draughty since spring.
   ```
 
+- **Eight books lie open on lecterns** in its rooms and upstairs, a page or two each, and tell the island's past (`story.md`, S11): about the Wayfarers, the last king, the agreement, who got a piece, the towns that burned, the Diggers, soup in the snow, and how to talk to a dragon.
+
+  ```text
+  How to talk to a dragon. Speak up. It likes the flute, and gossip. Don't ask for its name unless you have the whole evening. It is
+  ```
+
 - **The way up** is hard because of the wind. On the ridges gusts sweep the player off their feet. Old flags along the path flutter first, and then there are a few seconds to get behind a rock. It blows only high up, stronger towards the peak. Anything solid on the side it comes from keeps it off, the player's own blocks too, and who sneaks is hardly moved. Two caves along the way are places to camp, and the island grows smaller below. The mountain's shard lets the player glide down (`travel.md`, T6).
 - **The decision.** The orange glow of the shard, like the last embers in a stove, is the only thing she can still see.
   - *Taken:* it is dark around her for good.
@@ -423,4 +429,4 @@ The land around each of the eight shards: who lived there, who the player meets,
 
 ## Open
 
-- **R13 More of the mountains.** What else stands in the books.
+None.

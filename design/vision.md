@@ -8,7 +8,7 @@ What Wayfarer is and what the player does. Every later decision is checked again
 
 - The pack is a vast, living land that a team of one to four walks through: far views, wild nature, weather and seasons, and a place now and then (`world.md`).
 - A player can carry a home along: a tent and a backpack.
-- Until a decision here says otherwise, vanilla's rules hold: mining, crafting, building, farming, enchanting, villagers, the Nether and the End.
+- Vanilla's rules hold, with the two exceptions in V5.
 
 **Why:** Walking through wild nature and vast landscapes is what the pack is for, and everything else has to earn its place in it.
 
@@ -35,8 +35,46 @@ What Wayfarer is and what the player does. Every later decision is checked again
 
 **Why:** Friends never have to sort out who the hero is, nobody falls behind, and one player alone gets the whole game.
 
+### V5 Vanilla's part
+
+- Mining, crafting, building, farming, hunger, beds, enchanting, brewing, trading with villagers, the Nether and the End are vanilla's, and the story needs none of them. Whoever likes them finds them as they know them.
+- **No phantoms.** Staying up to look at the beams is what the nights are for, and nobody is punished for it.
+- **Nobody fights a dragon in the End.** On its main island a dragon's bones lie curled around the fountain. The way home is open, and so is the first gateway to the outer islands, with their cities, ships and wings. Nobody there says a word about it. By a fire the player can tell the honest dragon what they saw.
+
+  ```text
+  You: I've been to the End. There are bones there.
+  <The dragon> ... So that's where she went.
+  ```
+
+- **Edge cases:** four crystals around the fountain call nobody back; lingering potions cannot be brewed, since nothing leaves the breath they need; who dies in the Nether or the End wakes at their last campfire like anyone else (`travel.md`, T7); vanilla's wings work beside the cloak (T6); before the truth the voice says nothing about the bones, and after the dragon's death nobody can be told.
+
+**Why:** A player who knows Minecraft should never find a favourite thing gone without a reason. A second dragon that looks the same and is killed for loot would make the one of this story cheap, while the bones of one, without a word, make it the last of its kind (`encounters.md`, E3) and leave a question for another story.
+
+### V6 Fighting and getting stronger
+
+- A fight is vanilla's: timing the blow, the shield, the bow, the ground. Every strong enemy has an answer that can be found by watching (`encounters.md`, E2).
+- A player grows in four ways: vanilla's gear and enchantments, the gifts of the shards (`travel.md`, T6), the special weapons (`encounters.md`, E5), and what stays from side quests and finds. There are no levels, no skills and no classes.
+- What pushes back is the eye: with every shard carried, enemies have one eighth more health and hit one eighth harder (`story.md`, S2).
+- **Edge cases:** who has missed evenings is as strong as what they carry, and a friend can hand them anything but the gifts, which they have already; whoever goes without diamonds to the end can still win every fight.
+
+**Why:** Everyone who has played Minecraft can fight at once. What a player gets is always something new they can do, never a number that grows, so an hour of digging never decides over a fight.
+
+### V7 Coming back late
+
+- Whoever joins again after something happened without them reads it first, one sentence at a time, on the same dark page as at the end (`story.md`, S20): what became of each shard, whose voice it is, what was decided about a town. The last sentence says how many lights still burn.
+
+  ```text
+  While you were gone:
+  The worm sleeps, and there's water in the desert.
+  The voice isn't the Wayfarer's. It was the dragon all along, and it has stopped lying.
+  Three lights are still burning.
+  ```
+
+- Somebody new to the group reads all of it so far. Whoever has been away for a week, alone too, reads where they left off.
+- **Edge cases:** the page waits until no enemy is near; Escape closes it at once, and it does not come back; what one player decides while another is online is not told again; who missed the last evening reads the last page instead; the game goes on while somebody reads.
+
+**Why:** Friends play on different evenings. Whoever comes back to a voice with another name and a town that is gone needs half a minute of words, not an hour of questions, and a journal would be opened by nobody.
+
 ## Open
 
-- **V5 Vanilla's part.** Which of vanilla's systems stay, change or go, the Nether, the End, enchanting and villager trading above all.
-- **V6 Fighting and getting stronger.** What a fight is, what weapons do, and what a player gains besides the shards' gifts.
-- **V7 Coming back late.** What a player who has missed a few evenings is told and shown. Where someone new appears and what they have is in `travel.md`, T8.
+None.

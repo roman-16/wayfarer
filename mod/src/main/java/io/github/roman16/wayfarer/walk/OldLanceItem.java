@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,12 +17,8 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -33,7 +28,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
-public final class OldLanceItem extends Item {
+public final class OldLanceItem extends SpecialWeapon {
     private static final double EASES = 0.25;
     private static final double GALLOP = 0.35;
     private static final double REACH = 1.5;
@@ -41,17 +36,10 @@ public final class OldLanceItem extends Item {
     private static final Map<UUID, Ride> rides = new HashMap<>();
 
     public OldLanceItem(Properties properties) {
-        super(properties.stacksTo(1).rarity(Rarity.RARE).component(DataComponents.UNBREAKABLE, new Unbreakable(false)).attributes(strikes()));
+        super(properties, strikes(Balance.get().lance().damage(), SPEED).add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(Wayfarer.id("lance_reach"), REACH, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build());
     }
 
     private record Ride(Vec3 at, double speed) {}
-
-    private static ItemAttributeModifiers strikes() {
-        return ItemAttributeModifiers.builder()
-                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, Balance.get().lance().damage() - 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, SPEED, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(Wayfarer.id("lance_reach"), REACH, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build();
-    }
 
     static double gallops(ServerPlayer player) {
         Ride ride = rides.get(player.getUUID());
@@ -82,11 +70,6 @@ public final class OldLanceItem extends Item {
                 player.serverLevel().playSound(null, struck.blockPosition(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.2f, 0.7f);
             }
         }
-    }
-
-    @Override
-    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        return true;
     }
 
     @Override

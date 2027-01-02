@@ -69,6 +69,14 @@ What the player meets between the beams: eight side quests, eight strong enemies
 
 **Why:** Eight small pieces that contradict what everyone says about the dragon make the player doubt on their own, so the truth and the last choice have been prepared by what they found and not by what they were told.
 
+### E5 How strong the special weapons are
+
+- A special weapon hits as hard over time as an iron sword to a diamond one, and does one thing no other does. That one thing is why it is carried.
+- It never breaks, and it takes the enchantments a vanilla sword or bow takes, at the table and the anvil alike, except the sweep.
+- **Edge cases:** a netherite sword with good enchantments hits harder than any of them, and throws nobody back, pulls nobody close and answers no blow; one enchanted weapon stays one of its kind, since each exists once; the knife's tip is weak against everything but a dragon.
+
+**Why:** A weapon from the second hour that outclassed everything would end the search for diamonds, and one that was weaker would lie in a chest. Equal in strength and different in what it does, it is a choice for the whole game.
+
 ## Open
 
-- **E5 More of the strong enemies.** How strong each weapon is beside vanilla's (`vision.md`, V6).
+None.

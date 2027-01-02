@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.people;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.walk.Burden;
+import io.github.roman16.wayfarer.walk.SpecialWeapon;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -28,11 +29,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -163,11 +162,6 @@ public final class Knight extends PathfinderMob {
         until = tickCount + ticks(stance);
     }
 
-    private static boolean drawn(Player player) {
-        Item held = player.getMainHandItem().getItem();
-        return held instanceof SwordItem || held instanceof AxeItem;
-    }
-
     private List<Player> players(double reach) {
         return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(reach),
                 player -> player.isAlive() && !player.isSpectator() && !player.isCreative() && player.distanceToSqr(this) <= reach * reach);
@@ -209,7 +203,7 @@ public final class Knight extends PathfinderMob {
             if (player.isInWater()) {
                 return;
             }
-            if (drawn(player) && player.closerThan(this, DRAWN_BLOCKS) && hasLineOfSight(player)) {
+            if (SpecialWeapon.drawnBy(player) && player.closerThan(this, DRAWN_BLOCKS) && hasLineOfSight(player)) {
                 challenge(player);
             } else if (player.closerThan(this, SHOVE_BLOCKS)) {
                 shove(player);

@@ -5,8 +5,10 @@ import io.github.roman16.wayfarer.trip.Sketch;
 import io.github.roman16.wayfarer.trip.Sketch.Frame;
 import io.github.roman16.wayfarer.trip.Works;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -72,6 +74,9 @@ public final class Library {
         library.reading();
         library.upstairs();
         library.missing();
+        library.set(-2, 1, -4, Blocks.LANTERN);
+        library.set(-2, 1, 4, Blocks.LANTERN);
+        books(library.frame).values().forEach(at -> library.sketch.set(at, Blocks.LECTERN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, library.frame.front())));
         library.terrace();
         return library.sketch;
     }
@@ -86,6 +91,11 @@ public final class Library {
 
     static Vec3 otherChair(Frame frame) {
         return Vec3.atBottomCenterOf(frame.at(5, 1, -2));
+    }
+
+    static Map<String, BlockPos> books(Frame frame) {
+        return Map.of("agreement", frame.at(4, DOME, 6), "digging", frame.at(1, UPPER + 1, -HALL - 2), "king", frame.at(-3, 1, -3), "pieces", frame.at(0, UPPER + 1, 1 - EAST_TO), "soup", frame.at(HALL + 4, 1, -2), "talking", frame.at(HALL + 4, UPPER + 1, -3),
+                "towns", frame.at(5, DOME, -3), "wayfarers", frame.at(-3, 1, 3));
     }
 
     static BlockPos pages(Frame frame) {
@@ -516,13 +526,18 @@ public final class Library {
         }
     }
 
+    private static void opens(ServerLevel level, BlockPos lectern, String key, int length) {
+        List<Filterable<Component>> pages = IntStream.rangeClosed(1, length).mapToObj(page -> Filterable.passThrough((Component) Component.translatable(key + page, Component.translatable(key + "title").withStyle(ChatFormatting.BOLD)))).toList();
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Book"), "", 0, pages, true));
+        book.set(DataComponents.CUSTOM_NAME, Component.translatable(key + "title").withStyle(style -> style.withItalic(false)));
+        LecternBlock.tryPlaceBook(null, level, lectern, level.getBlockState(lectern), book);
+    }
+
     static void furnish(ServerLevel level, Peak peak) {
         Frame frame = peak.frame();
-        List<Filterable<Component>> pages = IntStream.rangeClosed(1, 6).mapToObj(page -> Filterable.passThrough((Component) Component.translatable("missing_pages.wayfarer." + page))).toList();
-        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Reports"), "", 0, pages, true));
-        book.set(DataComponents.CUSTOM_NAME, Component.translatable("missing_pages.wayfarer.title").withStyle(style -> style.withItalic(false)));
-        LecternBlock.tryPlaceBook(null, level, pages(frame), level.getBlockState(pages(frame)), book);
+        opens(level, pages(frame), "missing_pages.wayfarer.", 6);
+        books(frame).forEach((book, at) -> opens(level, at, "books.wayfarer." + book + ".", 2));
         for (BlockPos at : BlockPos.betweenClosed(frame.at(-REACH / 2, 0, -REACH / 2), frame.at(REACH / 2, HIGH, REACH / 2))) {
             if (level.getBlockEntity(at) instanceof ChiseledBookShelfBlockEntity shelf) {
                 for (int slot = 0; slot < shelf.getContainerSize(); slot++) {

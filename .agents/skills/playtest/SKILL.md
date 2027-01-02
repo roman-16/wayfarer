@@ -45,6 +45,9 @@ The `finish` skill comes first, so this list keeps only what play alone shows. P
 | The last evening | `design/story.md` S17, or `/wayfarer trip end fire`: whether the three things it asks are yours, how long you talk, and whether you have to think about the choice; with friends, whether agreeing on one answer starts a talk |
 | The last fight | `design/story.md` S17 after drawing the sword, or `/wayfarer trip end fight`: whether you understand that trees hide you and noise lures it, whether three landings are too many, how its roar and its fire sound, and whether you strike at the end |
 | After the end | `design/story.md` S20, one ending each: whether the last pages are about the people you liked, whether you find the grave, how it is to fly with friends, and how you feel about the first missing piece |
+| Asking the way | In any village, sneaking: whether you think of asking, whether what they say makes you go there, and whether the sparks show the direction well enough |
+| The End | Through a stronghold, or `/execute in minecraft:the_end run tp @s 100 52 0`: what you think when you see the bones, and whether you tell the dragon about them |
+| Coming back | With friends after an evening without one of you: whether the sentences on joining are enough to play on |
 | The walk | Half an hour in one direction: the land keeps changing, something worth a detour shows on the horizon, and open country lies between two places |
 | The shore | Bays, sounds and islets, never a round edge; past it open sea to the horizon with nothing hanging over it |
 | Far view | The land goes on to the horizon with no seam between the near and the far land, on a server as alone |

@@ -9,7 +9,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar boar, Castle castle, Coast coast, Cold cold, Dragon dragon, End end, Fever fever, Flight flight, Giant giant, Glide glide, Graphics graphics, Guards guards, Hammer hammer, Harpoon harpoon, Horse horse, King king, KnifeTip knifeTip, Knight knight, Lance lance, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Reflection reflection, Riders riders, Rope rope, Sisters sisters, Sky sky, Slide slide, Spawns spawns, StillShield stillShield, Talk talk, Temple temple, Town town, Trip trip, Wind wind, Wolf wolf,
+public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar boar, Castle castle, Coast coast, Cold cold, Dragon dragon, End end, Fever fever, Flight flight, Giant giant, Glide glide, Graphics graphics, Guards guards, Hammer hammer, Harpoon harpoon, Horse horse, King king, KnifeTip knifeTip, Knight knight, Lance lance, Layout layout, Longsword longsword, Mask mask, Meadow meadow, MusicBox musicBox, Reflection reflection, Riders riders, Rope rope, Sisters sisters, Sky sky, Slide slide, Spawns spawns, StillShield stillShield, Talk talk, Temple temple, Town town, Trip trip, Wind wind, Wolf wolf,
         World world, Worm worm) {
     private static final Balance LOADED = read();
 
@@ -65,6 +65,8 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
 
     public record Layout(int apartBlocks, int castleApartBlocks, int castleFrom, int castleWide, int coastFrom, int coastWide, int innerFrom, int innerWide, int outerFrom, int outerWide, int regionBlocks,
             double tilt, double tiltShare) {}
+
+    public record Longsword(int damage) {}
 
     public record Mask(int fearTicks, int reachBlocks, int restTicks) {}
 
@@ -148,6 +150,7 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
         Config knight = toml.get("knight");
         Config lance = toml.get("lance");
         Config layout = toml.get("layout");
+        Config longsword = toml.get("longsword");
         Config mask = toml.get("mask");
         Config meadow = toml.get("meadow");
         Config musicBox = toml.get("music_box");
@@ -202,6 +205,7 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
                 new Lance(lance.getInt("damage"), number(lance, "gallop")),
                 new Layout(layout.getInt("apart_blocks"), layout.getInt("castle_apart_blocks"), layout.getInt("castle_from"), layout.getInt("castle_wide"), layout.getInt("coast_from"), layout.getInt("coast_wide"),
                         layout.getInt("inner_from"), layout.getInt("inner_wide"), layout.getInt("outer_from"), layout.getInt("outer_wide"), layout.getInt("region_blocks"), number(layout, "tilt"), number(layout, "tilt_share")),
+                new Longsword(longsword.getInt("damage")),
                 new Mask(mask.getInt("fear_ticks"), mask.getInt("reach_blocks"), mask.getInt("rest_ticks")),
                 new Meadow(meadow.getInt("radius"), meadow.getInt("silent_blocks")),
                 new MusicBox(musicBox.getInt("calm_blocks"), musicBox.getInt("play_ticks"), musicBox.getInt("rest_ticks")),

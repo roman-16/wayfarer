@@ -218,6 +218,9 @@ region_blocks = 1024
 tilt = 0.375
 tilt_share = 0.375
 
+[longsword]
+damage = 8
+
 [mask]
 fear_ticks = 100
 reach_blocks = 16

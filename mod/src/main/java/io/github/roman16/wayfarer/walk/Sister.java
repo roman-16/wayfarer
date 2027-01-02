@@ -38,10 +38,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -215,10 +213,6 @@ public final class Sister extends PathfinderMob {
         playSound(role() == Role.SHIELD ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.5f, 0.8f);
     }
 
-    private static boolean drawn(Player player) {
-        return player.getMainHandItem().getItem() instanceof SwordItem || player.getMainHandItem().getItem() instanceof AxeItem || player.getMainHandItem().is(Things.SHORT_BLADE.get());
-    }
-
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
@@ -266,7 +260,7 @@ public final class Sister extends PathfinderMob {
         if (done || role() != Role.SHIELD || Talks.about(this)) {
             return;
         }
-        Optional<ServerPlayer> draws = near.filter(player -> player.closerThan(this, DRAWN_BLOCKS) && drawn(player) && hasLineOfSight(player));
+        Optional<ServerPlayer> draws = near.filter(player -> player.closerThan(this, DRAWN_BLOCKS) && SpecialWeapon.drawnBy(player) && hasLineOfSight(player));
         if (draws.isEmpty()) {
             warned = 0;
         } else if (warned == 0) {

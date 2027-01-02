@@ -5,6 +5,7 @@ import io.github.roman16.wayfarer.burned.BurnedTown.Houses;
 import io.github.roman16.wayfarer.burned.Confession;
 import io.github.roman16.wayfarer.burned.Ringer;
 import io.github.roman16.wayfarer.castle.Baker;
+import io.github.roman16.wayfarer.dragon.Bones;
 import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.dragon.Truth.Called;
 import io.github.roman16.wayfarer.end.Ending;
@@ -131,6 +132,7 @@ final class Confidences {
                 new Question("fetch", true, () -> plain("fetch")),
                 new Question("riders", true, () -> plain("riders")),
                 new Question("agreement", trip.said("agreement"), () -> plain("agreement")),
+                new Question("bones", trip.said(Bones.SEEN), () -> plain("bones")),
                 new Question("knife", trip.said(Smithy.TIP), () -> plain("knife")),
                 new Question("tower", trip.said(Baker.CAUGHT), () -> plain("tower")),
                 new Question("hear", true, () -> plain("hear"))).stream().filter(question -> question.fits() && !trip.said(ASKED + question.id())).toList();

@@ -20,7 +20,7 @@ How a player finds their way across the island, and what a trip is made of.
 - At night the player looks at a beam and right-clicks with a compass in hand. Its needle takes the beam's colour and from then on points in that direction, by day too.
 - It keeps a direction, not a place: after a detour the player comes out to one side, and sets it anew the next night.
 - Each player sets their own.
-- People in villages know what lies around them and say so when asked.
+- People in villages know what lies around them and say so when asked (T10).
 - **Edge cases:** a click with no beam in sight, by day, in the rain or between walls, changes nothing and says so; a new click replaces the old direction; when the beam goes out the needle turns red again and points to where the game began, as an unset compass does; the worm walks away from the direction set, and the next night shows where to.
 
 **Why:** Being lost for a whole day is no fun, and a marker on the goal is no wandering. A remembered direction helps and leaves the finding to the player.
@@ -312,6 +312,32 @@ Two things of its own, since the last strong enemy waits for the very end (`enco
 
 **Why:** The player sees the truth in the water before anybody says it, and understands it an hour later at the fire. An enemy that learns whatever it is hit with turns all the weapons of the journey into one question, and asks for what the player has never done instead of what they do best.
 
+### T10 Asking the way
+
+- Any villager knows what lies around them. Sneaking and right-clicking one asks, and a plain right-click trades as always. The first time a player comes near one, a line on the screen says so.
+- The player asks one of three things:
+
+  ```text
+  1  What's worth seeing around here?
+  2  What's over there, where my needle points?
+  3  Which way is the big town?
+  4  Never mind.
+  ```
+
+  - *Around here:* the nearest thing on the way the team has not been to yet, in one sentence that makes curious, with the direction and how long it takes on foot.
+  - *Where the needle points:* what people say about the land under that beam. Villagers do not see the light (`story.md`, S3), they only know the country.
+  - *The big town:* its direction and how far it is.
+
+  ```text
+  <Villager> There's a bridge with a knight on it. He's been standing there longer than the bridge.
+  <Villager> North-east. Ten minutes, if you don't stop. You'll stop.
+  ```
+
+- While they say it they turn that way, and green sparks fly off in that direction. Whoever wants can have the needle set to it, until they set it anew at night or arrive.
+- **Edge cases:** where nothing new is near, they say so and offer the big town; a child is not allowed past the well, and someone in a green robe has never been further than the next tree; who sleeps does not answer; in a team everyone near hears it, and the first answer counts; the people of the story are asked by talking to them, as always.
+
+**Why:** A player who has lost the way or the wish to go on gets a reason to walk in some direction, from a person and in words. Nothing on the screen points anywhere unless they have asked for it (`vision.md`, V2).
+
 ## Open
 
-- **T10 What asking the way looks like.** Who knows what, and how a player asks.
+None.

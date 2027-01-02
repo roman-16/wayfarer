@@ -13,6 +13,7 @@ import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Wound;
 import io.github.roman16.wayfarer.end.Epilogue;
+import io.github.roman16.wayfarer.end.Recaps;
 import io.github.roman16.wayfarer.gift.Flight;
 import io.github.roman16.wayfarer.gift.Motions;
 import io.github.roman16.wayfarer.jungle.Crowd;
@@ -49,7 +50,8 @@ final class Wires {
         wires.playToClient(Mountains.Seen.TYPE, Mountains.Seen.STREAM_CODEC, (seen, context) -> Mountains.know(seen));
         wires.playToClient(Holes.Seen.TYPE, Holes.Seen.STREAM_CODEC, (seen, context) -> Holes.know(seen.middles()));
         wires.playToClient(Snow.Seen.TYPE, Snow.Seen.STREAM_CODEC, (seen, context) -> Snow.know(seen));
-        wires.playToClient(Epilogue.Told.TYPE, Epilogue.Told.STREAM_CODEC, (told, context) -> PagesScreen.open(told.pages()));
+        wires.playToClient(Epilogue.Told.TYPE, Epilogue.Told.STREAM_CODEC, (told, context) -> PagesScreen.ends(told.pages()));
+        wires.playToClient(Recaps.Missed.TYPE, Recaps.Missed.STREAM_CODEC, (missed, context) -> PagesScreen.recaps(missed.pages()));
         wires.playToClient(Talks.Heard.TYPE, Talks.Heard.STREAM_CODEC, (heard, context) -> Subtitles.hear(heard));
         wires.playToClient(Talks.Offered.TYPE, Talks.Offered.STREAM_CODEC, (offered, context) -> Subtitles.offer(offered.answers()));
         wires.playToClient(Wound.Shake.TYPE, Wound.Shake.STREAM_CODEC, (shake, context) -> Trembling.shake(shake.strength(), shake.ticks()));

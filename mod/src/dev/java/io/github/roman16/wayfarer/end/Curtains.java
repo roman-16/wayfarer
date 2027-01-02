@@ -151,6 +151,7 @@ public final class Curtains {
         LastEvening.forget();
         LastFight.forget();
         Losses.forget();
+        Recaps.forget();
         StillWater.forget();
         Visits.forget();
         Woods.forget();

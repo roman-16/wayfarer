@@ -17,6 +17,7 @@ import io.github.roman16.wayfarer.trip.Beams;
 import io.github.roman16.wayfarer.trip.Stage;
 import io.github.roman16.wayfarer.trip.Works;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,6 +50,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class EndTests {
     private static final String ASK = "end.wayfarer.ask.";
+    private static final String RECAP = "recap.wayfarer.";
     private static final String STRIKES = "fight.wayfarer.ask.";
     private static final int EVENING = 14000;
     private static final int LONG = 9000;
@@ -373,6 +375,40 @@ public final class EndTests {
                 });
             });
         }));
+    }
+
+    private static List<String> missed(ServerPlayer player) {
+        return Pretend.told(player).stream().filter(Recaps.Missed.class::isInstance).map(Recaps.Missed.class::cast).flatMap(missed -> missed.pages().stream()).map(Stage::key).toList();
+    }
+
+    @GameTest(template = "empty", batch = "recaps", timeoutTicks = SHORT)
+    public static void whoComesBackReadsWhatTheyMissedOnceAndOnlyThat(GameTestHelper helper) {
+        Stage stage = new Stage(helper, EVENING);
+        stage.forest.take();
+        ServerPlayer player = stage.player("Ansel", stage.at(0, 0), 0);
+        stage.when(() -> !missed(player).isEmpty(), () -> {
+            helper.assertTrue(missed(player).getFirst().equals(RECAP + "so_far") && missed(player).contains(RECAP + "forest.taken"), "somebody new reads " + missed(player));
+            player.connection.disconnect(Component.literal("gone"));
+            stage.players.remove(player);
+            stage.truth.know();
+            ServerPlayer back = stage.player("Ansel", stage.at(0, 0), 0);
+            Zombie near = helper.spawn(EntityType.ZOMBIE, BlockPos.ZERO);
+            near.setNoAi(true);
+            near.setPos(stage.at(6, 0));
+            stage.after(160, () -> {
+                helper.assertTrue(missed(back).isEmpty(), "they read while somebody stands behind them");
+                near.discard();
+                stage.when(() -> !missed(back).isEmpty(), () -> {
+                    helper.assertTrue(missed(back).getFirst().equals(RECAP + "gone") && missed(back).contains(RECAP + "truth") && !missed(back).contains(RECAP + "forest.taken"), "who comes back reads " + missed(back));
+                    Pretend.told(back).clear();
+                    stage.recaps.tells(back, System.currentTimeMillis());
+                    helper.assertTrue(missed(back).isEmpty(), "they read it twice");
+                    stage.recaps.tells(back, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(8));
+                    helper.assertTrue(missed(back).getFirst().equals(RECAP + "week") && missed(back).contains(RECAP + "forest.taken"), "after a week they read " + missed(back));
+                    helper.succeed();
+                });
+            });
+        });
     }
 
     @GameTest(template = "empty", batch = "end_crowns", timeoutTicks = SHORT)
