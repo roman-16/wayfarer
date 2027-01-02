@@ -7,6 +7,8 @@ import io.github.roman16.wayfarer.burned.Ringer;
 import io.github.roman16.wayfarer.castle.Baker;
 import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.dragon.Truth.Called;
+import io.github.roman16.wayfarer.end.Ending;
+import io.github.roman16.wayfarer.end.LastEvening;
 import io.github.roman16.wayfarer.gift.Flight;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.talk.Talk;
@@ -33,6 +35,7 @@ final class Confidences {
     private static final int EVENINGS = 4;
     private static final int FRIENDS = 8;
 
+    private final ServerPlayer by;
     private final BlockPos fire;
     private final ServerLevel level;
     private final MinecraftServer server;
@@ -42,7 +45,8 @@ final class Confidences {
     private final Village village;
     private boolean flies;
 
-    private Confidences(ServerLevel level, BlockPos fire) {
+    private Confidences(ServerLevel level, BlockPos fire, ServerPlayer by) {
+        this.by = by;
         this.fire = fire;
         this.level = level;
         this.server = level.getServer();
@@ -60,8 +64,8 @@ final class Confidences {
         if (Talks.byAFire() || Talks.hears(player) || Talks.about(Voice.WAYFARER) || trip.quiet(fire, level.getGameTime())) {
             return;
         }
-        Confidences confidences = new Confidences(level, fire);
-        confidences.flies = Flight.waits(player);
+        Confidences confidences = new Confidences(level, fire, player);
+        confidences.flies = Flight.waits(player) && !trip.said(Flight.REFUSED);
         confidences.speaks();
         Talks.start(confidences.talk);
     }
@@ -140,11 +144,21 @@ final class Confidences {
             question.then().run();
         })));
         open().ifPresent(region -> answers.add(new Answer("voice.wayfarer.ask.leave." + region.id(), () -> talk.say(Voice.WAYFARER, "voice.wayfarer.yours").then(() -> Shards.leave(server, region)))));
+        decides(answers);
         answers.add(answer("enough", () -> {
             says("enough");
             rests();
         }));
         talk.ask(answers.toArray(Answer[]::new));
+    }
+
+    private void decides(List<Answer> answers) {
+        if (Flight.waits(by) && trip.said(Flight.REFUSED)) {
+            answers.add(answer("dream", () -> Flight.offers(talk, level, fire, this::rests)));
+        }
+        if (Ending.of(server).fate() == Ending.Fate.WALKED && LastEvening.night(level)) {
+            answers.add(answer("decide", () -> LastEvening.calls(by, fire)));
+        }
     }
 
     private Optional<Region> open() {
@@ -195,6 +209,9 @@ final class Confidences {
     private void evening() {
         int which = (int) (server.overworld().getDayTime() / Level.TICKS_PER_DAY % EVENINGS);
         says("evening." + which);
-        talk.ask(answer("evening." + which + ".one", () -> says("evening." + which + ".one").rests()), answer("evening." + which + ".two", () -> says("evening." + which + ".two").rests()), answer("enough", this::rests));
+        List<Answer> answers = new ArrayList<>(List.of(answer("evening." + which + ".one", () -> says("evening." + which + ".one").rests()), answer("evening." + which + ".two", () -> says("evening." + which + ".two").rests())));
+        decides(answers);
+        answers.add(answer("enough", this::rests));
+        talk.ask(answers.toArray(Answer[]::new));
     }
 }

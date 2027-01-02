@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Flying {
     private static final ResourceLocation BLUR = ResourceLocation.withDefaultNamespace("shaders/post/blur.json");
     private static final int COLOUR = 0xFFFFD79A;
+    static final float BEHIND = 20;
     private static final int FARTHEST = 320;
     private static final int TALL = 128;
     private static final float GLOW = 2.2f;
@@ -64,7 +66,7 @@ public final class Flying {
     @SubscribeEvent
     static void nears(ClientTickEvent.Post event) {
         Balance.Flight balance = Balance.get().flight();
-        float wanted = flown().map(dragon -> (float) Mth.clamp(1 - (dragon.above() - balance.least()) / (balance.blurs() - balance.least()), 0, 1) * balance.blur()).orElse(0f);
+        float wanted = flown().filter(dragon -> dragon.seat() == FlownDragon.Seat.BLURRED).map(dragon -> (float) Mth.clamp(1 - (dragon.above() - balance.least()) / (balance.blurs() - balance.least()), 0, 1) * balance.blur()).orElse(0f);
         blurred += (wanted - blurred) * 0.15f;
     }
 
@@ -81,8 +83,15 @@ public final class Flying {
     }
 
     @SubscribeEvent
+    static void steps(CalculateDetachedCameraDistanceEvent event) {
+        if (event.getCamera().getEntity().getVehicle() instanceof FlownDragon) {
+            event.setDistance(BEHIND);
+        }
+    }
+
+    @SubscribeEvent
     static void hides(RenderPlayerEvent.Pre event) {
-        if (Flight.flies(event.getEntity())) {
+        if (Flight.within(event.getEntity())) {
             event.setCanceled(true);
         }
     }

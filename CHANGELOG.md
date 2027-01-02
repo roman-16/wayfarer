@@ -46,6 +46,8 @@ Worlds from 1.x cannot be played on in this version.
 - What becomes of the big town after that depends on you.
 - With the forest's shard it stays a little bright around you in the dark, with the desert's you run without getting hungry, with the coast's you breathe under water, with the jungle's your rope holds on every tree and rock, with the mountains' you glide: jump again in the air and hold it, with the snow's you slide: sneak while you run on snow or ice, with the burned town's you have a small bell: right-click with it by a fire to call your friends there, or anywhere else to get back to your last fire, once a day, and with the castle's you see the whole island from above for one night.
 - After the first shard a voice speaks to you now and then, and you can answer it at a campfire.
+- Once all eight shards are done, the horizon stays dark. Light a fire wherever you are: the last evening has four endings, and the world goes on after each of them.
+- In a still lake at night, before that evening or after it, somebody waits who looks like you and cannot be hit the same way twice.
 - Every shard you carry makes enemies one eighth stronger.
 - Whoever dies wakes at the last campfire they lit or sat at, and what they dropped does not vanish.
 

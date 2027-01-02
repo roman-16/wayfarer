@@ -113,7 +113,7 @@ public final class Talks {
 
     private static void ask(Talk talk, ServerPlayer player) {
         asking.put(player.getUUID(), talk);
-        PacketDistributor.sendToPlayer(player, new Offered(talk.standing().stream().map(Talk.Answer::text).toList()));
+        PacketDistributor.sendToPlayer(player, new Offered(talk.offers()));
     }
 
     private static void close(Talk talk, ServerPlayer player) {
@@ -121,6 +121,10 @@ public final class Talks {
             running.keySet().stream().filter(other -> other != talk && other.waitsFor(player) && other.audience().contains(player)).findFirst()
                     .ifPresentOrElse(other -> ask(other, player), () -> PacketDistributor.sendToPlayer(player, new Offered(List.of())));
         }
+    }
+
+    static void settled(Talk talk) {
+        talk.audience().forEach(player -> close(talk, player));
     }
 
     static void agrees(Talk talk, ServerPlayer by, Component answer) {
@@ -170,6 +174,10 @@ public final class Talks {
         if (context.player() instanceof ServerPlayer player) {
             answer(player, pick.index());
         }
+    }
+
+    public static void answer(ServerPlayer player, String key) {
+        Optional.ofNullable(asking.get(player.getUUID())).map(talk -> talk.place(key)).filter(index -> index >= 0).ifPresent(index -> answer(player, index));
     }
 
     public static void answer(ServerPlayer player, int index) {

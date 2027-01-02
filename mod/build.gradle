@@ -26,6 +26,7 @@ def recipeViewer = modrinth(providers.fileContents(layout.projectDirectory.file(
 def renderer = providers.fileContents(layout.projectDirectory.file('../pack/mods/sodium.pw.toml')).asText.map { text ->
     "net.caffeinemc:sodium-neoforge-mod:${(text =~ /(?m)^filename = "sodium-neoforge-(.+)\.jar"$/)[0][1]}".toString()
 }
+def shoulderCamera = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/shoulder-surfing-reloaded.pw.toml')).asText)
 def stitching = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/lithostitched.pw.toml')).asText)
 def shaders = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/iris.pw.toml')).asText)
 def walkInScreens = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/invmove.pw.toml')).asText)
@@ -137,6 +138,7 @@ dependencies {
     compileOnly recipeViewer
     compileOnly renderer
     compileOnly shaders
+    compileOnly shoulderCamera
     compileOnly stitching
     compileOnly walkInScreens
     hotswapAgent "org.hotswapagent:hotswap-agent-core:${hotswap_agent_version}"

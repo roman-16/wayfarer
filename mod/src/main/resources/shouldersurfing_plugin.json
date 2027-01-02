@@ -1,0 +1,5 @@
+{
+  "entrypoints": [
+    "io.github.roman16.wayfarer.client.ShoulderCamera"
+  ]
+}

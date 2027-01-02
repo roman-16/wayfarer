@@ -1,8 +1,9 @@
 package io.github.roman16.wayfarer.castle;
 
 import io.github.roman16.wayfarer.Wayfarer;
-import io.github.roman16.wayfarer.dragon.LuredDragon;
+import io.github.roman16.wayfarer.dragon.NearDragon;
 import io.github.roman16.wayfarer.dragon.Truth;
+import io.github.roman16.wayfarer.end.Ending;
 import io.github.roman16.wayfarer.people.Rounds;
 import io.github.roman16.wayfarer.trip.Land;
 import io.github.roman16.wayfarer.trip.Sketch.Frame;
@@ -38,7 +39,7 @@ public final class Vigil {
 
     private static long flewOn = -1;
     private static boolean closes;
-    private static LuredDragon dragon;
+    private static NearDragon dragon;
     private static int moved;
     private static Optional<Boolean> shut = Optional.empty();
 
@@ -72,12 +73,12 @@ public final class Vigil {
         Frame town = castle.standing().get();
         if (dragon != null) {
             circles(level, town);
-        } else if (castle.lived().isPresent()) {
+        } else if (castle.lived().isPresent() && Ending.of(server).fate() != Ending.Fate.KILLED) {
             long time = Rounds.time(level);
             long day = level.getDayTime() / Level.TICKS_PER_DAY;
             if (time >= COMES && time < LATEST && flewOn != day && watched(level, town, SEEN_BLOCKS)) {
                 flewOn = day;
-                dragon = LuredDragon.comes(level, Vec3.atCenterOf(town.origin().above(ABOVE)), Vec3.directionFromRotation(0, level.random.nextFloat() * 360), () -> {});
+                dragon = NearDragon.comes(level, Vec3.atCenterOf(town.origin().above(ABOVE)), Vec3.directionFromRotation(0, level.random.nextFloat() * 360), () -> {});
                 dragon.roar(0.7f);
             }
         }
@@ -93,7 +94,7 @@ public final class Vigil {
             return;
         }
         dragon.awake(level);
-        if (dragon.act() == LuredDragon.Act.CIRCLES && (circled() >= CIRCLES || !watched(level, town, SEEN_BLOCKS * 2))) {
+        if (dragon.act() == NearDragon.Act.CIRCLES && (circled() >= CIRCLES || !watched(level, town, SEEN_BLOCKS * 2))) {
             dragon.leave();
             cheer(level, town);
         }

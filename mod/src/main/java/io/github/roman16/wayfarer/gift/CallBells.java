@@ -4,6 +4,7 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.burned.BurnedTown;
+import io.github.roman16.wayfarer.end.LastFight;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
 import io.github.roman16.wayfarer.talk.Talks;
@@ -68,7 +69,7 @@ public final class CallBells {
         ServerLevel level = player.serverLevel();
         BurnedTown town = BurnedTown.of(player.server);
         long now = player.server.overworld().getDayTime();
-        if (going.containsKey(player.getUUID())) {
+        if (going.containsKey(player.getUUID()) || LastFight.rings(player)) {
             return;
         }
         if (level.dimension() != Level.OVERWORLD) {

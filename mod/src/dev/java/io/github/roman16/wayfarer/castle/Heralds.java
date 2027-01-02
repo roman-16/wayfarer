@@ -81,6 +81,13 @@ public final class Heralds {
                 .then(Commands.literal("fate").then(Commands.literal("spared").executes(context -> fate(context.getSource(), Castle.Fate.SPARED))).then(Commands.literal("leaving").executes(context -> fate(context.getSource(), Castle.Fate.LEAVING))));
     }
 
+    public static void spares(MinecraftServer server) {
+        Castle castle = Castle.of(server);
+        if (castle.fate() == Castle.Fate.ASKED) {
+            castle.fate(Castle.Fate.SPARED, server.overworld().getDayTime());
+        }
+    }
+
     private static int fate(CommandSourceStack source, Castle.Fate fate) {
         Castle castle = Castle.of(source.getServer());
         castle.take();

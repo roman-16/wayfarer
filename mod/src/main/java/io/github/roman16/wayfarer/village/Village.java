@@ -262,7 +262,7 @@ public final class Village extends SavedData {
         setDirty();
     }
 
-    boolean content() {
+    public boolean content() {
         return content;
     }
 
@@ -311,7 +311,7 @@ public final class Village extends SavedData {
         return burnsOn >= 0 && !burned && dayTime / Level.TICKS_PER_DAY > burnsOn;
     }
 
-    boolean burned() {
+    public boolean burned() {
         return burned;
     }
 

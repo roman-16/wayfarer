@@ -22,7 +22,7 @@ public final class Patient extends SavedData {
 
     public Patient() {}
 
-    enum Stage {
+    public enum Stage {
         HOME,
         CARRIED,
         LIES,
@@ -56,7 +56,7 @@ public final class Patient extends SavedData {
         return tag;
     }
 
-    Stage stage() {
+    public Stage stage() {
         return stage;
     }
 

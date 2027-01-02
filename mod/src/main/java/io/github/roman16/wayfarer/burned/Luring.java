@@ -4,8 +4,8 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.burned.BurnedTown.Stands;
-import io.github.roman16.wayfarer.dragon.LuredDragon;
-import io.github.roman16.wayfarer.dragon.LuredDragon.Act;
+import io.github.roman16.wayfarer.dragon.NearDragon;
+import io.github.roman16.wayfarer.dragon.NearDragon.Act;
 import io.github.roman16.wayfarer.dragon.Scorch;
 import io.github.roman16.wayfarer.dragon.Truth;
 import io.github.roman16.wayfarer.gift.CallBells;
@@ -59,7 +59,7 @@ public final class Luring {
     private static final int UNDER_BLOCKS = 3;
 
     private static boolean called;
-    private static LuredDragon dragon;
+    private static NearDragon dragon;
     private static boolean judged;
     private static boolean hit;
     private static int hidesUnder = -1;
@@ -114,7 +114,7 @@ public final class Luring {
         called = true;
         if (dragon == null) {
             Vec3 way = Vec3.directionFromRotation(0, level.random.nextFloat() * 360);
-            dragon = LuredDragon.comes(level, bell.position(), way, () -> struck(level));
+            dragon = NearDragon.comes(level, bell.position(), way, () -> struck(level));
             dragon.roar(0.7f);
             voice(level, town.soft() == 0 && !Trip.of(level.getServer()).said("lure.first") ? "first" : "again");
             Trip.of(level.getServer()).say("lure.first");
@@ -182,7 +182,7 @@ public final class Luring {
                 }
             }
             case LANDS -> {
-                if (dragon.act() == Act.SITS && since > LuredDragon.LANDS_TICKS + QUIET_TICKS) {
+                if (dragon.act() == Act.RESTS && since > NearDragon.LANDS_TICKS + QUIET_TICKS) {
                     step(Scene.TALKS);
                     Confession.faceToFace(level);
                 }
@@ -362,7 +362,7 @@ public final class Luring {
             return;
         }
         if (town.fallen() && !above(level, frame).isEmpty() && !Talks.about(Voice.WAYFARER)) {
-            dragon = LuredDragon.comes(level, Belfry.bell(frame), Vec3.atLowerCornerOf(frame.back().getNormal()), () -> struck(level));
+            dragon = NearDragon.comes(level, Belfry.bell(frame), Vec3.atLowerCornerOf(frame.back().getNormal()), () -> struck(level));
             step(Scene.QUIET);
         } else if (town.shard() == Shard.LEFT && !town.fallen() && level.getServer().getPlayerList().getPlayers().stream().noneMatch(Talks::hears)) {
             Confession.fromAfar(level.getServer());

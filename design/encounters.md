@@ -43,9 +43,9 @@ What the player meets between the beams: eight side quests, eight strong enemies
   | The archer in the treetops | Shoots before she is seen (`travel.md`, T13) | Run from cover to cover; every shot tells where she is, and up close she is quickly beaten | Her bow, which shoots farther the longer it is drawn, through several enemies |
   | The stone giant | Looks like part of a ruin until something is taken from it. Slow, with blows that break walls (`travel.md`, T14) | Climb the ruin and hit it from above | Its hammer, which throws enemies back |
   | The drowned king | Stands in a river at night and pulls the player in with a chain. Stronger in the water, hardly able to walk on land | Win the tug of war and get him ashore (`travel.md`, T12) | His harpoon, which pulls enemies close |
-  | The reflection | Climbs out of a very still lake with the player's face and weapon, and does what they do | Do something they have not done in this fight before | A shield that throws arrows and blows back |
+  | The reflection | Climbs out of a very still lake with the player's face and weapon, and does what they do (`travel.md`, T18) | Hit it in five different ways, since each works only once | A shield that throws arrows and blows back |
 
-- Nobody tells why the reflection exists. Under the ninth beam (`story.md`, S3) the player may think of it again.
+- Nobody tells why the reflection exists. A beam stands over it before one stands over the player (`story.md`, S3).
 - **Edge cases:** the player can get away from every one of them, and it goes back to its place and heals; the more players, the more health; who dies wakes at their last campfire; whoever is beaten stays beaten; each weapon exists once in a world; at the lake every player of a team meets their own reflection, and the shield still exists once.
 
 **Why:** A fight with an answer that can be found is won by watching and not by better gear, so any of them can come first. Eight weapons that each do one thing give friends something different to carry.
@@ -71,4 +71,4 @@ What the player meets between the beams: eight side quests, eight strong enemies
 
 ## Open
 
-- **E5 More of the strong enemies.** What counts as something new against the reflection, and how strong each weapon is beside vanilla's (`vision.md`, V6).
+- **E5 More of the strong enemies.** How strong each weapon is beside vanilla's (`vision.md`, V6).

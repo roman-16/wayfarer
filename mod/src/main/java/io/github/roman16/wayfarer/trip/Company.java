@@ -6,6 +6,9 @@ import io.github.roman16.wayfarer.castle.Vigil;
 import io.github.roman16.wayfarer.coast.Speech;
 import io.github.roman16.wayfarer.desert.Singers;
 import io.github.roman16.wayfarer.dragon.Truth;
+import io.github.roman16.wayfarer.end.Ending;
+import io.github.roman16.wayfarer.end.LastEvening;
+import io.github.roman16.wayfarer.end.Visits;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talk;
@@ -49,7 +52,7 @@ public final class Company {
 
     static void speak(MinecraftServer server) {
         Trip trip = Trip.of(server);
-        if (Talks.about(Voice.WAYFARER) || server.getPlayerCount() == 0) {
+        if (Talks.about(Voice.WAYFARER) || server.getPlayerCount() == 0 || Ending.of(server).mute() || LastEvening.busy()) {
             return;
         }
         List<Region> regions = Regions.all(server);
@@ -107,7 +110,11 @@ public final class Company {
         ServerLevel level = player.serverLevel();
         Trip trip = Trip.of(player.server);
         Forest forest = Forest.of(player.server);
-        if (Talk.fights(player) || Vigil.silent(player.server)) {
+        if (Talk.fights(player) || Vigil.silent(player.server) || LastEvening.sits(player, fire)) {
+            return;
+        }
+        if (Ending.of(player.server).over()) {
+            Visits.sits(player, fire);
             return;
         }
         if (Truth.of(player.server).known()) {

@@ -2,17 +2,22 @@ package io.github.roman16.wayfarer.talk;
 
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.dragon.Truth;
+import io.github.roman16.wayfarer.end.Ending;
+import io.github.roman16.wayfarer.end.Reminders;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,20 +30,26 @@ public final class Talk {
     private static final int TICKS_A_SECOND = 20;
 
     private final Object about;
-    private final Set<UUID> agreed = new HashSet<>();
     private final BooleanSupplier gone;
     private final Predicate<ServerPlayer> hears;
+    private final Map<UUID, Integer> picks = new HashMap<>();
     private final MinecraftServer server;
     private final Deque<Step> steps = new ArrayDeque<>();
     private List<Answer> standing = List.of();
     private double reach = Balance.get().talk().reachBlocks();
     private int waiting;
-    private boolean everyone;
+    private Agreement agreement = Agreement.FIRST;
     private boolean yields;
+
+    private enum Agreement {
+        ALL,
+        FIRST,
+        YES
+    }
 
     private sealed interface Step permits Ask, Line, Run {}
 
-    private record Ask(List<Answer> answers, boolean everyone) implements Step {}
+    private record Ask(List<Answer> answers, Agreement agreement) implements Step {}
 
     record Line(Component by, int colour, Component text, int ticks) implements Step {}
 
@@ -65,7 +76,9 @@ public final class Talk {
     }
 
     public static Talk with(Entity about) {
-        return new Talk(about);
+        Talk talk = new Talk(about);
+        Reminders.greets(talk, about);
+        return talk;
     }
 
     public static Talk everywhere(Voice about, MinecraftServer server) {
@@ -97,6 +110,9 @@ public final class Talk {
     }
 
     public Talk say(Voice by, String key, Object... with) {
+        if ((by == Voice.DRAGON || by == Voice.WAYFARER) && Ending.of(server).mute()) {
+            return this;
+        }
         boolean honest = by == Voice.WAYFARER && Truth.of(server).known();
         Voice speaker = honest ? Voice.DRAGON : by;
         Component text = Component.translatable(honest && Language.getInstance().has(key + HONEST) ? key + HONEST : key, with);
@@ -106,12 +122,17 @@ public final class Talk {
     }
 
     public Talk ask(Answer... answers) {
-        steps.add(new Ask(List.of(answers), false));
+        steps.add(new Ask(List.of(answers), Agreement.FIRST));
         return this;
     }
 
     public Talk agree(Answer yes, Answer no) {
-        steps.add(new Ask(List.of(yes, no), true));
+        steps.add(new Ask(List.of(yes, no), Agreement.YES));
+        return this;
+    }
+
+    public Talk choose(Answer... answers) {
+        steps.add(new Ask(List.of(answers), Agreement.ALL));
         return this;
     }
 
@@ -145,12 +166,20 @@ public final class Talk {
         return server;
     }
 
-    List<Answer> standing() {
-        return standing;
-    }
 
     boolean waitsFor(ServerPlayer player) {
-        return !standing.isEmpty() && !agreed.contains(player.getUUID());
+        return !standing.isEmpty() && (agreement == Agreement.ALL || !picks.containsKey(player.getUUID()));
+    }
+
+    int place(String key) {
+        return IntStream.range(0, standing.size()).filter(index -> standing.get(index).text().getContents() instanceof TranslatableContents words && words.getKey().equals(key)).findFirst().orElse(-1);
+    }
+
+    List<Component> offers() {
+        return IntStream.range(0, standing.size()).mapToObj(index -> {
+            List<String> names = agreement == Agreement.ALL ? audience().stream().filter(player -> picks.getOrDefault(player.getUUID(), -1) == index).map(ServerPlayer::getScoreboardName).sorted().toList() : List.of();
+            return names.isEmpty() ? standing.get(index).text() : Component.empty().append(standing.get(index).text()).append(Component.literal(" (" + String.join(", ", names) + ")").withStyle(ChatFormatting.GRAY));
+        }).toList();
     }
 
     boolean over() {
@@ -162,10 +191,17 @@ public final class Talk {
             return;
         }
         Answer answer = standing.get(index);
-        if (everyone && index == 0) {
-            agreed.add(player.getUUID());
+        if (agreement == Agreement.YES && index == 0) {
+            picks.put(player.getUUID(), index);
             Talks.agrees(this, player, answer.text());
             settle();
+            return;
+        }
+        if (agreement == Agreement.ALL) {
+            picks.put(player.getUUID(), index);
+            if (!settle()) {
+                Talks.offer(this);
+            }
             return;
         }
         standing = List.of();
@@ -173,17 +209,21 @@ public final class Talk {
         answer.then().run();
     }
 
-    private void settle() {
-        if (audience().stream().allMatch(player -> agreed.contains(player.getUUID()))) {
-            Answer yes = standing.getFirst();
-            standing = List.of();
-            yes.then().run();
+    private boolean settle() {
+        List<Integer> chosen = audience().stream().map(player -> picks.getOrDefault(player.getUUID(), -1)).distinct().toList();
+        if (chosen.size() != 1 || chosen.getFirst() < 0) {
+            return false;
         }
+        Answer answer = standing.get(chosen.getFirst());
+        standing = List.of();
+        Talks.settled(this);
+        answer.then().run();
+        return true;
     }
 
     void tick() {
         if (!standing.isEmpty()) {
-            if (everyone && !agreed.isEmpty()) {
+            if (!picks.isEmpty()) {
                 settle();
             }
             return;
@@ -194,8 +234,8 @@ public final class Talk {
         }
         switch (steps.poll()) {
             case Ask ask -> {
-                agreed.clear();
-                everyone = ask.everyone();
+                picks.clear();
+                agreement = ask.agreement();
                 standing = ask.answers();
                 Talks.offer(this);
             }

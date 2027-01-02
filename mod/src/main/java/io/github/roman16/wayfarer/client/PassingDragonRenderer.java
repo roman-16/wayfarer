@@ -25,7 +25,7 @@ final class PassingDragonRenderer extends EntityRenderer<PassingDragon> {
 
     @Override
     public void render(PassingDragon dragon, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        shape.render(new DragonShape.Bearing((dragon.tickCount + partial) * BEAT, dragon.getYRot(), 0, 0, 0, 0), pose, buffers, light);
+        shape.render(new DragonShape.Bearing((dragon.tickCount + partial) * BEAT, dragon.getYRot(), 0, 0, 0, 0, 0, DragonShape.Stand.SITS), pose, buffers, light);
     }
 
     @Override

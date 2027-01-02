@@ -84,6 +84,21 @@ sees_blocks = 48
 speed = 1.25
 warning_seconds = 4
 
+[end]
+bite = 7
+breath = 3
+burn_blocks = 20
+first_hole_blocks = 80
+ground_seconds = 30
+health = 160
+health_per_player = 96
+hole_days = 3
+holes = 16
+late_ticks = 20000
+sees_blocks = 48
+sight_seconds = 72
+sweep = 5
+
 [fever]
 calm_blocks = 4
 calms = 0.0625
@@ -217,6 +232,13 @@ calm_blocks = 16
 play_ticks = 600
 rest_ticks = 1200
 
+[reflection]
+least = 3
+most = 8
+share = 0.5
+shot = 1.5
+ways = 5
+
 [riders]
 count = 3
 damage = 3
@@ -261,6 +283,10 @@ steers = 0.09375
 
 [spawns]
 creature_cap = 20
+
+[still_shield]
+share = 1
+throws_back = 1
 
 [talk]
 answer_lock_ticks = 10

@@ -23,10 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -226,23 +223,7 @@ public final class Evenings {
         });
         Vec3 out = Vec3.atCenterOf(place).subtract(Vec3.atCenterOf(trip.begin()));
         Direction head = Direction.getNearest(out.x, 0, out.z);
-        for (int along = 0; along <= 2; along++) {
-            BlockPos ground = Land.ground(level, place.relative(head, along).getX(), place.relative(head, along).getZ());
-            for (Direction aside : new Direction[] {head.getClockWise(), head.getCounterClockWise()}) {
-                BlockPos beside = Land.ground(level, ground.relative(aside).getX(), ground.relative(aside).getZ());
-                if (Works.mix(beside, 3) != 0 && !beside.equals(trip.begin().below())) {
-                    level.setBlockAndUpdate(beside, Blocks.COARSE_DIRT.defaultBlockState());
-                }
-            }
-            level.setBlockAndUpdate(ground, Blocks.COARSE_DIRT.defaultBlockState());
-            Block stone = along == 1 ? Blocks.MOSSY_COBBLESTONE_SLAB : Blocks.COBBLESTONE_SLAB;
-            if (along < 2) {
-                level.setBlockAndUpdate(ground.above(), stone.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-            } else {
-                level.setBlockAndUpdate(ground.above(), Blocks.COBBLESTONE_WALL.defaultBlockState());
-                level.setBlockAndUpdate(ground.above(2), Blocks.STONE_BUTTON.defaultBlockState().setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-            }
-        }
+        Mound.raise(level, place, head);
         trip.evening(Trip.Evening.BURIED);
     }
 

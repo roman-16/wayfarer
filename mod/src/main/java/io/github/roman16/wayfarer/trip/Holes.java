@@ -4,6 +4,7 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.dragon.Truth;
+import io.github.roman16.wayfarer.end.Ending;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
 import io.github.roman16.wayfarer.talk.Talks;
@@ -63,10 +64,10 @@ public final class Holes {
 
     static List<BlockPos> all(MinecraftServer server) {
         Trip trip = Trip.of(server);
-        return Stream.concat(trip.station(Trip.Kind.MEADOW).filter(Trip.Station::raised).map(Trip.Station::at).stream(), trip.station(Trip.Kind.COUNT).filter(Trip.Station::raised).map(Doors::hole).stream()).toList();
+        return Stream.of(trip.station(Trip.Kind.MEADOW).filter(Trip.Station::raised).map(Trip.Station::at).stream(), trip.station(Trip.Kind.COUNT).filter(Trip.Station::raised).map(Doors::hole).stream(), Ending.of(server).holes().stream()).flatMap(holes -> holes).toList();
     }
 
-    static void show(MinecraftServer server) {
+    public static void show(MinecraftServer server) {
         PacketDistributor.sendToAllPlayers(new Seen(all(server)));
     }
 
@@ -78,7 +79,7 @@ public final class Holes {
         return off(middle, at) < Balance.get().meadow().radius() + 0.5;
     }
 
-    static void cut(ServerLevel level, BlockPos middle) {
+    public static void cut(ServerLevel level, BlockPos middle) {
         int radius = Balance.get().meadow().radius();
         for (int dx = -radius - 2; dx <= radius + 2; dx++) {
             for (int dz = -radius - 2; dz <= radius + 2; dz++) {

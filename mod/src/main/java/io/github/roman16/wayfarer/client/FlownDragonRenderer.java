@@ -26,7 +26,7 @@ final class FlownDragonRenderer extends EntityRenderer<FlownDragon> {
 
     @Override
     public void render(FlownDragon dragon, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        shape.render(new DragonShape.Bearing((dragon.tickCount + partial) * BEAT, Mth.rotLerp(partial, dragon.yRotO, dragon.getYRot()), Mth.lerp(partial, dragon.xRotO, dragon.getXRot()), 0, 0, 0), pose, buffers, light);
+        shape.render(new DragonShape.Bearing((dragon.tickCount + partial) * BEAT, Mth.rotLerp(partial, dragon.yRotO, dragon.getYRot()), Mth.lerp(partial, dragon.xRotO, dragon.getXRot()), 0, 0, 0, 0, DragonShape.Stand.SITS), pose, buffers, light);
     }
 
     @Override

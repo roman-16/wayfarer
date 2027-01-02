@@ -292,11 +292,11 @@ public final class Trip extends SavedData {
         setDirty();
     }
 
-    boolean quiet(BlockPos fire, long gameTime) {
+    public boolean quiet(BlockPos fire, long gameTime) {
         return quietFire.equals(fire) && gameTime < quietUntil;
     }
 
-    void quiet(BlockPos fire, long gameTime, long until) {
+    public void quiet(BlockPos fire, long gameTime, long until) {
         quietFire = fire.immutable();
         quietUntil = gameTime + until;
         setDirty();
@@ -349,6 +349,10 @@ public final class Trip extends SavedData {
         if (said.remove(line)) {
             setDirty();
         }
+    }
+
+    public List<BlockPos> places() {
+        return stations.values().stream().map(Station::at).toList();
     }
 
     Optional<Station> station(Kind kind) {

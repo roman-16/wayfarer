@@ -4,6 +4,7 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.region.Region;
+import io.github.roman16.wayfarer.region.Region.Shard;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -262,7 +263,7 @@ public final class Coast extends Region {
         return !taken() && (Moving.begun() || waiting().size() < Family.values().length);
     }
 
-    boolean everyoneMoved() {
+    public boolean everyoneMoved() {
         return waiting().isEmpty();
     }
 

@@ -25,7 +25,7 @@ public final class PassingDragon extends Entity {
     private static final double CLIMB = 0.6;
     private static final double SPAN = 6;
     private static final int AWAKE_CHUNKS = 3;
-    static final int AWAKE_TICKS = 10;
+    public static final int AWAKE_TICKS = 10;
     private static final int CHUNK = 16;
     private static final int DIVE_BLOCKS = 96;
     private static final int EDGE_CHUNKS = 2;
@@ -76,7 +76,7 @@ public final class PassingDragon extends Entity {
         dragon.low = low;
     }
 
-    static void awake(ServerLevel level, ChunkPos chunk) {
+    public static void awake(ServerLevel level, ChunkPos chunk) {
         level.getChunkSource().addRegionTicket(TICKET, chunk, AWAKE_CHUNKS, chunk);
     }
 

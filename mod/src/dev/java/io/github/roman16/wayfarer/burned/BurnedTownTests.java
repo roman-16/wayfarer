@@ -9,7 +9,7 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.burned.BurnedTown.Houses;
 import io.github.roman16.wayfarer.burned.BurnedTown.Stands;
-import io.github.roman16.wayfarer.dragon.LuredDragon;
+import io.github.roman16.wayfarer.dragon.NearDragon;
 import io.github.roman16.wayfarer.people.Person;
 import io.github.roman16.wayfarer.people.Person.Who;
 import io.github.roman16.wayfarer.region.Region.Shard;
@@ -190,13 +190,13 @@ public final class BurnedTownTests {
             helper.assertFalse(town.stage.truth.known(), "they know before it has sat down");
         });
         town.says(player, TRUTH + "yes", TRUTH + "burned", TRUTH + "enough", TRUTH + "twenty");
-        town.stage.when(() -> offered(player).contains(TRUTH + "yes"), () -> helper.assertTrue(town.stage.near(LuredDragon.class).stream().anyMatch(dragon -> dragon.act() == LuredDragon.Act.SITS && dragon.position().distanceTo(player.position()) < 14), "it does not sit beside the player"));
+        town.stage.when(() -> offered(player).contains(TRUTH + "yes"), () -> helper.assertTrue(town.stage.near(NearDragon.class).stream().anyMatch(dragon -> dragon.act() == NearDragon.Act.RESTS && dragon.position().distanceTo(player.position()) < 14), "it does not sit beside the player"));
         town.stage.when(town.town::limit, () -> {
             helper.assertTrue(town.stage.truth.known() && town.town.houses() == Houses.TWENTY, "it is not told");
             helper.assertTrue(heard(friend).contains("truth.wayfarer.me"), "the friend below does not hear the truth");
             Luring.touch(town.stage.level, Belfry.shard(town.frame), player);
             helper.assertTrue(town.town.gift() && count(player, Things.CALL_BELL.get()) == 1 && count(friend, Things.CALL_BELL.get()) == 1, "not everybody gets a bell");
-            town.stage.when(() -> town.stage.near(LuredDragon.class).isEmpty(), helper::succeed);
+            town.stage.when(() -> town.stage.near(NearDragon.class).isEmpty(), helper::succeed);
         });
     }
 
@@ -241,9 +241,9 @@ public final class BurnedTownTests {
         }
         town.town.falls();
         town.stage.when(() -> offered(player).contains(TRUTH + "yes"), () -> {
-            LuredDragon dragon = town.stage.near(LuredDragon.class).getFirst();
+            NearDragon dragon = town.stage.near(NearDragon.class).getFirst();
             player.attack(dragon);
-            helper.assertTrue(dragon.act() == LuredDragon.Act.LEAVES && town.stage.truth.known(), "it stays");
+            helper.assertTrue(dragon.act() == NearDragon.Act.LEAVES && town.stage.truth.known(), "it stays");
             helper.assertFalse(offered(player).contains(TRUTH + "yes"), "it goes on asking");
             BlockPos fire = town.stage.middle.offset(40, 1, 40);
             town.stage.level.setBlockAndUpdate(fire, Blocks.CAMPFIRE.defaultBlockState());
@@ -259,7 +259,7 @@ public final class BurnedTownTests {
         town.says(player, "ringer.wayfarer.ask.shard", "ringer.wayfarer.ask.leave", TRUTH + "silence", TRUTH + "enough", TRUTH + "three");
         town.stage.when(() -> town.town.houses() == Houses.THREE, () -> {
             helper.assertTrue(town.town.shard() == Shard.LEFT && town.stage.truth.known() && town.town.hangs() && !town.town.limit(), "the bell is gone, or nobody knows");
-            helper.assertTrue(heard(player).contains("lure.wayfarer.small") && town.stage.near(LuredDragon.class).isEmpty(), "it says it in other words");
+            helper.assertTrue(heard(player).contains("lure.wayfarer.small") && town.stage.near(NearDragon.class).isEmpty(), "it says it in other words");
             town.stage.level.setDayTime(Level.TICKS_PER_DAY * 3L + Stage.AFTERNOON);
             BlockPos fire = town.stage.middle.offset(60, 1, 60);
             town.stage.level.setBlockAndUpdate(fire, Blocks.CAMPFIRE.defaultBlockState());
@@ -286,7 +286,7 @@ public final class BurnedTownTests {
         town.stage.when(() -> Luring.bell(town.stage.level, town.frame).isPresent() && heard(player).contains("ringer.wayfarer.camp"), () -> {
             town.strike(player);
             town.stage.after(60, () -> {
-                helper.assertTrue(town.stage.near(LuredDragon.class).isEmpty() && town.people(Who.FLOUR_WOMAN) == 0, "the dragon comes for a buried bell");
+                helper.assertTrue(town.stage.near(NearDragon.class).isEmpty() && town.people(Who.FLOUR_WOMAN) == 0, "the dragon comes for a buried bell");
                 town.town.rise(4, 0);
                 helper.assertFalse(town.town.risen(Level.TICKS_PER_DAY * 9L), "four shards are enough");
                 town.town.rise(5, Stage.AFTERNOON);

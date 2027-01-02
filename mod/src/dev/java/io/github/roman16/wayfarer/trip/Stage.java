@@ -10,10 +10,12 @@ import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.desert.Desert;
 import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.FlownDragon;
-import io.github.roman16.wayfarer.dragon.LuredDragon;
+import io.github.roman16.wayfarer.dragon.NearDragon;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
 import io.github.roman16.wayfarer.dragon.Truth;
+import io.github.roman16.wayfarer.end.Curtains;
+import io.github.roman16.wayfarer.end.Ending;
 import io.github.roman16.wayfarer.jungle.Jungle;
 import io.github.roman16.wayfarer.jungle.Paths;
 import io.github.roman16.wayfarer.mountain.Mountains;
@@ -81,6 +83,7 @@ public final class Stage {
     public final Castle castle = new Castle();
     public final Coast coast = new Coast();
     public final Desert desert = new Desert();
+    public final Ending ending = new Ending();
     public final Forest forest = new Forest();
     public final Jungle jungle = new Jungle();
     public final Mountains mountains = new Mountains();
@@ -106,6 +109,7 @@ public final class Stage {
         Cinders.forget();
         Heralds.forget();
         Cliffs.forget();
+        Curtains.forget();
         Drifts.forget();
         Mayors.forget();
         Sands.forget();
@@ -115,7 +119,7 @@ public final class Stage {
         List<Entity> left = new ArrayList<>();
         level.getEntities().getAll().forEach(left::add);
         left.forEach(entity -> {
-            if (entity instanceof Mob || entity instanceof ItemEntity || entity instanceof PassingDragon || entity instanceof Scorch || entity instanceof LuredDragon || entity instanceof FlownDragon) {
+            if (entity instanceof Mob || entity instanceof ItemEntity || entity instanceof PassingDragon || entity instanceof Scorch || entity instanceof NearDragon || entity instanceof FlownDragon) {
                 entity.discard();
             }
         });
@@ -131,6 +135,7 @@ public final class Stage {
         level.getServer().overworld().getDataStorage().set(Castle.NAME, castle);
         level.getServer().overworld().getDataStorage().set(Coast.NAME, coast);
         level.getServer().overworld().getDataStorage().set(Desert.NAME, desert);
+        level.getServer().overworld().getDataStorage().set(Ending.NAME, ending);
         level.getServer().overworld().getDataStorage().set(Forest.NAME, forest);
         level.getServer().overworld().getDataStorage().set(Jungle.NAME, jungle);
         level.getServer().overworld().getDataStorage().set(Mountains.NAME, mountains);

@@ -13,7 +13,6 @@ import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
 import io.github.roman16.wayfarer.talk.Talks;
 import io.github.roman16.wayfarer.talk.Voice;
-import io.github.roman16.wayfarer.trip.Compasses.Bearing;
 import io.github.roman16.wayfarer.trip.Cottages.Cottage;
 import io.github.roman16.wayfarer.trip.Patient.Stage;
 import java.util.ArrayList;
@@ -35,7 +34,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.phys.AABB;
@@ -303,16 +301,7 @@ public final class Fever {
     }
 
     private static void points(ServerPlayer player, BlockPos to) {
-        Bearing bearing = new Bearing(HEALER, COLOUR, Compasses.yaw(player.position(), Vec3.atCenterOf(to)));
-        ItemStack compass = player.getInventory().items.stream().filter(stack -> stack.is(Items.COMPASS)).findFirst().orElseGet(() -> {
-            ItemStack given = new ItemStack(Items.COMPASS);
-            if (!player.getInventory().add(given)) {
-                player.drop(given, false);
-            }
-            return player.getInventory().items.stream().filter(stack -> stack.is(Items.COMPASS)).findFirst().orElse(given);
-        });
-        compass.set(Things.BEARING.get(), bearing);
-        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1, 1.3f);
+        Compasses.point(player, HEALER, COLOUR, to);
     }
 
     static boolean leads(MinecraftServer server) {

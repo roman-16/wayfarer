@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.end.LastFight;
 import io.netty.buffer.ByteBuf;
 import java.util.Comparator;
 import java.util.List;
@@ -65,12 +66,25 @@ public final class Compasses {
         return Optional.empty();
     }
 
+    public static void point(ServerPlayer player, String what, int colour, BlockPos to) {
+        Bearing bearing = new Bearing(what, colour, yaw(player.position(), Vec3.atCenterOf(to)));
+        ItemStack compass = player.getInventory().items.stream().filter(stack -> stack.is(Items.COMPASS)).findFirst().orElseGet(() -> {
+            ItemStack given = new ItemStack(Items.COMPASS);
+            if (!player.getInventory().add(given)) {
+                player.drop(given, false);
+            }
+            return player.getInventory().items.stream().filter(stack -> stack.is(Items.COMPASS)).findFirst().orElse(given);
+        });
+        compass.set(Things.BEARING.get(), bearing);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1, 1.3f);
+    }
+
     static Optional<Bearing> sight(ServerPlayer player, List<Beams.Beam> beams) {
         Level level = player.level();
         if (level.dimension() != Level.OVERWORLD || Beams.strength(level, level.getDayTime(), Beams.glass(player)) < IN_SIGHT) {
             return Optional.empty();
         }
-        return beams.stream().map(beam -> new Bearing(beam.id(), beam.colour(), yaw(player.position(), Vec3.atCenterOf(beam.at()))))
+        return beams.stream().filter(beam -> !beam.ninth()).map(beam -> new Bearing(beam.id(), beam.colour(), yaw(player.position(), Vec3.atCenterOf(beam.at()))))
                 .filter(bearing -> off(player, bearing) <= Balance.get().beam().compassDegrees() && open(level, player.getEyePosition(), bearing.yaw()) > 0)
                 .min(Comparator.comparingDouble(bearing -> off(player, bearing)));
     }
@@ -120,7 +134,7 @@ public final class Compasses {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             Bearing bearing = stack.get(Things.BEARING.get());
-            if (bearing != null && open.stream().noneMatch(beam -> beam.id().equals(bearing.beam())) && !(bearing.beam().equals(Fever.HEALER) && Fever.leads(player.server))) {
+            if (bearing != null && open.stream().noneMatch(beam -> beam.id().equals(bearing.beam())) && !(bearing.beam().equals(Fever.HEALER) && Fever.leads(player.server)) && !(bearing.beam().equals(LastFight.WOOD) && LastFight.leads())) {
                 stack.remove(Things.BEARING.get());
             }
         }

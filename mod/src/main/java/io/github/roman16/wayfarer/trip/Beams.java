@@ -3,6 +3,8 @@ package io.github.roman16.wayfarer.trip;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.end.Ending;
+import io.github.roman16.wayfarer.end.GivenBack;
 import io.github.roman16.wayfarer.region.Region;
 import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.town.Forest;
@@ -10,6 +12,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,12 +30,18 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Beams {
+    public static final String NINTH = "ninth.";
+    private static final int ALL_COLOURS = 0xFFFFFF;
     private static final int CHECK_TICKS = 20;
     private static List<Beam> shown = List.of();
 
     private Beams() {}
 
     public record Beam(String id, BlockPos at, int colour) {
+        public boolean ninth() {
+            return id.startsWith(NINTH);
+        }
+
         private static final StreamCodec<ByteBuf, Beam> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Beam::id, BlockPos.STREAM_CODEC, Beam::at,
                 ByteBufCodecs.INT, Beam::colour, Beam::new);
     }
@@ -49,7 +58,12 @@ public final class Beams {
 
     static List<Beam> open(MinecraftServer server) {
         long time = server.overworld().getDayTime();
-        return Trip.of(server).begun() ? Regions.all(server).stream().filter(region -> region.beamStands(time)).flatMap(region -> region.beam().map(at -> new Beam(region.id(), at, region.colour())).stream()).toList() : List.of();
+        if (!Trip.of(server).begun()) {
+            return List.of();
+        }
+        Stream<Beam> shards = Regions.all(server).stream().filter(region -> region.beamStands(time) || GivenBack.lights(region)).flatMap(region -> region.beam().map(at -> new Beam(region.id(), at, region.colour())).stream());
+        Stream<Beam> ninth = Ending.of(server).risen() ? server.overworld().getPlayers(player -> player.isAlive() && !player.isSpectator()).stream().map(player -> new Beam(NINTH + player.getUUID(), player.blockPosition(), ALL_COLOURS)) : Stream.empty();
+        return Stream.concat(shards, ninth).toList();
     }
 
     static BlockPos first(MinecraftServer server) {
@@ -83,7 +97,7 @@ public final class Beams {
         return Mth.clamp(Math.min(rising, setting), 0, 1) * (glass ? 1 : 1 - level.getRainLevel(1));
     }
 
-    static void show(MinecraftServer server) {
+    public static void show(MinecraftServer server) {
         shown = open(server);
         PacketDistributor.sendToAllPlayers(new Shown(shown));
     }

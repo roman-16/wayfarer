@@ -9,6 +9,7 @@ import io.github.roman16.wayfarer.coast.Cliffs;
 import io.github.roman16.wayfarer.desert.Inside;
 import io.github.roman16.wayfarer.desert.Sands;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
+import io.github.roman16.wayfarer.end.Curtains;
 import io.github.roman16.wayfarer.jungle.Paths;
 import io.github.roman16.wayfarer.mountain.Ridges;
 import io.github.roman16.wayfarer.snow.Drifts;
@@ -61,6 +62,7 @@ public final class Jump {
         trip.then(Mayors.into(Commands.literal("village")));
         trip.then(Cinders.into(Commands.literal("burned")));
         trip.then(Heralds.into(Commands.literal("castle")));
+        trip.then(Curtains.into(Commands.literal("end")));
         trip.then(Commands.literal("oasis").then(Commands.argument("stage", IntegerArgumentType.integer(1, 4))
                 .executes(context -> Sands.village(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "stage")))));
         trip.then(Commands.literal("wolf").executes(context -> {

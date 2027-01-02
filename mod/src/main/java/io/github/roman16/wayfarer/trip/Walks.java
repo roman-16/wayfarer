@@ -6,6 +6,8 @@ import io.github.roman16.wayfarer.castle.Vigil;
 import io.github.roman16.wayfarer.coast.Coast;
 import io.github.roman16.wayfarer.coast.Hollow;
 import io.github.roman16.wayfarer.desert.Desert;
+import io.github.roman16.wayfarer.end.Ending;
+import io.github.roman16.wayfarer.end.LastEvening;
 import io.github.roman16.wayfarer.gift.Motions;
 import io.github.roman16.wayfarer.gift.Motions.Motion;
 import io.github.roman16.wayfarer.jungle.Jungle;
@@ -100,7 +102,7 @@ final class Walks {
         Trip trip = Trip.of(server);
         ServerLevel level = server.overworld();
         fought.values().removeIf(until -> until < server.getTickCount());
-        if (!trip.said(Company.FIRST) || Vigil.silent(server)) {
+        if (!trip.said(Company.FIRST) || Vigil.silent(server) || Ending.of(server).mute() || LastEvening.busy()) {
             return;
         }
         for (ServerPlayer player : level.getPlayers(player -> player.isAlive() && !player.isSpectator())) {

@@ -18,9 +18,11 @@ import io.github.roman16.wayfarer.desert.Rocks;
 import io.github.roman16.wayfarer.desert.SandWorm;
 import io.github.roman16.wayfarer.desert.Wound;
 import io.github.roman16.wayfarer.dragon.FlownDragon;
-import io.github.roman16.wayfarer.dragon.LuredDragon;
+import io.github.roman16.wayfarer.dragon.NearDragon;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
+import io.github.roman16.wayfarer.end.LastDragon;
+import io.github.roman16.wayfarer.end.Reflection;
 import io.github.roman16.wayfarer.gift.CallBellItem;
 import io.github.roman16.wayfarer.jungle.Price;
 import io.github.roman16.wayfarer.jungle.Rope;
@@ -77,6 +79,7 @@ import io.github.roman16.wayfarer.walk.SealItem;
 import io.github.roman16.wayfarer.walk.ShellBowlItem;
 import io.github.roman16.wayfarer.walk.ShortBladeItem;
 import io.github.roman16.wayfarer.walk.Sister;
+import io.github.roman16.wayfarer.walk.StillShieldItem;
 import io.github.roman16.wayfarer.walk.StoneGiant;
 import io.github.roman16.wayfarer.walk.TreeArcher;
 import io.github.roman16.wayfarer.walk.WendsCloakItem;
@@ -216,8 +219,13 @@ public final class Things {
     public static final DeferredItem<BlockItem> HEIGHT_MARK_ITEM = ITEMS.registerSimpleBlockItem(HEIGHT_MARK);
     public static final DeferredHolder<EntityType<?>, EntityType<FlownDragon>> FLOWN_DRAGON = ENTITIES.register("flown_dragon",
             () -> EntityType.Builder.<FlownDragon>of(FlownDragon::new, MobCategory.MISC).sized(5, 4).fireImmune().noSave().noSummon().clientTrackingRange(FAR_CHUNKS).updateInterval(1).build("flown_dragon"));
-    public static final DeferredHolder<EntityType<?>, EntityType<LuredDragon>> LURED_DRAGON = ENTITIES.register("lured_dragon",
-            () -> EntityType.Builder.<LuredDragon>of(LuredDragon::new, MobCategory.MISC).sized(5, 4).fireImmune().noSave().noSummon().clientTrackingRange(FAR_CHUNKS).updateInterval(1).build("lured_dragon"));
+    public static final DeferredHolder<EntityType<?>, EntityType<LastDragon>> LAST_DRAGON = ENTITIES.register("last_dragon",
+            () -> EntityType.Builder.of(LastDragon::new, MobCategory.MISC).sized(7, 4).eyeHeight(2.5f).fireImmune().noSave().noSummon().clientTrackingRange(FAR_CHUNKS).updateInterval(1).build("last_dragon"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Reflection>> REFLECTION = ENTITIES.register("reflection",
+            () -> EntityType.Builder.of(Reflection::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).noSave().noSummon().clientTrackingRange(NEAR_CHUNKS).updateInterval(1).build("reflection"));
+    public static final DeferredItem<StillShieldItem> STILL_SHIELD = ITEMS.registerItem("still_shield", StillShieldItem::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<NearDragon>> NEAR_DRAGON = ENTITIES.register("near_dragon",
+            () -> EntityType.Builder.<NearDragon>of(NearDragon::new, MobCategory.MISC).sized(5, 4).fireImmune().noSave().noSummon().clientTrackingRange(FAR_CHUNKS).updateInterval(1).build("near_dragon"));
     public static final DeferredBlock<OldEggBlock> OLD_EGG = BLOCKS.registerBlock("old_egg", OldEggBlock::new, eggshell());
     public static final DeferredItem<BlockItem> OLD_EGG_ITEM = ITEMS.registerSimpleBlockItem(OLD_EGG);
     public static final DeferredBlock<EggBlock> OPEN_EGG = BLOCKS.registerBlock("open_egg", EggBlock::new, eggshell());
@@ -438,9 +446,11 @@ public final class Things {
         event.put(DUELIST.get(), Duelist.attributes().build());
         event.put(KNIGHT.get(), Knight.attributes().build());
         event.put(LOST_HORSE.get(), Horse.createBaseHorseAttributes().build());
+        event.put(LAST_DRAGON.get(), LastDragon.attributes().build());
         event.put(OLD_WOLF.get(), OldWolf.attributes().build());
         event.put(PERSON.get(), Person.attributes().build());
         event.put(RAVEN.get(), Raven.attributes().build());
+        event.put(REFLECTION.get(), Reflection.attributes().build());
         event.put(RIDER.get(), Rider.attributes().build());
         event.put(SISTER.get(), Sister.attributes().build());
         event.put(STONE_GIANT.get(), StoneGiant.attributes().build());
@@ -451,6 +461,7 @@ public final class Things {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(LONGSWORD);
             event.accept(DRAGON_SCALE);
+            event.accept(STILL_SHIELD);
             event.accept(WOLF_FANG);
             event.accept(HARPOON);
             event.accept(HALF_STONE_ITEM);

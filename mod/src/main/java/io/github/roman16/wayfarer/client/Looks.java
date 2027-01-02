@@ -50,6 +50,9 @@ final class Looks {
                 if (StoneCircle.inMiddle(entity)) {
                     return null;
                 }
+                if (bearing == null && BeamLights.overMe()) {
+                    return null;
+                }
                 if (bearing != null) {
                     return GlobalPos.of(level.dimension(), bearing.ahead(entity.position()));
                 }
@@ -65,6 +68,7 @@ final class Looks {
             ItemProperties.register(Things.HER_ROD.get(), ResourceLocation.withDefaultNamespace("cast"),
                     (stack, level, entity, seed) -> entity instanceof Player player && player.fishing != null && (player.getMainHandItem() == stack || player.getOffhandItem() == stack && !player.getMainHandItem().is(stack.getItem())) ? 1 : 0);
             ItemProperties.register(Things.SHORT_BLADE.get(), ResourceLocation.withDefaultNamespace("blocking"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0);
+            ItemProperties.register(Things.STILL_SHIELD.get(), ResourceLocation.withDefaultNamespace("blocking"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0);
             ItemProperties.register(Things.DIGGERS_LAMP_ITEM.get(), Wayfarer.id("out"), (stack, level, entity, seed) -> holder(entity).filter(holder -> HeldLight.lamp(holder) > 0).isPresent() ? 0 : 1);
         });
     }
@@ -95,8 +99,9 @@ final class Looks {
         event.registerEntityRenderer(Things.GREAT_BELL.get(), GreatBellRenderer::new);
         event.registerEntityRenderer(Things.HOOK.get(), HookRenderer::new);
         event.registerEntityRenderer(Things.KNIGHT.get(), KnightRenderer::new);
+        event.registerEntityRenderer(Things.LAST_DRAGON.get(), LastDragonRenderer::new);
         event.registerEntityRenderer(Things.LOST_HORSE.get(), LostHorseRenderer::new);
-        event.registerEntityRenderer(Things.LURED_DRAGON.get(), LuredDragonRenderer::new);
+        event.registerEntityRenderer(Things.NEAR_DRAGON.get(), NearDragonRenderer::new);
         event.registerEntityRenderer(Things.OLD_WOLF.get(), OldWolfRenderer::new);
         event.registerEntityRenderer(Things.PASSING_DRAGON.get(), PassingDragonRenderer::new);
         event.registerEntityRenderer(Things.PERSON.get(), context -> {
@@ -105,6 +110,7 @@ final class Looks {
             return folk;
         });
         event.registerEntityRenderer(Things.RAVEN.get(), RavenRenderer::new);
+        event.registerEntityRenderer(Things.REFLECTION.get(), ReflectionRenderer::new);
         event.registerEntityRenderer(Things.RIDER.get(), context -> new FolkRenderer<>(context, rider -> Wayfarer.id("textures/entity/rider_" + rider.look() + ".png"), rider -> rider.sits() ? Person.Posture.SITTING : Person.Posture.STANDING, rider -> 1f));
         event.registerEntityRenderer(Things.ROPE.get(), RopeRenderer::new);
         event.registerEntityRenderer(Things.SAND_WORM.get(), SandWormRenderer::new);

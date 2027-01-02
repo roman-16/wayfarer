@@ -9,7 +9,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar boar, Castle castle, Coast coast, Cold cold, Dragon dragon, Fever fever, Flight flight, Giant giant, Glide glide, Graphics graphics, Guards guards, Hammer hammer, Harpoon harpoon, Horse horse, King king, KnifeTip knifeTip, Knight knight, Lance lance, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Riders riders, Rope rope, Sisters sisters, Sky sky, Slide slide, Spawns spawns, Talk talk, Temple temple, Town town, Trip trip, Wind wind, Wolf wolf,
+public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar boar, Castle castle, Coast coast, Cold cold, Dragon dragon, End end, Fever fever, Flight flight, Giant giant, Glide glide, Graphics graphics, Guards guards, Hammer hammer, Harpoon harpoon, Horse horse, King king, KnifeTip knifeTip, Knight knight, Lance lance, Layout layout, Mask mask, Meadow meadow, MusicBox musicBox, Reflection reflection, Riders riders, Rope rope, Sisters sisters, Sky sky, Slide slide, Spawns spawns, StillShield stillShield, Talk talk, Temple temple, Town town, Trip trip, Wind wind, Wolf wolf,
         World world, Worm worm) {
     private static final Balance LOADED = read();
 
@@ -32,6 +32,8 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
 
     public record Dragon(int afterBlocks, int burnDamage, int burnSeconds, int diveHeight, int flightBlocks, int flightHeight, int fromTick, int passesDays, int scorchRadius, int scorches,
             int seesBlocks, double speed, int untilTick, int warningSeconds) {}
+
+    public record End(int bite, int breath, int burnBlocks, int firstHoleBlocks, int groundSeconds, int health, int healthPerPlayer, int holeDays, int holes, int lateTicks, int seesBlocks, int sightSeconds, int sweep) {}
 
     public record Fever(int calmBlocks, double calms, int healerBlocks, int heals, double hit, double rests, double runs, double walks) {}
 
@@ -70,6 +72,8 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
 
     public record MusicBox(int calmBlocks, int playTicks, int restTicks) {}
 
+    public record Reflection(double least, double most, double share, double shot, int ways) {}
+
     public record Riders(int count, float damage, int emeralds, int fromBlocks, int health) {}
 
     public record Rope(double fastest, double flies, double keeps, double pumps, double reachBlocks, double reels) {}
@@ -81,6 +85,8 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
     public record Slide(double fastest, double gains, double kicks, double slowsOnIce, double slowsOnSnow, double starts, double steers) {}
 
     public record Spawns(int creatureCap) {}
+
+    public record StillShield(double share, double throwsBack) {}
 
     public record Talk(int answerLockTicks, int charactersPerSecond, int fireBlocks, int leastTicks, int reachBlocks, int startBlocks, int walkTicks) {}
 
@@ -127,6 +133,7 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
         Config coast = toml.get("coast");
         Config cold = toml.get("cold");
         Config dragon = toml.get("dragon");
+        Config end = toml.get("end");
         Config fever = toml.get("fever");
         Config flight = toml.get("flight");
         Config giant = toml.get("giant");
@@ -144,11 +151,13 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
         Config mask = toml.get("mask");
         Config meadow = toml.get("meadow");
         Config musicBox = toml.get("music_box");
+        Config reflection = toml.get("reflection");
         Config riders = toml.get("riders");
         Config rope = toml.get("rope");
         Config sisters = toml.get("sisters");
         Config sky = toml.get("sky");
         Config slide = toml.get("slide");
+        Config stillShield = toml.get("still_shield");
         Config talk = toml.get("talk");
         Config temple = toml.get("temple");
         Config town = toml.get("town");
@@ -171,6 +180,8 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
                 new Dragon(dragon.getInt("after_blocks"), dragon.getInt("burn_damage"), dragon.getInt("burn_seconds"), dragon.getInt("dive_height"),
                         dragon.getInt("flight_blocks"), dragon.getInt("flight_height"), dragon.getInt("from_tick"), dragon.getInt("passes_days"), dragon.getInt("scorch_radius"),
                         dragon.getInt("scorches"), dragon.getInt("sees_blocks"), number(dragon, "speed"), dragon.getInt("until_tick"), dragon.getInt("warning_seconds")),
+                new End(end.getInt("bite"), end.getInt("breath"), end.getInt("burn_blocks"), end.getInt("first_hole_blocks"), end.getInt("ground_seconds"), end.getInt("health"), end.getInt("health_per_player"), end.getInt("hole_days"), end.getInt("holes"), end.getInt("late_ticks"),
+                        end.getInt("sees_blocks"), end.getInt("sight_seconds"), end.getInt("sweep")),
                 new Fever(fever.getInt("calm_blocks"), number(fever, "calms"), fever.getInt("healer_blocks"), fever.getInt("heals"), number(fever, "hit"), number(fever, "rests"), number(fever, "runs"), number(fever, "walks")),
                 new Flight(flight.getInt("blur"), flight.getInt("blurs"), number(flight, "dives"), number(flight, "fast"), flight.getInt("least"), flight.getInt("seconds"), number(flight, "slow"), flight.getInt("turns")),
                 new Giant(giant.getInt("health"), giant.getInt("health_per_player"), giant.getInt("home_blocks"), giant.getInt("slam"), giant.getInt("stomp")),
@@ -194,6 +205,7 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
                 new Mask(mask.getInt("fear_ticks"), mask.getInt("reach_blocks"), mask.getInt("rest_ticks")),
                 new Meadow(meadow.getInt("radius"), meadow.getInt("silent_blocks")),
                 new MusicBox(musicBox.getInt("calm_blocks"), musicBox.getInt("play_ticks"), musicBox.getInt("rest_ticks")),
+                new Reflection(number(reflection, "least"), number(reflection, "most"), number(reflection, "share"), number(reflection, "shot"), reflection.getInt("ways")),
                 new Riders(riders.getInt("count"), riders.getInt("damage"), riders.getInt("emeralds"), riders.getInt("from_blocks"), riders.getInt("health")),
                 new Rope(number(rope, "fastest"), number(rope, "flies"), number(rope, "keeps"), number(rope, "pumps"), number(rope, "reach_blocks"), number(rope, "reels")),
                 new Sisters(sisters.getInt("bash"), sisters.getInt("blades_health"), number(sisters, "covered"), number(sisters, "faster"), sisters.getInt("gate_seconds"), sisters.getInt("health_per_player"), sisters.getInt("home_blocks"),
@@ -201,6 +213,7 @@ public record Balance(Archer archer, Beam beam, Bell bell, Blades blades, Boar b
                 new Sky(sky.getInt("cloud_height"), (float) number(sky, "moon_full"), (float) number(sky, "moon_new"), (float) number(sky, "moon_partial")),
                 new Slide(number(slide, "fastest"), number(slide, "gains"), number(slide, "kicks"), number(slide, "slows_on_ice"), number(slide, "slows_on_snow"), number(slide, "starts"), number(slide, "steers")),
                 new Spawns(toml.getInt("spawns.creature_cap")),
+                new StillShield(number(stillShield, "share"), number(stillShield, "throws_back")),
                 new Talk(talk.getInt("answer_lock_ticks"), talk.getInt("characters_per_second"), talk.getInt("fire_blocks"), talk.getInt("least_ticks"), talk.getInt("reach_blocks"),
                         talk.getInt("start_blocks"), talk.getInt("walk_ticks")),
                 new Temple(temple.getInt("help_falls"), temple.getInt("night_blocks")),

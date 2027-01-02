@@ -2,7 +2,7 @@
 
 A Minecraft modpack of wide open country, for Minecraft 1.21.1 on NeoForge, for one to four players. One big island with every climate, wild nature, weather and seasons, a village or a ruin now and then, and a tent and a backpack to walk it with.
 
-The published version, 1.1.0, is the earlier Wayfarer, a story of about twelve hours. This repository holds the country the next one is built on, the eight trips across it and all eight regions. The last evening and its endings are still missing.
+The published version, 1.1.0, is the earlier Wayfarer, a story of about twelve hours. This repository holds the next one, a story of about the same length with everything new: eight lights on the horizon, eight regions with their people, what happens on the way between them, and a last evening with four endings.
 
 The same pack runs in singleplayer and on a dedicated server: every rule ships inside the Wayfarer mod or the pack's configs.
 

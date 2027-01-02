@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:ender_dragon",
+    "wayfarer:last_dragon",
     "wayfarer:passing_dragon"
   ]
 }

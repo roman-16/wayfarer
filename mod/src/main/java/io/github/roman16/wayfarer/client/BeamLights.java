@@ -9,11 +9,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,17 +33,30 @@ public final class BeamLights {
     private static final float GLOW = 0.75f;
     private static final float HEART = 0.45f;
     private static final double FOLLOWS = 0.15;
+    private static final int FAR_PARTS = 16;
     private static final int JUMPS_BLOCKS = 16;
     private static final int NEAR_TOP = 1024;
+    private static final int NINTH_TOP = 320;
+    private static final int RISES_TICKS = 100;
     private static final int WALLS_BLOCKS = 48;
     private static final Map<String, Vec3> feet = new HashMap<>();
     private static List<Beams.Beam> beams = List.of();
+    private static int risen;
 
     private BeamLights() {}
 
     public static void show(List<Beams.Beam> shown) {
         beams = shown;
         feet.keySet().retainAll(shown.stream().map(Beams.Beam::id).toList());
+    }
+
+    static boolean overMe() {
+        return beams.stream().anyMatch(Beams.Beam::ninth);
+    }
+
+    private static Vec3 head(Minecraft minecraft, Beams.Beam beam, float partial) {
+        Player player = minecraft.level.getPlayerByUUID(UUID.fromString(beam.id().substring(Beams.NINTH.length())));
+        return player == null ? foot(beam).add(0, 2, 0) : player.getPosition(partial).add(-0.5, player.getBbHeight() + 0.3, -0.5);
     }
 
     private static Vec3 foot(Beams.Beam beam) {
@@ -82,6 +97,7 @@ public final class BeamLights {
     static void tick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         beams.forEach(BeamLights::follow);
+        risen = overMe() ? risen + 1 : 0;
         if (!ModList.get().isLoaded(FAR_VIEW)) {
             return;
         }
@@ -94,10 +110,36 @@ public final class BeamLights {
         List<FarBeams.Box> boxes = new ArrayList<>();
         for (Beams.Beam beam : beams) {
             if (strength > 0 && away(eye, beam) > Balance.get().beam().nearBlocks()) {
-                boxes.add(far(minecraft, eye, beam, strength));
+                FarBeams.Box whole = far(minecraft, eye, beam, strength);
+                if (beam.ninth()) {
+                    flows(minecraft, whole, boxes);
+                } else {
+                    boxes.add(whole);
+                }
             }
         }
         FarBeams.draw(minecraft.level, boxes);
+    }
+
+    private static void flows(Minecraft minecraft, FarBeams.Box whole, List<FarBeams.Box> boxes) {
+        AABB bounds = whole.bounds();
+        double tall = bounds.getYsize() / FAR_PARTS;
+        for (int part = 0; part < FAR_PARTS; part++) {
+            boxes.add(new FarBeams.Box(new AABB(bounds.minX, bounds.minY + part * tall, bounds.minZ, bounds.maxX, bounds.minY + (part + 1) * tall, bounds.maxZ), NinthBeam.colour(part * 8.0, minecraft.level.getGameTime())));
+        }
+    }
+
+    private static void ninth(Minecraft minecraft, RenderLevelStageEvent event, Beams.Beam beam, float strength) {
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        Vec3 from = head(minecraft, beam, partial).subtract(event.getCamera().getPosition());
+        double grown = Mth.clamp((risen + partial) / RISES_TICKS, 0, 1);
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate(from.x, from.y, from.z);
+        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
+        NinthBeam.shine(pose, buffers, partial, minecraft.level.getGameTime(), Math.max(1, (int) (NINTH_TOP * grown * grown * strength)));
+        buffers.endBatch();
+        pose.popPose();
     }
 
     @SubscribeEvent
@@ -110,6 +152,10 @@ public final class BeamLights {
         Vec3 eye = event.getCamera().getPosition();
         for (Beams.Beam beam : beams) {
             if (strength <= 0 || away(eye, beam) > Balance.get().beam().nearBlocks()) {
+                continue;
+            }
+            if (beam.ninth()) {
+                ninth(minecraft, event, beam, strength);
                 continue;
             }
             PoseStack pose = event.getPoseStack();
@@ -135,5 +181,6 @@ public final class BeamLights {
     static void left(ClientPlayerNetworkEvent.LoggingOut event) {
         beams = List.of();
         feet.clear();
+        risen = 0;
     }
 }

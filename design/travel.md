@@ -70,7 +70,7 @@ How a player finds their way across the island, and what a trip is made of.
   | Mountains | Gliding: jump again in the air and hold it |
   | Snow | Sliding: sneak while running on snow or ice |
   | Burned town | The call: a small bell that brings friends to the player's fire, or the player back to their last one, once a day |
-  | Castle | One night in which the player steers the dragon over the island and sees it through its eye, with everything they have changed. The last evening follows it (`story.md`, S17) |
+  | Castle | One night in which the player steers the dragon over the island and sees it through its eye, with everything they have changed. The dark horizon follows it (T18) |
 
 - The forest's gift begins once the shard is out of the mine, so the way up stays dark, and the desert's once the worm sleeps.
 - **Sliding.** Sneaking while running on snow or ice, the player sits down and slides. Downhill they get faster and faster, across a frozen lake they go on for a long time, and over an edge they fly off, and can glide from there. Standing up brakes. Whoever has the snow's shard no longer sinks into deep snow either, and the cold cannot hurt them.
@@ -107,7 +107,7 @@ How a player finds their way across the island, and what a trip is made of.
 
 The trip to whichever beam a player walks to first. It passes when a player stops somewhere because they want to, not because they have to.
 
-- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk five beams rise in different directions (`world.md`, W5): a green one over a forest, a blue one over a desert, a violet one over the sea, a yellow one over a jungle and an orange one in the mountains. Two lines on the screen say so and name the compass. He speaks of eight lights, and only these five stand until the other regions are built.
+- **The beginning.** Evening, on a hill, by a burning campfire with the dying Wayfarer beside it (`story.md`, S1), with a compass, a backpack, a tent and its mallet, an iron sword, a shield, bread and two campfires. At dusk five beams rise in different directions (`world.md`, W5): a green one over a forest, a blue one over a desert, a violet one over the sea, a yellow one over a jungle and an orange one in the mountains. Two lines on the screen say so and name the compass. He speaks of eight lights: the other three rise later, one each after three, five and seven shards.
   - The first evening begins when the first player joins. Who joins later stands beside a friend, or at the first fire when no friend is in the overworld, and gets the same things once.
 - **The stranger** sits by the player's fire during the first night, once he has buried the Wayfarer, and warns of the bridge. The player asks who stands there, asks for another way, or says goodnight.
   - He is gone in the morning. Attacked, he runs.
@@ -300,6 +300,17 @@ Two things of its own, since the last strong enemy waits for the very end (`enco
 - **Edge cases:** the child waits for as long as nobody has said no. Whoever sets it down, dies or leaves the game finds it sitting where it was, and it gets no worse; a friend can carry on. Whoever rings the small bell takes the child along. Whoever says no finds the house empty the next day and both at the healer's three days later.
 
 **Why:** On the last walk the dragon surely walks along as itself, so it can hear how the child breathes and know the circle. Somebody who hears it too makes it real for a moment for somebody else. The needle has led the player all game, and the one time it cannot lead them on they remember when their own beam rises (`story.md`, S3).
+
+### T18 The dark horizon
+
+- Between the last shard and the last fire (`story.md`, S17) no beam stands, for the first time. Nothing calls the player anywhere, and they can go on for as many nights as they like.
+- **The reflection.** In the first still lake they come to at night they see themselves, and a beam of light stands over their reflection. Above them there is nothing. Then they move, and it does not.
+  - It climbs out with their face, their clothes and what they hold in their hand, a little paler, and water drips off it. Its beam has the colours of the player's own (`story.md`, S3). It can be walked away from, and then it goes back into the water.
+  - **Every way of hitting it works once.** After a blow with a sword it parries every sword, after an arrow every arrow. A jump, an axe, a push into the water, a special weapon, even a snowball is another way. After five of them it is beaten. What it has been hit with it uses itself from then on.
+  - It sinks back into the lake, the water is only water again, and a shield lies at the shore.
+- **Edge cases:** everybody in a team meets their own, and only its player can hurt it; the shield exists once; who dies wakes at their last campfire, and it waits in the next still lake; a lake counts from a pond five steps wide and two blocks deep on, and neither a river, the sea nor ice does; whoever walks away from it has a minute of peace before the next one; who lights the last fire first meets it after "Not yet" and after every ending but the one in which they are gone.
+
+**Why:** The player sees the truth in the water before anybody says it, and understands it an hour later at the fire. An enemy that learns whatever it is hit with turns all the weapons of the journey into one question, and asks for what the player has never done instead of what they do best.
 
 ## Open
 

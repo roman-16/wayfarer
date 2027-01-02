@@ -3,6 +3,7 @@ package io.github.roman16.wayfarer.walk;
 import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
+import io.github.roman16.wayfarer.end.LastFight;
 import io.netty.buffer.ByteBuf;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -98,6 +99,7 @@ public final class DragonMaskItem extends Item implements Equipable {
         level.playSound(null, player.blockPosition(), Things.MASK_ROARS.get(), SoundSource.PLAYERS, 2, 1);
         Vec3 mouth = player.getEyePosition().add(player.getLookAngle().scale(0.8));
         level.sendParticles(ParticleTypes.LARGE_SMOKE, mouth.x, mouth.y, mouth.z, 16, 0.2, 0.1, 0.2, 0.05);
+        LastFight.roars(player);
         long until = level.getGameTime() + balance.fearTicks();
         for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(balance.reachBlocks()), DragonMaskItem::fears)) {
             afraid.put(mob.getUUID(), new Fear(mob, player.position(), until));

@@ -23,9 +23,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public final class LuredDragon extends Entity {
-    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(LuredDragon.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> LOOK = SynchedEntityData.defineId(LuredDragon.class, EntityDataSerializers.FLOAT);
+public final class NearDragon extends Entity {
+    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(NearDragon.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> LOOK = SynchedEntityData.defineId(NearDragon.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> REST = SynchedEntityData.defineId(NearDragon.class, EntityDataSerializers.INT);
     public static final int LANDS_TICKS = 60;
     private static final double CLIMB = 0.75;
     private static final double HEAD_BLOCKS = 7;
@@ -42,6 +43,7 @@ public final class LuredDragon extends Entity {
     private static final int LISTENS_BLOCKS = 20;
     private static final int LISTENS_TICKS = 12;
     private static final int SNIFFS_TICKS = 70;
+    private static final int VISITS_BLOCKS = 64;
 
     private int actSince;
     private double turned;
@@ -58,23 +60,50 @@ public final class LuredDragon extends Entity {
         CIRCLES,
         DIVES,
         LANDS,
-        SITS,
+        RESTS,
         LEAVES
     }
 
-    public LuredDragon(EntityType<? extends LuredDragon> type, Level level) {
+    public enum Rest {
+        CURLS,
+        LIES,
+        SITS
+    }
+
+    public NearDragon(EntityType<? extends NearDragon> type, Level level) {
         super(type, level);
         noPhysics = true;
         noCulling = true;
     }
 
-    public static LuredDragon comes(ServerLevel level, Vec3 bell, Vec3 way, Runnable struck) {
-        LuredDragon dragon = new LuredDragon(Things.LURED_DRAGON.get(), level);
+    public static NearDragon comes(ServerLevel level, Vec3 bell, Vec3 way, Runnable struck) {
+        NearDragon dragon = new NearDragon(Things.NEAR_DRAGON.get(), level);
         dragon.bell = bell;
         dragon.struck = struck;
         Vec3 from = bell.add(way.scale(FAR_BLOCKS)).add(0, UP * 2, 0);
         dragon.moveTo(from.x, from.y, from.z, Compasses.yaw(from, bell), 0);
         level.addFreshEntity(dragon);
+        return dragon;
+    }
+
+    public static NearDragon visits(ServerLevel level, Vec3 perch, Direction side, Rest rest, Runnable struck) {
+        NearDragon dragon = new NearDragon(Things.NEAR_DRAGON.get(), level);
+        dragon.bell = perch;
+        dragon.struck = struck;
+        dragon.entityData.set(REST, rest.ordinal());
+        Vec3 from = perch.add(Vec3.atLowerCornerOf(side.getNormal()).scale(VISITS_BLOCKS)).add(0, UP, 0);
+        dragon.moveTo(from.x, from.y, from.z, side.getOpposite().toYRot(), 0);
+        level.addFreshEntity(dragon);
+        dragon.land(perch, side);
+        return dragon;
+    }
+
+    public static NearDragon departs(ServerLevel level, Vec3 at, float yaw) {
+        NearDragon dragon = new NearDragon(Things.NEAR_DRAGON.get(), level);
+        dragon.bell = at;
+        dragon.moveTo(at.x, at.y, at.z, yaw, 0);
+        level.addFreshEntity(dragon);
+        dragon.leave();
         return dragon;
     }
 
@@ -92,13 +121,14 @@ public final class LuredDragon extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(ACT, 0);
         builder.define(LOOK, 0f);
+        builder.define(REST, Rest.SITS.ordinal());
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (ACT.equals(key)) {
-            sat |= act() == Act.SITS;
+            sat |= act() == Act.RESTS;
             actSince = tickCount;
         }
     }
@@ -117,6 +147,10 @@ public final class LuredDragon extends Entity {
 
     public float look() {
         return entityData.get(LOOK);
+    }
+
+    public Rest rest() {
+        return Rest.values()[entityData.get(REST)];
     }
 
     private void take(Act act) {
@@ -153,7 +187,7 @@ public final class LuredDragon extends Entity {
 
     public void leave() {
         if (act() != Act.LEAVES) {
-            way = act() == Act.SITS || act() == Act.LANDS ? Vec3.atLowerCornerOf(side.getNormal()) : Vec3.directionFromRotation(0, getYRot());
+            way = act() == Act.RESTS || act() == Act.LANDS ? Vec3.atLowerCornerOf(side.getNormal()) : Vec3.directionFromRotation(0, getYRot());
             take(Act.LEAVES);
             roar(0.8f);
         }
@@ -174,12 +208,12 @@ public final class LuredDragon extends Entity {
 
     @Override
     public boolean isPickable() {
-        return act() == Act.SITS;
+        return act() == Act.RESTS;
     }
 
     @Override
     public boolean skipAttackInteraction(Entity attacker) {
-        if (act() == Act.SITS && attacker instanceof Player && !level().isClientSide()) {
+        if (act() == Act.RESTS && attacker instanceof Player && !level().isClientSide()) {
             struck.run();
         }
         return true;
@@ -187,7 +221,7 @@ public final class LuredDragon extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (act() == Act.SITS && source.getEntity() instanceof Player) {
+        if (act() == Act.RESTS && source.getEntity() instanceof Player) {
             struck.run();
         }
         return false;
@@ -211,15 +245,16 @@ public final class LuredDragon extends Entity {
                 }
             }
             case LANDS -> settles(since);
-            case SITS -> listens(level);
+            case RESTS -> listens(level);
             case LEAVES -> {
+                awake(level);
                 moves(way.scale(Balance.get().dragon().speed()).add(0, CLIMB * 0.7, 0));
                 if (since > GONE_TICKS) {
                     discard();
                 }
             }
         }
-        if (act() != Act.SITS && tickCount % FLAP_TICKS == 0) {
+        if (act() != Act.RESTS && tickCount % FLAP_TICKS == 0) {
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 4, 0.8f + random.nextFloat() * 0.3f);
         }
     }
@@ -261,7 +296,7 @@ public final class LuredDragon extends Entity {
         if (since >= LANDS_TICKS) {
             setPos(perch);
             setYRot(side.getOpposite().toYRot());
-            take(Act.SITS);
+            take(Act.RESTS);
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, SoundSource.HOSTILE, 4, 0.5f);
             ((ServerLevel) level()).sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 24, 2, 0.2, 2, 0.02);
         }

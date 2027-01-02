@@ -5,6 +5,8 @@ import io.github.roman16.wayfarer.Balance;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Truth;
+import io.github.roman16.wayfarer.end.Ending;
+import io.github.roman16.wayfarer.end.LastEvening;
 import io.github.roman16.wayfarer.region.Regions;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talks;
@@ -53,7 +55,7 @@ final class Flyover {
         MinecraftServer server = event.getServer();
         Trip trip = Trip.of(server);
         boolean known = Truth.of(server).known();
-        if (!trip.begun() || Regions.done(server) > 0 && !known) {
+        if (!trip.begun() || Regions.done(server) > 0 && !known || Ending.of(server).fate() == Ending.Fate.KILLED || LastEvening.busy()) {
             return;
         }
         ServerLevel level = server.overworld();

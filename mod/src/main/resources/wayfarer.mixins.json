@@ -39,6 +39,7 @@
     "SeedGenBudgetMixin",
     "SeedGenGreetingMixin",
     "SeedGenVersionMixin",
+    "ServerGamePacketListenerMixin",
     "SplineCoordinateMixin",
     "VillagerMixin"
   ],

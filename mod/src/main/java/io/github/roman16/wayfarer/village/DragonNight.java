@@ -4,6 +4,7 @@ import io.github.roman16.wayfarer.Things;
 import io.github.roman16.wayfarer.Wayfarer;
 import io.github.roman16.wayfarer.dragon.PassingDragon;
 import io.github.roman16.wayfarer.dragon.Scorch;
+import io.github.roman16.wayfarer.end.Ending;
 import io.github.roman16.wayfarer.people.Rounds;
 import io.github.roman16.wayfarer.talk.Talk;
 import io.github.roman16.wayfarer.talk.Talk.Answer;
@@ -66,7 +67,7 @@ final class DragonNight {
         MinecraftServer server = event.getServer();
         Village village = Village.of(server);
         ServerLevel level = server.overworld();
-        if (village.standing().isEmpty()) {
+        if (village.standing().isEmpty() || since < 0 && Ending.of(server).over()) {
             return;
         }
         Frame frame = village.standing().get();

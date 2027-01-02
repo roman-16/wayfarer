@@ -55,8 +55,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 @EventBusSubscriber(modid = Wayfarer.MODID)
 public final class Flight {
+    public static final String REFUSED = "flight.refused";
     private static final String DONE = "flight.done.";
     private static final String LINE = "flight.wayfarer.";
+    private static final String SIGHT = "sight.wayfarer.";
     private static final String UP = "flight.up.";
     private static final int APART_SECONDS = 14;
     private static final int DARK_TICKS = 24;
@@ -73,17 +75,28 @@ public final class Flight {
 
     private Flight() {}
 
+    private enum Kind {
+        DREAM,
+        SIGHT
+    }
+
     private static final class Night {
         private final Set<String> asked = new HashSet<>();
         private final long began;
+        private final Kind kind;
         private final boolean runs;
         private int spoke;
         private int ticks;
         private boolean ends;
 
-        Night(long began, boolean runs) {
+        Night(Kind kind, long began, boolean runs) {
             this.began = began;
+            this.kind = kind;
             this.runs = runs;
+        }
+
+        int lasts() {
+            return (kind == Kind.DREAM ? Balance.get().flight().seconds() : Balance.get().end().sightSeconds()) * TICKS_A_SECOND;
         }
     }
 
@@ -111,6 +124,10 @@ public final class Flight {
         return player.getVehicle() instanceof FlownDragon;
     }
 
+    public static boolean within(Player player) {
+        return player.getVehicle() instanceof FlownDragon dragon && dragon.seat() != FlownDragon.Seat.BACK;
+    }
+
     public static boolean waits(ServerPlayer player) {
         long time = Math.floorMod(player.server.overworld().getDayTime(), (long) Level.TICKS_PER_DAY);
         return Castle.of(player.server).gift() && Truth.of(player.server).known() && !Trip.of(player.server).said(DONE + player.getUUID()) && time >= DUSK && time < LATEST;
@@ -118,10 +135,11 @@ public final class Flight {
 
     public static void offers(Talk talk, ServerLevel level, BlockPos fire, Runnable no) {
         talk.say(Voice.DRAGON, LINE + "offer").say(Voice.DRAGON, LINE + "offer.lie").ask(new Answer(LINE + "ask.yes", () -> talk.say(Voice.DRAGON, LINE + "sleep").then(() -> sleeps(level, fire))),
-                new Answer(LINE + "ask.what", () -> talk.say(Voice.DRAGON, LINE + "what").ask(new Answer(LINE + "ask.yes", () -> talk.say(Voice.DRAGON, LINE + "sleep").then(() -> sleeps(level, fire))), new Answer(LINE + "ask.no", () -> no(talk, no)))), new Answer(LINE + "ask.no", () -> no(talk, no)));
+                new Answer(LINE + "ask.what", () -> talk.say(Voice.DRAGON, LINE + "what").ask(new Answer(LINE + "ask.yes", () -> talk.say(Voice.DRAGON, LINE + "sleep").then(() -> sleeps(level, fire))), new Answer(LINE + "ask.no", () -> no(talk, level, no)))), new Answer(LINE + "ask.no", () -> no(talk, level, no)));
     }
 
-    private static void no(Talk talk, Runnable then) {
+    private static void no(Talk talk, ServerLevel level, Runnable then) {
+        Trip.of(level.getServer()).say(REFUSED);
         talk.say(Voice.DRAGON, LINE + "no");
         then.run();
     }
@@ -132,24 +150,37 @@ public final class Flight {
     }
 
     public static void begins(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new Dark(DARK_TICKS, false));
-        nights.put(player.getUUID(), new Night(player.serverLevel().getDayTime(), false));
+        begins(player, Kind.DREAM);
     }
 
-    private static void rises(ServerPlayer player) {
+    public static void sees(ServerPlayer player) {
+        begins(player, Kind.SIGHT);
+    }
+
+    public static boolean sights() {
+        return nights.values().stream().anyMatch(night -> night.kind == Kind.SIGHT);
+    }
+
+    private static void begins(ServerPlayer player, Kind kind) {
+        PacketDistributor.sendToPlayer(player, new Dark(DARK_TICKS, false));
+        nights.put(player.getUUID(), new Night(kind, player.serverLevel().getDayTime(), false));
+    }
+
+    private static void rises(ServerPlayer player, Kind kind) {
         ServerLevel level = player.serverLevel();
         player.stopRiding();
         player.ejectPassengers();
         FlownDragon dragon = new FlownDragon(Things.FLOWN_DRAGON.get(), level);
+        dragon.seat(kind == Kind.SIGHT ? FlownDragon.Seat.CLEAR : FlownDragon.Seat.BLURRED);
         dragon.moveTo(player.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ()) + STARTS_UP, player.getZ(), player.getYRot(), 0);
         level.addFreshEntity(dragon);
         Trip.of(player.server).say(UP + player.getUUID());
         player.startRiding(dragon, true);
         player.resetFallDistance();
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, true, false, false));
-        PacketDistributor.sendToPlayer(player, new Lights(places(player.server).stream().map(Place::at).toList()));
+        PacketDistributor.sendToPlayer(player, new Lights(kind == Kind.SIGHT ? List.of() : places(player.server).stream().map(Place::at).toList()));
         boolean everybody = player.server.getPlayerList().getPlayers().stream().allMatch(other -> other.isSpectator() || other.isSleeping() || nights.containsKey(other.getUUID()));
-        nights.put(player.getUUID(), new Night(level.getDayTime(), everybody));
+        nights.put(player.getUUID(), new Night(kind, level.getDayTime(), everybody));
     }
 
     private record Place(String key, BlockPos at) {}
@@ -182,7 +213,7 @@ public final class Flight {
                 if (night.ends || night.ticks > DARK_TICKS * 2) {
                     nights.remove(id);
                 } else if (night.ticks == DARK_TICKS) {
-                    rises(player);
+                    rises(player, night.kind);
                 }
                 continue;
             }
@@ -192,7 +223,7 @@ public final class Flight {
 
     private static void goes(ServerPlayer player, Night night) {
         ServerLevel level = player.serverLevel();
-        int all = Balance.get().flight().seconds() * TICKS_A_SECOND;
+        int all = night.lasts();
         if (night.runs) {
             long day = night.began / Level.TICKS_PER_DAY * Level.TICKS_PER_DAY;
             long until = day + DAWN;
@@ -214,6 +245,10 @@ public final class Flight {
             return;
         }
         int second = night.ticks / TICKS_A_SECOND;
+        if (night.kind == Kind.SIGHT) {
+            sights(player, night, second);
+            return;
+        }
         int left = Balance.get().flight().seconds() - second;
         if (once(night, "up")) {
             speaks(player, "up", "up.you");
@@ -230,6 +265,16 @@ public final class Flight {
                         night.spoke = second;
                         asks(player, "place." + place.key());
                     });
+        }
+    }
+
+    private static void sights(ServerPlayer player, Night night, int second) {
+        boolean left = Regions.all(player.server).stream().anyMatch(region -> region.shard() == Region.Shard.LEFT);
+        List<String> lines = left ? List.of("first", "windows", "left", "you", "bye") : List.of("first", "windows", "all", "you", "bye");
+        int apart = Balance.get().end().sightSeconds() / (lines.size() + 1);
+        int line = second / apart - 1;
+        if (line >= 0 && line < lines.size() && once(night, lines.get(line))) {
+            Talks.start(talk(player).say(Voice.DRAGON, SIGHT + lines.get(line)));
         }
     }
 
@@ -259,9 +304,12 @@ public final class Flight {
     private static void wakes(ServerPlayer player, Night night) {
         ServerLevel level = player.serverLevel();
         Trip trip = Trip.of(player.server);
-        trip.say(DONE + player.getUUID());
         lands(player);
         nights.remove(player.getUUID());
+        if (night.kind == Kind.SIGHT) {
+            return;
+        }
+        trip.say(DONE + player.getUUID());
         Talk talk = talk(player).say(Voice.DRAGON, LINE + "woke");
         Talks.start(talk.ask(new Answer(LINE + "ask.much", () -> talk.say(Voice.DRAGON, LINE + "much")), new Answer(LINE + "ask.enough", () -> talk.say(Voice.DRAGON, LINE + "enough"))));
         level.playSound(null, player.blockPosition(), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1, 1);
@@ -273,7 +321,7 @@ public final class Flight {
         Entity dragon = player.getVehicle();
         player.stopRiding();
         player.removeEffect(MobEffects.NIGHT_VISION);
-        if (dragon instanceof FlownDragon) {
+        if (dragon instanceof FlownDragon flown && flown.seat() != FlownDragon.Seat.BACK) {
             dragon.discard();
         }
         Campfires.last(player).ifPresent(level::getChunkAt);

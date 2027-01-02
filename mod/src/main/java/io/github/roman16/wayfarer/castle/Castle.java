@@ -147,6 +147,12 @@ public final class Castle extends LateRegion {
         setDirty();
     }
 
+    public void stays(long dayTime) {
+        if (fate == Fate.LEAVING) {
+            fate(Fate.SPARED, dayTime);
+        }
+    }
+
     long fateOn() {
         return fateOn;
     }
