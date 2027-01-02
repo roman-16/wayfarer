@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wayfarer</title>
+    <link rel="stylesheet" href="/design/tokens.css" />
+    <link rel="stylesheet" href="/design/design.css" />
+    <link rel="stylesheet" href="pane.css" />
+    <script type="module" src="/design/chart.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <nav class="tab-strip sticky" id="tabs" role="tablist" aria-label="Wayfarer"></nav>
+    <main class="workspace" id="view"><p class="loading"><span class="spinner"></span></p></main>
+    <div class="modal full picture" id="lightbox" popover>
+      <div class="modal-head">
+        <h2 id="lightbox-title"></h2>
+        <button class="icon-button" type="button" id="lightbox-before" aria-label="Previous picture"><span class="slot" data-icon="caret-left"></span></button>
+        <button class="icon-button" type="button" id="lightbox-after" aria-label="Next picture"><span class="slot" data-icon="caret-right"></span></button>
+        <button class="icon-button" type="button" popovertarget="lightbox" popovertargetaction="hide" aria-label="Close"><span class="slot" data-icon="x"></span></button>
+      </div>
+      <div class="modal-body"><img id="lightbox-picture" alt="" /></div>
+    </div>
+  </body>
+</html>

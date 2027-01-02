@@ -12,6 +12,7 @@ A modpack of wide open country on one big island, for Minecraft 1.21.1 on NeoFor
 - **Every number lives once,** in `balance.toml`, which the mod reads from its jar. A number that tunes something is a power of two or a sum of two such; a number that means something stays as it is, such as time people read or a fact about vanilla or a mod.
 - **Every mechanic has its edge cases.** What a player may do while it runs is part of its design: walk off, log out, die, reload the world, or a teammate doing the opposite. A design entry, a plan and a build name each of them and what happens.
 - **Singleplayer and server behave the same.** Rules live in the mod jar or in `pack/config`, never in a world save or a client-only setting.
+- **The dashboard follows the design.** `.desktop/pane/` is this repository's tab in the desktop's page. It reads tables from `design/`, `CHANGELOG.md` and the playtest checklist by their headings and by the names of the side quests, enemies and finds in them, so renaming one changes `app.js` or `content.js` there too. The story, the regions and the mechanics it tells in `content.js`, each picture a webp in `pictures/`.
 
 ## Checking the work
 
